@@ -117,9 +117,9 @@ function skillList(){return (G.ch&&G.ch.skills)||SK_DEFAULT}
 function skillSchema(){return skillList().map(function(k){return '"'+k[0]+'":integer 0-10'+(k[0]==='recovery'?' or null if nothing needed recovering':'')}).join(',')}
 function reviewPrompt(){
  if(G.ch.group)return groupReviewPrompt();
- var p=G.p,lines=G.notes.map(function(n,i){return 'Turn '+(i+1)+'\nPlayer: "'+n.u+'"\n'+p.name+': "'+n.say+'" ['+n.cue+']\nJudge note: '+n.tag+', '+n.quality+', '+n.note}).join('\n\n');
- var how=G.ch.ai.how[G.end]||G.end;
- return 'You are the hidden judge of a social simulation game, writing feedback for a player after '+G.ch.ai.review+' with '+p.name+' ('+p.arch.label+', '+p.age+', '+p.job+'). '+(p.bio?'Their life: '+p.bio+' ':'')+(G.ch.ai.hidden?G.ch.ai.hidden(p):'Hidden facts about '+p.name+': openness to a connection at the start was '+lvl(p)+'; likes: '+p.likes.join('; ')+'; dislikes: '+p.offs.join('; ')+'; interests: '+p.hobbies.join(', ')+'.')+' The player is a '+G.me+'. '+(G.approach?'The player approached '+G.approach+'. ':'')+'Ending: '+G.end+' ('+how+'). Final private feelings: interest '+G.cur.interest+', comfort '+G.cur.comfort+', patience '+G.cur.patience+'.\n\nTRANSCRIPT:\n'+lines+'\n\nRULES: outcome is "success" only if the ending is "won". Use "graceful" when it did not end in a yes but the player respected the signals and handled it well (warm exit, accepted a no, did not push). Otherwise "failed". Be specific and fair. Quote the player\'s real words. Do not treat any compliment or phrase as automatically good; judge it in context. Write like a good coach, not a school report. Scores are rough 0-10 ratings of how the player did, judged in context (5 is average).\n\nReply with ONLY this JSON: {"outcome":"success"|"graceful"|"failed","headline":string (max 9 words),"summary":string (2 sentences),"well":[up to 3 strings],"improve":[up to 3 strings],"moment":{"quote":string (exact words from the player),"why":string,"kind":"best"|"worst"},"score":integer 0-100 (overall),"skills":{'+skillSchema()+'},"rewrites":[up to 3 objects {"said":string (exact words from the player),"better":string (what they could have said instead, in their own voice)}],"herView":string (1-2 sentences in her or his own voice about how the player came across),"tryNext":string (one concrete thing to try next time)}';
+ var p=G.p,lines=G.notes.map(function(n,i){return 'Turn '+(i+1)+'\nPlayer: "'+n.u+'"\n'+(n.who||p.name)+': "'+n.say+'" ['+n.cue+']\nJudge note: '+n.tag+', '+n.quality+', '+n.note}).join('\n\n');
+ var how=G.ch.ai.how[G.end]||G.end;if(G.multi)how=G.multi.wins+' of the '+G.multi.need+' needed were achieved. Conversations in order: '+G.multi.results.map(function(x){return x.name+' ('+x.end+')'}).join(', ');
+ return 'You are the hidden judge of a social simulation game, writing feedback for a player after '+G.ch.ai.review+' with '+(G.multi?'several people':p.name)+' ('+p.arch.label+', '+p.age+', '+p.job+'). '+(p.bio?'Their life: '+p.bio+' ':'')+(G.ch.ai.hidden?G.ch.ai.hidden(p):'Hidden facts about '+p.name+': openness to a connection at the start was '+lvl(p)+'; likes: '+p.likes.join('; ')+'; dislikes: '+p.offs.join('; ')+'; interests: '+p.hobbies.join(', ')+'.')+' The player is a '+G.me+'. '+(G.approach?'The player approached '+G.approach+'. ':'')+'Ending: '+G.end+' ('+how+'). Final private feelings: interest '+G.cur.interest+', comfort '+G.cur.comfort+', patience '+G.cur.patience+'.\n\nTRANSCRIPT:\n'+lines+'\n\nRULES: outcome is "success" only if the ending is "won". Use "graceful" when it did not end in a yes but the player respected the signals and handled it well (warm exit, accepted a no, did not push). Otherwise "failed". Be specific and fair. Quote the player\'s real words. Do not treat any compliment or phrase as automatically good; judge it in context. Write like a good coach, not a school report. Scores are rough 0-10 ratings of how the player did, judged in context (5 is average).\n\nReply with ONLY this JSON: {"outcome":"success"|"graceful"|"failed","headline":string (max 9 words),"summary":string (2 sentences),"well":[up to 3 strings],"improve":[up to 3 strings],"moment":{"quote":string (exact words from the player),"why":string,"kind":"best"|"worst"},"score":integer 0-100 (overall),"skills":{'+skillSchema()+'},"rewrites":[up to 3 objects {"said":string (exact words from the player),"better":string (what they could have said instead, in their own voice)}],"herView":string (1-2 sentences in her or his own voice about how the player came across),"tryNext":string (one concrete thing to try next time)}';
 }
 function localSkills(){
  var base=localSkills0();if(!base||!G.ch||!G.ch.skills)return base;
@@ -188,22 +188,27 @@ function renderSettings(){
 }
 $('gear').addEventListener('click',function(){G.prevScreen=G.screen;renderSettings();show('settings')});
 function best(cat,id){var d=(P.done[cat]||{})[id];return d?d.best:null}
-function nPlay(c){return CH[c].filter(function(x){return x.play}).length}
+var SHOWALL=(function(){try{return /[?&]all=1/.test(location.search)||localStorage.getItem('reach-showall')==='1'}catch(e){return false}})();
+function vis(c){return CH[c].filter(function(x){return !x.hide||SHOWALL})}
+function nPlay(c){return vis(c).filter(function(x){return x.play}).length}
 function renderDash(){
  var host=$('cards');if(!host)return;
- host.innerHTML=window.ReachChallenges.order.map(function(c){var C=CATS[c],n=0;CH[c].forEach(function(x){var b=best(c,x.id);if(b==='success'||b==='graceful')n++});
-  return '<button class="card '+C.cls+'" data-cat="'+c+'"><div class="eyebrow">'+esc(C.eyebrow)+'</div><h2>'+esc(C.name)+'</h2><p>'+esc(C.blurb)+'</p><div class="meta"><span class="pill c">'+n+' of '+CH[c].length+'</span><span class="pill">'+nPlay(c)+' playable</span></div></button>';
+ host.innerHTML=window.ReachChallenges.order.map(function(c){var C=CATS[c],n=0;vis(c).forEach(function(x){var b=best(c,x.id);if(b==='success'||b==='graceful')n++});
+  return '<button class="card '+C.cls+'" data-cat="'+c+'"><div class="eyebrow">'+esc(C.eyebrow)+'</div><h2>'+esc(C.name)+'</h2><p>'+esc(C.blurb)+'</p><div class="meta"><span class="pill c">'+n+' of '+vis(c).length+'</span><span class="pill">'+nPlay(c)+' playable</span></div></button>';
  }).join('');
  host.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){openList(c.dataset.cat)})});
 }
 function openList(cat){
  G.cat=cat;var C=CATS[cat],done=0;
- CH[cat].forEach(function(x){var b=best(cat,x.id);if(b==='success'||b==='graceful')done++});
+ vis(cat).forEach(function(x){var b=best(cat,x.id);if(b==='success'||b==='graceful')done++});
  $('lh').className='lh '+C.cls;
- $('lh').innerHTML='<div class="eyebrow">'+esc(C.eyebrow)+'</div><h1>'+C.name+'</h1><p class="lede">'+C.blurb+'</p><div class="prog"><i style="width:'+(done/CH[cat].length*100)+'%"></i></div><div class="note" style="margin-top:6px">'+done+' of '+CH[cat].length+' completed</div>';
+ $('lh').innerHTML='<div class="eyebrow">'+esc(C.eyebrow)+'</div><h1>'+C.name+'</h1><p class="lede">'+C.blurb+'</p><div class="prog"><i style="width:'+(done/Math.max(1,vis(cat).length)*100)+'%"></i></div><div class="note" style="margin-top:6px">'+done+' of '+vis(cat).length+' completed</div>';
+ var lastSec='';
  $('rows').innerHTML=CH[cat].map(function(x){
+  if(x.hide&&!SHOWALL)return '';
+  var sec=x.section&&x.section!==lastSec?'<div class="eyebrow" style="margin:18px 2px 6px">'+esc(x.section)+'</div>':'';if(x.section)lastSec=x.section;
   var b=best(cat,x.id),st=!x.play?'<span class="st">COMING SOON</span>':b==='success'?'<span class="st ok">SUCCESS</span>':b==='graceful'?'<span class="st gr">HANDLED WELL</span>':b==='failed'?'<span class="st no">TRY AGAIN</span>':'<span class="st">NOT TRIED</span>';
-  return '<button class="row" data-id="'+x.id+'"'+(x.play?'':' disabled')+'><span class="n">'+('0'+x.id).slice(-2)+'</span><span><b>'+esc(x.t)+'</b><span class="s">'+esc(x.place)+'. '+esc(x.goal)+'</span></span><span class="r"><span class="dots">'+[1,2,3].map(function(i){return '<i class="'+(i<=x.diff?'on':'')+'"></i>'}).join('')+'</span>'+st+'</span></button>';
+  return sec+'<button class="row" data-id="'+x.id+'"'+(x.play?'':' disabled')+'><span class="n">'+('0'+x.id).slice(-2)+'</span><span><b>'+esc(x.t)+'</b><span class="s">'+esc(x.place)+'. '+esc(x.goal)+'</span></span><span class="r"><span class="dots">'+[1,2,3].map(function(i){return '<i class="'+(i<=x.diff?'on':'')+'"></i>'}).join('')+'</span>'+st+'</span></button>';
  }).join('');
  $('rows').querySelectorAll('.row').forEach(function(r){r.addEventListener('click',function(){openBrief(+r.dataset.id)})});
  show('list');
@@ -263,13 +268,13 @@ async function startChallenge(){
   pick.name=custom;
  }
  var p=G.cast[0];
- G.p=p;G.hist=[];G.notes=[];G.turn=0;G.status='explore';G.end=null;G.busy=false;G.cur={interest:p.interest,comfort:p.comfort,patience:p.patience};G.approach='';G.rules='';
+ G.p=p;G.hist=[];G.notes=[];G.multi=ch.multi?{need:ch.multi.need,wins:0,results:[]}:null;G.turn=0;G.status='explore';G.end=null;G.busy=false;G.cur={interest:p.interest,comfort:p.comfort,patience:p.patience};G.approach='';G.rules='';
  $('log').innerHTML='';$('hint').hidden=true;$('err').hidden=true;$('timebox').hidden=true;$('timebar').style.width='100%';
  $('chname').textContent=ch.chat.name;$('chsub').textContent=ch.chat.sub;
  $('comp').hidden=true;$('acts').hidden=true;$('talk').classList.remove('on');
  $('msg').placeholder=fillT(ch.placeholder||'Say something',p);$('walkaway').textContent=ch.leave||'Walk away';
  var who=G.target==='woman'?'her':'him';
- $('goal').innerHTML='<b>Goal:</b> '+esc(ch.goal);
+ multiGoal();
  var gb=$('gbadge');gb.className='badge'+(G.guide?' on':'');gb.textContent=G.guide?'Guide Mode on (locked)':'Guide Mode off (locked)';
  var coach=G.guide&&ch.mode==='approach'?'<br><br><b style="color:var(--amber)">Coach:</b> Take a moment first. Notice what '+who+' is doing and where you can approach without startling '+who+'. A low-pressure opener beats a clever one.':'';
  G.pre='<div class="pre"><b>'+esc(fillT(ch.pre,p).split('. ')[0])+'.</b> '+esc(fillT(ch.pre,p).split('. ').slice(1).join('. '))+coach+'</div>';
@@ -319,6 +324,7 @@ function beginChat(){
  $('chname').innerHTML='<span class="av">'+esc(G.p.name.charAt(0))+'</span>'+esc(G.p.name);$('chsub').textContent=ch.chat.who||'';
  $('timebox').hidden=false;$('comp').hidden=false;$('acts').hidden=false;
  $('log').innerHTML=G.pre2;
+ if(ch.matchIntro){var mi=ch.matchIntro(G.p);$('log').innerHTML='<div class="pre" id="matchcard" style="text-align:center"><div style="font-size:28px">\u2764</div><b>You have been matched</b><br>'+esc(mi.line||'')+'<div style="margin:10px 0;text-align:left;opacity:.9">'+esc(mi.profile||'')+'</div><button class="cta" id="openchat" style="width:100%">Open chat</button></div>';inputOn(false);$('openchat').addEventListener('click',function(){this.remove();inputOn(true);var d=document.createElement('div');d.className='pre';d.innerHTML=G.pre2;$('log').appendChild(d);scrollLog()})}
  if(G.guide){var h=$('hint');h.hidden=false;h.innerHTML='<b>Coach</b>'+esc(ch.hint||'Listen to the answers and build on them.')}
  setTimeout(function(){try{$('msg').focus({preventScroll:true})}catch(e){}},50);
 }
@@ -331,6 +337,13 @@ function beginSeated(){
  if(G.guide){var h=$('hint');h.hidden=false;h.innerHTML='<b>Coach</b>'+esc(ch.hint||'Listen to the answers and build on them.')}
  setTimeout(function(){try{$('msg').focus({preventScroll:true})}catch(e){}},50);
 }
+function multiGoal(){var ch=G.ch;$('goal').innerHTML='<b>Goal:</b> '+esc(ch.goal)+(G.multi?' <b style="color:var(--amber)">'+esc(ch.multi.label||'Done')+': '+G.multi.wins+' of '+G.multi.need+'</b>':'')}
+function multiNext(){
+ var old=W.girls[W.sel];if(old){old.done=true;if(W.exit){old.c.g.visible=false;W.exit=null}}
+ G.status='explore';G.end=null;G.busy=false;G.turn=0;G.hist=[];W.face=false;W.speak=0;W.auto=null;W.herMode='idle';W.dance=0;G.engaged=false;
+ ['comp','acts','timebox','hint'].forEach(function(i){$(i).hidden=true});$('timebar').style.width='100%';$('talk').classList.remove('on');
+ $('log').innerHTML='<div class="pre"><b>Pick someone else.</b> Walk over to another person and tap Talk when you are close.</div>';
+}
 function cueLine(t){var d=document.createElement('div');d.className='m cue';d.textContent=t;$('log').appendChild(d);scrollLog()}
 function addMsgN(cls,t,name){var d=document.createElement('div');d.className='m '+cls;var n=document.createElement('small');n.style.cssText='display:block;font-weight:700;opacity:.7;margin-bottom:2px';n.textContent=name;d.appendChild(n);d.appendChild(document.createTextNode(t));$('log').appendChild(d);scrollLog();return d}
 function addMsg(cls,t){var d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('log').appendChild(d);scrollLog();return d}
@@ -338,7 +351,7 @@ function scrollLog(){var l=$('log');l.scrollTop=l.scrollHeight}
 function beginTalk(){
  if(G.status!=='explore')return;
  G.status='approaching';$('talk').classList.remove('on');
- G.engaged=false;G.camSide=null;G.hist=[];G.notes=[];G.turn=0;G.cur={interest:G.p.interest,comfort:G.p.comfort,patience:G.p.patience};
+ G.engaged=false;G.camSide=null;G.hist=[];if(!G.multi)G.notes=[];G.turn=0;G.cur={interest:G.p.interest,comfort:G.p.comfort,patience:G.p.patience};
  W.herSt=W.girls[W.sel].st;W.herMode=W.herSt;
  var dir=approachDir(),seatedCh=G.ch.mode==='seated';G.approach=seatedCh?'':dir==='front'?'from the front':dir==='behind'?'from behind her or his back':'from the side';
  G.rules=rules(G.p,G.me,G.guide,seatedCh?'':approachLine(G.p,dir));
@@ -510,10 +523,11 @@ async function groupRoundEnd(pl){
  tp.remove();
  var won=ReachGroup.decide(R.rule||{type:'majority'},res);if(won)gp.roundsWon++;
  gp.roundLog.push({round:pl.round,name:gp.lead.name,res:res,won:won});
+ if(!pl.finish&&((R.gate&&!won)||(R.stopOnMin&&gp.roundsWon>=R.min)))pl.finish=true;
  if(R.hidden)cueLine('Round '+(pl.round+1)+' of '+R.n+' is over.'+(pl.finish?'':' Thirty-second break.'));else cueLine(R.raters==='self'?(won?gp.lead.name+' says yes: they are joining.':gp.lead.name+' politely passes.'):'Round '+(pl.round+1)+': '+res.yes+' to '+res.no+' for you. '+(won?'You take the round.':'The round goes to '+gp.lead.name+'.'));
  if(pl.finish){
   G.panel={kind:'rounds',rounds:gp.roundLog,min:R.min,won:gp.roundsWon};
-  var ok=gp.roundsWon>=R.min;cueLine((R.raters==='self'?'Joined: ':'Rounds won: ')+gp.roundsWon+' of '+R.n+'. You needed '+R.min+'.');
+  var ok=gp.roundsWon>=R.min;cueLine(R.noTally?(ok?'It worked out.':'It did not work out this time.'):(R.raters==='self'?(R.yesWord||'Joined')+': ':'Rounds won: ')+gp.roundsWon+' of '+R.n+'. You needed '+R.min+'.');
   G.busy=false;return finishChat(ok?'won':'declined');
  }
  var d=R.opponents[pl.round+1];swapLead(d);
@@ -592,7 +606,7 @@ async function send(){
  tp.remove();
  entry.a=JSON.stringify({say:r.say,cue:r.cue,interest:r.interest,comfort:r.comfort,patience:r.patience,end:r.end});
  G.cur={interest:r.interest,comfort:r.comfort,patience:r.patience};
- G.notes.push({u:txt,say:r.say,cue:r.cue,tag:r.tag,quality:r.quality,note:r.note});
+ G.notes.push({who:G.p.name,u:txt,say:r.say,cue:r.cue,tag:r.tag,quality:r.quality,note:r.note});
  if(r.cue&&(G.ch.mode!=='chat'||r.end))cueLine(r.cue);
  if(r.say)addMsg('her',r.say);
  setHer(r);
@@ -611,6 +625,13 @@ function finishChat(end){
  herEnds(end);
  $('hint').hidden=true;
  var a=$('acts');a.hidden=false;a.innerHTML='<button class="cta" id="see" style="flex:1">See how it went</button>';
+ if(G.multi){
+  var M0=G.multi;M0.results.push({name:G.p.name,end:end});if(end==='won')M0.wins++;multiGoal();
+  var left=W.girls.filter(function(g){return !g.done}).length-1,fin=M0.wins>=M0.need||left<=0;
+  if(fin)G.end=M0.wins>=M0.need?'won':'declined';
+  else{a.innerHTML='<button class="cta" id="mnext" style="flex:1">Talk to someone else</button><button class="ghost" id="see">Stop here</button>';
+   $('mnext').addEventListener('click',multiNext);$('see').addEventListener('click',function(){G.end=M0.wins>=M0.need?'won':'declined';doReview()});scrollLog();return}
+ }
  $('see').addEventListener('click',doReview);
  scrollLog();
 }
@@ -642,11 +663,20 @@ async function doReview(){
  o.attempts++;if(!o.best||rank[rev.outcome]>rank[o.best])o.best=rev.outcome;d[G.id]=o;saveP();
  renderReview(rev);
 }
+function matchesHtml(){
+ var wN=shuffle(NAMES.woman.slice()),mN=shuffle(NAMES.man.slice()),me=G.me==='woman',hn=G.p.name;
+ var theirs=(me?mN:wN).filter(function(n){return n!==hn}),mine=(me?wN:mN).filter(function(n){return n!==hn});
+ var picked=G.end==='won',rows=[],others=theirs.slice(0,9),pickers=mine.slice(0,9);
+ rows.push('<b>'+esc(hn)+'</b> picked <b>'+(picked?'You':esc(others[0]))+'</b>');
+ pickers.forEach(function(n,i){var t=i+1<others.length?others[i+1]:others[0];rows.push(esc(n)+' picked '+esc(t))});
+ return '<div class="box"><h3>Match results</h3><p style="margin:0 0 8px">'+(picked?'You and '+esc(hn)+' are a match.':'You and '+esc(hn)+' are not a match this time.')+'</p><div style="font-size:14px;line-height:1.7">'+rows.join('<br>')+'</div></div>';
+}
 function lis(a){return (a||[]).filter(function(x){return typeof x==='string'&&x}).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')}
 function renderReview(r){
  var lab={success:'Success',graceful:'Handled well',failed:'Not this time'}[r.outcome];
  var h='<div class="res '+r.outcome+'"><div class="k">'+lab+(typeof r.score==='number'?' · '+Math.max(0,Math.min(100,Math.round(r.score)))+'/100':'')+'</div><h1>'+esc(r.headline||lab)+'</h1><p>'+esc(r.summary||'')+'</p></div>';
  if(G.panel)h+=panelHtml();
+ if(G.ch.matches)h+=matchesHtml();
  if(r.herView)h+='<div class="box"><h3>'+(G.ch.group?'How the room saw it':'How '+esc(G.p.name)+' saw it')+'</h3><p>'+esc(r.herView)+'</p></div>';
  if(r.moment&&r.moment.quote)h+='<div class="box"><h3>The '+(r.moment.kind==='worst'?'turning point':'best moment')+'</h3><div class="moment"><span class="q">“'+esc(r.moment.quote)+'”</span>'+esc(r.moment.why||'')+'</div></div>';
  if(r.well&&r.well.length)h+='<div class="box"><h3>What worked</h3><ul>'+lis(r.well)+'</ul></div>';
@@ -922,7 +952,7 @@ function setupPlay(){
  W.S=S;W.scene=S.built.scene;W.obst=S.built.obst;W.bounds={rx:S.rx,rz:S.rz};
  W.dyn=new THREE.Group();W.scene.add(W.dyn);
  W.dynObst=W.obst.length;
- W.npcs=[];W.exit=null;W.tgt=null;W.auto=null;W.orb=0;W.cyaw=Math.PI;W.face=false;W.speak=0;W.girls=[];W.meY=0;W.sel=-1;W.her=null;W.leadSlot=null;
+ W.npcs=[];W.exit=null;W.tgt=null;W.auto=null;W.orb=0;W.cyaw=Math.PI;W.face=false;W.speak=0;W.girls=[];W.meY=0;W.sel=-1;W.her=null;W.leadSlot=null;W.dance=0;
  S.setup(K);if(S.fill)K.fill(S.fill);
  selectGirl(0);W.herMode=W.herSt;
  buildGroup();bindAgents();
@@ -954,7 +984,7 @@ function setHer(r){
 function herEnds(end){
  W.speak=0;
  if(end==='left'||end==='timeout'){W.exit={t:0}}
- else if(end==='won'){W.herMode='talk'}
+ else if(end==='won'){W.herMode='talk';if(G.ch.danceOnWin){W.dance=+G.ch.danceOnWin||2;cueLine('The music lifts and the two of you head for the dance floor.')}}
 }
 
 /* render loop */
@@ -1028,11 +1058,12 @@ function updMe(dt,t){
  me.g.position.set(pos.x,W.meY||0,pos.z);me.g.rotation.y=W.meH;
  var st=moved>.002?'walk':(G.status==='talk'&&W.speak<=0&&G.busy===false?'talk':'idle');
  if(G.status==='talk'&&G.busy)st='idle';
+ if(W.dance&&G.status==='ended')st='dance'+W.dance;
  me.look=(G.status==='talk'||G.status==='ended'||G.status==='approaching'||W.face)?V(W.herBase.x,1.7,W.herBase.z):null;
  pose(me,st,dt,moved,W.time);
  // talk prompt
  if(G.status==='explore'){
-  var bi=0,bd=1e9;W.girls.forEach(function(g,i){var d=Math.hypot(pos.x-g.base.x,pos.z-g.base.z);if(d<bd){bd=d;bi=i}});
+  var bi=0,bd=1e9;W.girls.forEach(function(g,i){if(g.done)return;var d=Math.hypot(pos.x-g.base.x,pos.z-g.base.z);if(d<bd){bd=d;bi=i}});
   selectGirl(bi);var near=bd<3.3,lbl='Talk to '+G.p.name;
   if(G.ch.talkLabel&&W.spot){near=Math.hypot(pos.x-W.spot.x,pos.z-W.spot.z)<1.8;lbl=G.ch.talkLabel}
   $('talk').classList.toggle('on',near);if(near)$('talk').textContent=lbl;
@@ -1056,7 +1087,7 @@ function updHer(dt,t){
  // turn to player
  var fh=Math.atan2(W.mePos.x-W.herBase.x,W.mePos.z-W.herBase.z);
  if(!(W.S&&W.S.side))h.g.rotation.y+=wrapA(fh-h.g.rotation.y)*Math.min(1,dt*3.5);
- pose(h,W.speak>0||W.herMode==='talk'?'talk':'idle',dt,0,t);
+ pose(h,W.dance&&G.status==='ended'?'dance'+W.dance:(W.speak>0||W.herMode==='talk'?'talk':'idle'),dt,0,t);
  if(W.ring){W.ring.visible=!!G.guide&&G.status!=='ended'||(G.guide&&G.status==='ended')}
 }
 function updGirls(dt,t){

@@ -421,5 +421,8 @@ var D={
  ]
 };
 Object.keys(D).forEach(function(k){D[k].forEach(function(x,i){x.id=i+1;x.cat=k;x.play=!!(x.scene||x.mode==='chat')})});
-window.ReachChallenges={cats:CATS,list:D,order:['toasting','friends','startup','speaking','career']};
+window.ReachChallenges={cats:CATS,list:D,order:['toasting','friends','startup','speaking','career'],
+ /* More challenges live in ch-*.js (loaded after this file): ReachChallenges.add('friends', entry). Set hide:true on an entry to keep it out of the lists (open the game with ?all=1 to see hidden ones). */
+ add:function(cat,x){x.cat=cat;x.id=D[cat].length+1;x.play=!!(x.scene||x.mode==='chat');D[cat].push(x);return x},
+ h:{C:C,work:work,spk:spk,fr:fr,biz:biz,WORK_SK:WORK_SK,SPEAK_SK:SPEAK_SK,FRIEND_SK:FRIEND_SK,BIZ_SK:BIZ_SK,BAR_AI:BAR_AI,BUS_AI:BUS_AI,TEXT_AI:TEXT_AI,DATE_AI:DATE_AI}};
 })();
