@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => document.getElementById('go').click());
   await pg.waitForTimeout(5000);
   sum.status = await pg.evaluate(() => __FW.G.status);
-  sum.scene = await pg.evaluate(() => ({ npcs: __FW.W.npcs.length, girls: __FW.W.girls.length, names: __FW.W.girls.map(g => g.p.name), spot: __FW.W.spot || null, mode: __FW.G.ch.mode }));
+  sum.scene = await pg.evaluate(() => ({ npcs: (__FW.W.npcs || []).length, girls: (__FW.W.girls || []).length, names: (__FW.W.girls || []).map(g => g.p.name), spot: __FW.W.spot || null, mode: __FW.G.ch.mode }));
   await pg.screenshot({ path: out + '-1-explore.png' });
   if (sum.scene.mode === 'chat') {
     const m = await pg.$('#openchat'); if (m) await m.click();
