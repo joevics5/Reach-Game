@@ -1,5 +1,74 @@
-/* More challenges (career2). Scene files live in scenes/. See ReachChallenges.h for the helpers. */
+/* More Career challenges: The Workplace Disagreement, The Delegation Challenge, Networking Event. */
 (function(){
-var R=window.ReachChallenges,H=R.h,C=H.C;
+var R=window.ReachChallenges,H=R.h,C=H.C,work=H.work,WORK_SK=H.WORK_SK;
+var how1={won:'the goal was reached',declined:'it ended without the goal being reached',left:'the other person ended the conversation',timeout:'the time ran out',player_left:'the player walked away'};
 
+/* ---------- 1. The Workplace Disagreement ---------- */
+var SK_MEDIATE=[['listening','Listening to both sides'],['neutrality','Staying neutral'],['clarity','Clarity'],['problem','Problem solving'],['composure','Composure'],['agreement','Reaching agreement']];
+R.add('career',C('The Workplace Disagreement','Meeting room',3,'Listen to both sides, settle the disagreement amicably and get them to agree on a practical way forward.',{
+ scene:'meetingroom',mode:'seated',picker:{me:true,target:false},maxT:12,skills:SK_MEDIATE,
+ group:{lead:true,speak:'rotate',open:true,openTask:'state your case in one or two sentences, as the person who wants the project launched next week',
+  scene:'A meeting room at work. Two members of the player\'s team, Daniel and Michael, are arguing about a project. Daniel wants to launch the product next week. Michael believes it needs another month of testing. Both insist they are right and the disagreement is affecting the team. The player has called them in to settle it. Each of them speaks in turn and answers the other as well as the player.',
+  rubric:'do you genuinely agree to the way forward the player proposed (yes) or not (no)',rateIntro:'You are one of the two people in the disagreement and you heard the whole meeting.',
+  speakRules:'You are in a real disagreement with a colleague. Defend your position at first, interrupt less than you want to, and answer the other person as well as the player. You only soften when you feel heard AND the player offers something practical that protects what you care about. Do not agree just because the player says so: a vague "let us all be nice" gets nothing. Never agree to a plan that ignores your main concern.',
+  agents:[{name:'Michael',bio:'Relationship status: married, a baby on the way. QA lead who has seen two launches go badly because testing was cut short; he is careful, hates being rushed and feels his warnings are ignored. You have worked on this product for fourteen months.',gender:'man',age:38,job:'QA lead',role:'colleague',who:'Wants another month of testing; worried about a bad launch; careful and a little stubborn.',where:function(x,z){return z>.3&&x<.6}}],
+  leadRole:'colleague',leadWho:'Wants to launch next week; the client is waiting and the team is tired; impatient and a little defensive.',leadRates:true,rule:{type:'majority'}},
+ ai:work({
+  who:'Daniel, a product manager who wants to launch the product next week. Your colleague Michael is the QA lead who wants another month of testing',
+  scene:'SCENE: A meeting room at work. You and Michael have been arguing for days about the launch date. Your supervisor (the player) has called you both in to settle it. You are sure you are right: the client is waiting and the team is tired.',
+  feel:'interest is how open you are to a compromise (0-100). comfort is how heard you feel. patience is how much patience you have left for this argument.',
+  win:'Set "won" only when you genuinely agree to a practical way forward that protects your main concern (for example a staged launch, a short extra test with clear criteria, or a launch with a limited group first) AND the player has treated both of you fairly. Do not agree to a plan that ignores your concern, to a plan only because the player is the boss, or to a vague wish for peace. Set "declined" if no workable plan has emerged by the end. Set "left" only if the player takes a side hard, shouts or humiliates someone and you walk out.',
+  wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. A decision is needed by about turn '+(T-1)+'. At turn '+T+' you must end it.'},
+  review:'a meeting to settle a disagreement between two colleagues',how:{won:'both colleagues agreed to a practical way forward',declined:'no agreement was reached',left:'a colleague walked out of the meeting',timeout:'the meeting ran out of time',player_left:'the player left the meeting'},
+  hidden:function(p){return 'Hidden facts: Daniel fears the client will walk away; Michael fears a failed launch and being blamed for it. Both soften when they feel heard and when the plan protects their main worry. They reject taking sides, vague peace-making and orders without reasons. A staged launch or a short, tightly scoped test with clear criteria would satisfy both. The player needed both to agree.'}}),
+ persona:{name:'Daniel',bio:'Relationship status: single, lives for his work. Product manager for six years; he promised the client a launch date and his own manager is watching. He is quick, energetic and takes disagreement personally when he is tired.',gender:'man',age:34,job:'product manager',label:'Two colleagues in conflict',interest:30,comfort:40,patience:55,mood:'tense and defensive',look:{top:'polo',bottom:'trousers',sh:0x3a6a9a,pn:0x1B1B1B,style:'short',glasses:false}},
+ situation:'Two members of your team, Daniel and Michael, are arguing over how to complete a project. Daniel wants to launch the product next week, while Michael believes it needs another month of testing. Both insist they are right, and the disagreement is affecting the team.',
+ chat:{name:'Meeting room',sub:'Daniel and Michael are waiting.',who:'Your two colleagues'},
+ walkTitle:'Take your seat',walk:'Walk to the head of the table and tap Talk when you are ready to begin the meeting.',talkLabel:'Start the meeting',
+ pre:'Daniel and Michael are already seated on either side of the table. Neither is looking at the other. Walk to the head of the table.',
+ hint:'Ask each of them what they most fear and repeat it back before suggesting anything. Then offer a plan that protects both fears.',
+ openCue:function(p){return p.name+' crosses his arms and looks at you.'},timeoutCue:function(p){return 'The meeting has run over and both of them need to get back to their desks.'},
+ cast:{n:1},go:'Go in',placeholder:'Say something to Daniel and Michael',leave:'Leave the meeting'}));
+
+/* ---------- 2. The Delegation Challenge ---------- */
+R.add('career',C('The Delegation Challenge','Open-plan office',3,'Persuade Jessica to take ownership of the report without creating resentment.',{
+ scene:'teamdesk',mode:'seated',picker:{me:true,target:false},maxT:12,skills:[['opening','Opening'],['listening','Listening'],['framing','Framing the ask'],['respect','Respect'],['persuasion','Persuasion'],['ownership','Getting ownership'],['composure','Composure']],
+ ai:work({
+  who:'Jessica, an experienced employee at Crestview Solutions who refuses to prepare the weekly client report because she believes it is not part of her duties. The player is your team supervisor',
+  scene:'SCENE: The open-plan office at Crestview Solutions, mid-afternoon on Thursday. You are at your desk. Your supervisor (the player) has come over to talk about the weekly client report, which you have said is not your job. You are skilled, you have done more than your share for years and you are wary of being handed extra work without recognition.',
+  feel:'interest is how willing you are to take the report on (0-100, you start low). comfort is how respected and listened to you feel. patience is how much longer you will keep discussing it before you go back to your screen.',
+  win:'Set "won" only when you willingly agree to own the weekly report in your own words, because the player listened, acknowledged your experience and workload, explained why it should be you, and offered something real (clear scope, recognition, support, a trial period, or something taken off your plate). A bare order or a guilt trip does not win; it makes you dig in, and if the player pulls rank you may agree on the surface but say so coldly, which is not "won". Set "declined" if you keep refusing by the end. Set "left" only if the player is rude or threatening and you end the talk.',
+  wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. You will give a final answer about turn '+(T-1)+'. At turn '+T+' you must end it.'},
+  review:'a conversation with a colleague who refuses to take on a task',how:{won:'Jessica agreed to own the report willingly',declined:'Jessica kept refusing',left:'Jessica ended the conversation',timeout:'the time ran out',player_left:'the player walked away'},
+  hidden:function(p){return 'Hidden facts about '+p.name+': Jessica has trained three people who were later promoted past her and feels invisible. She is not lazy; she objects to extra work that nobody credits. She responds to genuine listening, to being treated as the expert and to a concrete deal (scope, recognition, support). She resents orders and flattery. The player needed her to take ownership willingly.'}}),
+ persona:{name:'Jessica',bio:'Relationship status: married, two school-age children, and she leaves at five sharp to collect them. Eleven years at Crestview Solutions; she has trained several people who went on to be promoted over her. You are proud of your work and tired of being volunteered for jobs without credit.',gender:'woman',age:41,job:'senior account specialist',label:'The experienced, defensive colleague',interest:25,comfort:35,patience:55,mood:'guarded and a little irritated',look:{top:'blouse',bottom:'trousers',sh:0x7a2a5a,pn:0x1B1B1B,style:'bob',glasses:true}},
+ situation:'You are a team supervisor at Crestview Solutions. Your colleague, Jessica, is an experienced employee, but she refuses to take responsibility for preparing the weekly client report because she believes it is not part of her duties.',
+ chat:{name:'Crestview Solutions',sub:'Thursday afternoon. Open-plan office.',who:'Jessica'},
+ pre:'You walk across the office to Jessica\'s desk. She is working on her screen and has not looked up. The report is due on Friday. Walk over and tap Talk when you are close.',
+ hint:'Start by understanding her objection. Acknowledge her experience, then offer something real in exchange for the ownership.',
+ openCue:function(p){return p.name+' stops typing and turns her chair slightly toward you.'},timeoutCue:function(p){return p.name+' glances at the clock: she has a meeting to get to.'},
+ cast:{n:1},go:'Go in',placeholder:'Say something to Jessica',leave:'Walk away'}));
+
+/* ---------- 3. Networking Event ---------- */
+var NW=work({
+ who:'a professional at a business networking event',
+ scene:'SCENE: A networking mixer for professionals on a hotel rooftop on a Thursday evening. People are mingling with drinks. ',
+ win:'x',wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. At turn '+T+' you must end it.'},
+ review:'talking to people at a business networking event',how:{won:'they gave their number',declined:'they politely did not give their number',left:'they ended the conversation',timeout:'the time ran out',player_left:'the player walked away'}
+});
+NW.scene=function(p,approach){return 'SCENE: A professionals\' networking mixer on a hotel rooftop, Thursday evening, with drinks and a skyline. You are '+p.circ+'. '+approach+' Your mood: '+p.mood+'. You came to meet people useful to your work, you are polite to strangers, and you are protective of your time and your contact details.'};
+NW.who=function(p,me){return 'WHO YOU ARE: '+p.arch.label+'. '+p.arch.d+' You work as '+p.job+'. The player is a '+me+' who is a stranger to you. You are a '+p.gender+' and you react as that person naturally would.'};
+NW.feel='interest is how much you would want to stay in touch with the player (0-100). comfort is how relaxed you feel talking to them. patience is how much time you will spend on this conversation before moving on.';
+NW.win='Set "won" only when you give the player your phone number willingly, because there is real rapport (interest at least 62) and a reason to stay in touch, and they asked in a natural way. They should not ask in the first few exchanges, and you never offer it unprompted before turn 4. Do not say or invent an actual number: show it in character, for example "Here, put yours in my phone and I will ring you" or by handing a card. If you do not feel it, say a polite no ("I would rather keep it to email") and, if they push after a no, become firmer and leave: pushing is never rewarded. Set "declined" if the time ends without a number. Set "left" if the player is pushy, rude or crude and you move away.';
+NW.extra='This is a professional networking conversation: warm but businesslike, no flirting. You like people who are curious about what you do, offer something useful, and listen. You dislike a hard sell, name-dropping and being treated as a stepping stone.';
+NW.hidden=function(p){return 'Hidden facts about '+p.name+': '+p.circ+'. They give a number only when the conversation feels mutual and useful. Likes: '+p.likes.join('; ')+'. Dislikes: '+p.offs.join('; ')+'. The player needed phone numbers from three different people.'};
+R.add('career',C('Networking Event','Business mixer',3,'Approach, initiate contact and get the phone number of 3 persons.',{
+ scene:'rooftop',mode:'approach',picker:{me:true,target:true},custom:true,maxT:8,cast:{n:8},multi:{need:3,label:'Numbers'},skills:[['openers','Openers'],['curiosity','Curiosity'],['value','Offering value'],['listening','Listening'],['followup','Asking for contact'],['respect','Respecting a no'],['composure','Composure']],ai:NW,
+ situation:'You are at a networking event on a hotel rooftop. About eight people are mingling with drinks, each on their own or waiting for someone. You need to approach people, start a conversation and leave with the phone numbers of three of them.',
+ chat:{name:'Skyline Mixer',sub:'Thursday evening. Rooftop reception.',who:'At the event'},
+ pre:'You step out onto the rooftop. Eight people are around the deck, some alone and some looking for someone to talk to. Walk up to whoever you like, tap Talk, and when a conversation ends choose someone else.',
+ circs:['waiting for a colleague who has not arrived','holding a drink and looking for a friendly face','scrolling through emails between conversations','just left a conversation that went nowhere','celebrating a new job and keen to meet people','here for a client who cancelled, so keen to meet others','new in town and eager to build a network','taking a breath at the edge of the deck'],
+ hint:'Ask what they do, listen, find something useful you can offer, and only then suggest staying in touch. Respect a no.',
+ openCue:function(p){return p.name+' glances up from a drink and meets your eye.'},timeoutCue:function(p){return p.name+' spots someone across the deck and excuses themselves politely.'},
+ go:'Step out onto the rooftop',placeholder:'Say something to {her}',leave:'Step away'}));
 })();

@@ -338,9 +338,17 @@ function beginSeated(){
  setTimeout(function(){try{$('msg').focus({preventScroll:true})}catch(e){}},50);
 }
 function multiGoal(){var ch=G.ch;$('goal').innerHTML='<b>Goal:</b> '+esc(ch.goal)+(G.multi?' <b style="color:var(--amber)">'+esc(ch.multi.label||'Done')+': '+G.multi.wins+' of '+G.multi.need+'</b>':'')}
+function multiAfter(a,end){
+ var M0=G.multi;M0.results.push({name:G.p.name,end:end});if(end==='won')M0.wins++;multiGoal();
+ var left=W.girls.filter(function(g){return !g.done}).length-1,fin=M0.wins>=M0.need||left<=0;
+ if(fin){G.end=M0.wins>=M0.need?'won':'declined';return false}
+ a.innerHTML='<button class="cta" id="mnext" style="flex:1">Talk to someone else</button><button class="ghost" id="see">Stop here</button>';
+ $('mnext').addEventListener('click',multiNext);$('see').addEventListener('click',function(){G.end=M0.wins>=M0.need?'won':'declined';doReview()});scrollLog();return true;
+}
 function multiNext(){
  var old=W.girls[W.sel];if(old){old.done=true;if(W.exit){old.c.g.visible=false;W.exit=null}}
  G.status='explore';G.end=null;G.busy=false;G.turn=0;G.hist=[];W.face=false;W.speak=0;W.auto=null;W.herMode='idle';W.dance=0;G.engaged=false;
+ $('acts').innerHTML='<button class="ghost" id="walkaway">'+esc(G.ch.leave||'Walk away')+'</button><span class="note" id="micnote"></span>';$('walkaway').addEventListener('click',walkAway);
  ['comp','acts','timebox','hint'].forEach(function(i){$(i).hidden=true});$('timebar').style.width='100%';$('talk').classList.remove('on');
  $('log').innerHTML='<div class="pre"><b>Pick someone else.</b> Walk over to another person and tap Talk when you are close.</div>';
 }
@@ -625,25 +633,21 @@ function finishChat(end){
  herEnds(end);
  $('hint').hidden=true;
  var a=$('acts');a.hidden=false;a.innerHTML='<button class="cta" id="see" style="flex:1">See how it went</button>';
- if(G.multi){
-  var M0=G.multi;M0.results.push({name:G.p.name,end:end});if(end==='won')M0.wins++;multiGoal();
-  var left=W.girls.filter(function(g){return !g.done}).length-1,fin=M0.wins>=M0.need||left<=0;
-  if(fin)G.end=M0.wins>=M0.need?'won':'declined';
-  else{a.innerHTML='<button class="cta" id="mnext" style="flex:1">Talk to someone else</button><button class="ghost" id="see">Stop here</button>';
-   $('mnext').addEventListener('click',multiNext);$('see').addEventListener('click',function(){G.end=M0.wins>=M0.need?'won':'declined';doReview()});scrollLog();return}
- }
+ if(G.multi&&multiAfter(a,end))return;
  $('see').addEventListener('click',doReview);
  scrollLog();
 }
-$('walkaway').addEventListener('click',function(){
+var walkAway=function(){
  if(G.status!=='talk'||G.busy)return;
  cancelMic();
  if(G.turn===0){cueLine(G.ch.mode==='chat'?'You put the phone down.':G.ch.mode==='seated'?'You excuse yourself and step away.':'You nod, smile and head back into the room.');G.end='player_left';G.status='ended';herEnds('declined');}
  else{cueLine(G.ch.mode==='chat'?'You say goodnight and put the phone down.':G.ch.mode==='seated'?'You thank '+G.p.name+' and say goodbye.':'You thank '+G.p.name+' for the chat and step away.');G.end='player_left';G.status='ended';herEnds('declined')}
  $('comp').hidden=true;$('hint').hidden=true;
  var a=$('acts');a.hidden=false;a.innerHTML='<button class="cta" id="see" style="flex:1">See how it went</button>';
+ if(G.multi&&multiAfter(a,'declined'))return;
  $('see').addEventListener('click',doReview);
-});
+};
+$('walkaway').addEventListener('click',walkAway);
 async function doReview(){
  show('review');
  $('rv').innerHTML='<div class="spin"><i></i><span>Going back over the conversation...</span></div>';

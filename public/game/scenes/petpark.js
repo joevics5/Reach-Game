@@ -18,7 +18,7 @@ function build(){var obst=[],sc=new THREE.Scene();ground(sc,RX,RZ,0x6fb552,0xa8d
  bx(sc,2,.08,.5,0x8a5a32,-6.5,.44,-2.7);bx(sc,2,.5,.06,0x8a5a32,-6.5,.75,-2.95);obst.push({t:"b",x1:-7.6,x2:-5.4,z1:-3.1,z2:-2.4});
  tree(sc,-8,3,1.8);tree(sc,8,-5,1.7,0x4a9a3a);tree(sc,-6,6,1.5);tree(sc,8.5,5,1.9);tree(sc,2,-7.6,1.6);
  cy(sc,.05,2.6,0x333,2.8,1.3,-2.6);sp(sc,.2,0xfff0b0,2.8,2.7,-2.6);bx(sc,.5,.8,.5,0x2a6a3a,3.4,.4,.2);obst.push({t:"b",x1:3.1,x2:3.7,z1:-.1,z2:.5});
- dog(sc,1.9,-.4,.6,0xd9a441);obst.push({t:"b",x1:1.6,x2:2.2,z1:-.9,z2:.1});
+ dog(sc,1.6,-1.9,.3,0xd9a441);obst.push({t:"b",x1:1.3,x2:1.9,z1:-2.4,z2:-1.4});
  return {scene:sc,obst:obst}}
 function setup(){
  K.player(-.6,-.9,0,0);

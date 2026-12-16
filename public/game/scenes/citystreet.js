@@ -39,5 +39,5 @@ function setup(){
  K.player(-.65,-3.1,Math.PI/2,0);
  K.person(G.cast[0],{x:.65,y:0,z:-3.1,h:Math.PI,seat:0,st:"phone"});
 }
-K.scenes.reg("citystreet",{open:true,fill:{n:3,pairs:1,wander:3,box:{x1:-8.6,x2:8.6,z1:-4.6,z2:5.4}},rx:RX,rz:RZ,exit:{x:RX+.8,z:-3.1},build:build,setup:setup,talkCam:cam(0,-3.1,3.3,1.55,1.25,1.35)});
+K.scenes.reg("citystreet",{open:true,fill:{n:3,pairs:1,wander:3,box:{x1:-8.6,x2:8.6,z1:-4.6,z2:5.4}},rx:RX,rz:RZ,exit:{x:RX+.8,z:-3.1},build:build,setup:setup,talkCam:cam(0,-3.1,4.2,1.6,1.25,1.35)});
 })();

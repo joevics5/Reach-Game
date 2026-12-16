@@ -34,5 +34,5 @@ function setup(){
  var g=[];for(var r=0;r<4;r++)for(var c=-4;c<=4;c++)if(Math.random()<.72)g.push([c*1.05,1+r*1.3,Math.PI,1,r]);
  guests(g);
 }
-K.scenes.reg("campaignhall",{start:{x:6.8,z:7,h:Math.PI},rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-3.2,3.6,2.0,1.3,-1.1),talkLimitZ:-2.5});
+K.scenes.reg("campaignhall",{start:{x:6.8,z:7,h:Math.PI},rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-2.2,4.6,2.4,1.3,-1.3),talkLimitZ:-2.5});
 })();

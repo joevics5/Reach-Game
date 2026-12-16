@@ -32,5 +32,5 @@ function setup(){
  guests(seats.map(function(s,i){return [s[0],s[1],s[2],1,i]}));
  guests([[6.2,-1,Math.PI/2,0,0],[6.3,1.4,Math.PI/2,0,1],[-3,-4.6,0,0,1]]);
 }
-K.scenes.reg("richbay",{rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-1.6,3.4,1.5,1.1,.6),talkLimitZ:-3.6});
+K.scenes.reg("richbay",{rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-1.6,3.4,1.5,1.1,1.57),talkLimitZ:-3.6});
 })();

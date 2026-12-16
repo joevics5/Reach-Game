@@ -32,5 +32,5 @@ function setup(){
  K.player(0,-.62,Math.PI,-.45);
  K.person(G.cast[0],{x:0,y:-.45,z:-2.6,h:0,seat:1,st:"phone"});
 }
-K.scenes.reg("coworking",{fill:{n:4,pairs:1,wander:1,box:{x1:-RX+1,x2:RX-1,z1:-RZ+1.8,z2:RZ-1.6}},rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-1.6,3.6,1.5,1.15,.9),talkLimitZ:-.2});
+K.scenes.reg("coworking",{fill:{n:4,pairs:1,wander:1,box:{x1:-RX+1,x2:RX-1,z1:-RZ+1.8,z2:RZ-1.6}},rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-1.6,3.8,1.5,1.15,1.45),talkLimitZ:-.2});
 })();

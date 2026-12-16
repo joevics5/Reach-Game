@@ -1,5 +1,75 @@
-/* More challenges (speaking2). Scene files live in scenes/. See ReachChallenges.h for the helpers. */
+/* More Public Speaking challenges: Campaign Speech, The TV Interview, The Storyteller. Scenes: campaignhall, tvstudio, storycircle. */
 (function(){
-var R=window.ReachChallenges,H=R.h,C=H.C;
+var R=window.ReachChallenges,H=R.h,C=H.C,spk=H.spk,SPEAK_SK=H.SPEAK_SK;
 
+R.add('speaking',C('Campaign Speech','Town hall',2,'Defend your project in a campaign speech and win the hall over.',{scene:'campaignhall',
+ speech:{parts:["Good evening, neighbours. I'm here to ask for your support for one idea: turning the empty lot on Elm Street into a community garden and play space. I know the questions. Who will pay for it, who will look after it, and why this, why now? I'll answer every one of them tonight.",
+  "The lot has sat empty for nine years. Last summer, forty of us cleared it in a single Saturday, and by evening there were children playing where there had been broken glass. The cost is $60,000, and a third of that is already pledged by local businesses. Volunteers will run it, and the council will only pay for the water and the insurance.",
+  "Some of you worry about noise and parking. So the garden closes at dusk, and we've asked the council to add four spaces on the side street. This is our chance to build something that belongs to all of us. I'm asking for your vote, and for your hands on a spade. Thank you."]},
+ walkTitle:'Take the podium',talkLabel:'Begin',walk:'Walk up to the podium and tap Talk when you are ready to give your speech.',
+ group:{lead:true,speak:'flow',open:false,flow:{ask:false,parts:3,closing:false,introCue:'Give your campaign speech. You can send it in up to three parts; tap Finish speech when you are done.',introPlaceholder:'Your speech...',reactCue:'The hall listens.'},
+  scene:'A town hall campaign evening. The player is defending their own project in a campaign speech to local voters. The player names and describes the project themselves; if they do not, the hall wonders what it is.',
+  rubric:'did the speech defend the project convincingly and earn your vote',rateIntro:'You are a local voter at the town hall and heard the whole campaign speech.',
+  audience:{n:10,talkers:0,role:'local voter',rates:true},rule:{type:'share',min:.6}},
+ mode:'seated',picker:{me:true,target:false},maxT:8,skills:SPEAK_SK,ai:spk({
+  who:'Mr Alvarez, chair of the residents\' association, sitting beside the stage at a campaign evening',
+  scene:'SCENE: A town hall campaign evening. The player is defending their own project in a campaign speech. You are Mr Alvarez, chair of the residents\' association, sitting beside the stage. You react quietly: a nod, a frown at vague claims, a glance at the voters.',
+  feel:'interest is how much the hall is won over (0-100). comfort is how well the player answers the obvious objections (cost, who benefits, why now). patience is how much time the meeting has left.',
+  win:'The player gives their speech one part per turn. A strong campaign speech names the project clearly, says who it helps, deals honestly with cost and objections, and ends with a clear ask. Clichés and promises with no detail lose the hall; specifics and honest trade-offs win it. At the final turn the speech ends and you decide honestly: set "won" only if the hall was genuinely won over (interest 70 or more and comfort 65 or more); otherwise "declined". Set "left" only if the player abandons the speech.',
+  wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. Plan the speech in parts: the project, the case for it, the objections, the ask. At turn '+T+' you must end it.'},
+  review:'a campaign speech defending a project',how:{won:'the hall was won over',declined:'the speech did not win the hall',left:'the speech was abandoned',timeout:'the speech ran out of time',player_left:'the player left the stage'},
+  hidden:function(p){return 'Hidden facts about '+p.name+': Mr Alvarez has watched many campaigns and distrusts big promises. He is won over by specific costs, honest answers to objections and a clear ask. The player needed to win the hall.'}}),
+ persona:{name:'Mr Alvarez',bio:'Relationship status: married 30 years, two grown children. A retired postal worker and chair of the residents\' association for eight years. You are sceptical of projects that sound good but never say who pays. You respect speakers who name the cost and the downsides.',gender:'man',age:63,job:'chair of the residents\' association',label:'The sceptical neighbour',interest:35,comfort:40,patience:65,mood:'attentive and unconvinced',look:{top:'polo',bottom:'trousers',sh:0x5a6a8a,pn:0x3a3a40,style:'bald',glasses:true,beard:false}},
+ situation:'You are campaigning for a project you believe in, and tonight you have the floor at a packed town hall meeting. The voters want to know why they should back it, what it costs and who it is for.',
+ chat:{name:'Town Hall',sub:'Folding chairs, a banner and a full room.',who:'The residents\' chair'},
+ pre:'You walk up to the podium. A full hall of neighbours waits, and Mr Alvarez sits beside the stage. Begin your campaign speech.',
+ hint:'Name the project in your first line, then be specific about who it helps and what it costs.',
+ openCue:function(p){return 'Mr Alvarez folds his arms and gives you a small nod.'},timeoutCue:function(p){return 'The chair taps his watch: the meeting must move on.'},
+ cast:{n:1},go:'Walk to the podium',placeholder:'Give your speech',leave:'Step away'}));
+
+R.add('speaking',C('The TV Interview','TV studio',2,'Get interviewed on TV by an interviewer and win over the studio audience.',{scene:'tvstudio',
+ walkTitle:'Take your seat',talkLabel:'Sit and begin',walk:'Walk to the armchair opposite the presenter and tap Talk when you are ready for the cameras.',
+ group:{lead:true,speak:'flow',open:false,flow:{skipIntro:true,total:8,followUp:false,closing:false,introCue:'You are live. The presenter and her co-host will ask you eight questions between them, one at a time. Answer each in turn.'},
+  leadRole:'presenter',leadWho:'The presenter: warm but probing, wants a good story and a straight answer.',leadRates:true,labels:{yes:'Impressed',no:'Not convinced'},scoreHelp:'how impressed you are with this guest, 0 to 100',
+  scene:'A live evening talk show. The player is tonight\'s guest. The presenter and co-host interview them turn by turn in front of a studio audience. The player decides what they are there to talk about (their work, a project, a story); if they do not say, the presenter asks.',
+  rubric:'did the guest come across well on TV: clear, engaging, honest and likeable (yes) or not (no); score the whole interview',rateIntro:'You are watching a live TV interview and heard the whole of it.',
+  agents:[{name:'Marcus',bio:'Co-host of the show and a former sports reporter. Relationship status: married, two young kids. You are playful and ask the question the audience is thinking, including the awkward one.',gender:'man',age:39,job:'co-host and former sports reporter',role:'co-host',who:'Playful, asks the question the audience is thinking.',where:function(x,z){return x<-1}}],
+  audience:{n:6,talkers:0,role:'studio audience member',rates:true},rule:{type:'avg',min:70}},
+ mode:'seated',picker:{me:true,target:false},maxT:9,winScore:70,minWinTurn:8,skills:SPEAK_SK,ai:spk({
+  who:'Dana Whitfield, the presenter of a live evening talk show interviewing tonight\'s guest',
+  scene:'SCENE: A live TV talk show studio, evening. The player is tonight\'s guest in the armchair opposite you. Cameras are rolling and a studio audience is watching. Your co-host Marcus is on the sofa. You ask the questions; keep it conversational.',
+  feel:'interest is how engaging the guest is to the audience (0-100). comfort is how natural and honest they come across. patience is how much airtime is left.',
+  win:'Run a real TV interview: welcome them and ask who they are and what brings them in, then follow their story, ask for a vivid example, challenge one claim gently, ask a lighter personal question, and close with what viewers should take away. Reward short, specific, warm answers; punish rambling, jargon and dodging. At the final turn the interview ends and you decide honestly: set "won" only if the guest came across well (interest 70 or more and comfort 65 or more); otherwise "declined". Set "left" only if the player walks off set.',
+  wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. Plan about '+T+' exchanges: welcome, the story, an example, a challenge, something personal, the close. At turn '+T+' you must end the interview.'},
+  review:'a live TV interview',how:{won:'the guest came across well on TV',declined:'the guest did not connect with the audience',left:'the guest walked off set',timeout:'the interview ran out of time',player_left:'the guest walked off set'},
+  hidden:function(p){return 'Hidden facts about '+p.name+': a seasoned presenter who wants a good story and a straight answer. She warms to short, vivid, honest answers and a bit of humour, and cools at rambling, jargon and spin. The player needed to come across well to the studio audience.'}}),
+ persona:{name:'Dana Whitfield',bio:'Relationship status: divorced, one teenage daughter. Presenter of a prime-time talk show for nine years after a career in news reporting. You are warm but probing, you can tell a prepared answer from a real one, and you protect your guests from nobody.',gender:'woman',age:44,job:'talk show presenter',label:'The warm but probing presenter',interest:45,comfort:50,patience:70,mood:'professional and friendly',look:{top:'suit',bottom:'trousers',sh:0x2a4a7a,pn:0x1B1B1B,style:'bob',glasses:false}},
+ situation:'You have been booked as a guest on a live evening talk show. You sit across from the presenter, her co-host is nearby, and a studio audience is watching. The cameras are about to go live.',
+ chat:{name:'Evening Live',sub:'On air. Cameras rolling.',who:'The presenter'},
+ pre:'A floor manager counts you in. Dana Whitfield smiles from the armchair opposite and the red light comes on. Say hello and begin the interview.',
+ hint:'Keep answers short and specific, tell one small story, and let your personality show.',
+ openCue:function(p){return 'Dana Whitfield turns to the camera, then to you, with a bright smile.'},timeoutCue:function(p){return 'The floor manager signals the wrap: the show is out of time.'},
+ cast:{n:1},go:'Walk onto the set',placeholder:'Answer the presenter',leave:'Leave the set'}));
+
+R.add('speaking',C('The Storyteller','Campfire',2,'Tell an interesting story to a group of people and keep them engaged.',{scene:'storycircle',
+ walkTitle:'Take the spot by the fire',talkLabel:'Begin your story',walk:'Walk to the spot beside the fire and tap Talk when you are ready to tell your story.',
+ group:{lead:true,speak:'flow',open:false,flow:{ask:false,parts:3,closing:false,introCue:'Tell your story. You can send it in up to three parts; tap Finish story when you are done.',introPlaceholder:'Your story...',reactCue:'The circle listens.'},
+  scene:'An evening camping trip. Friends and friends of friends sit on log benches around a campfire. The player has been asked to tell a story. It can be true or invented; the goal is to keep the group engaged.',
+  rubric:'did the story keep you engaged from start to finish',rateIntro:'You were sitting around the fire and heard the whole story.',
+  audience:{n:8,talkers:0,role:'listener around the campfire',rates:true},rule:{type:'share',min:.6}},
+ mode:'seated',picker:{me:true,target:false},maxT:8,skills:SPEAK_SK,ai:spk({
+  who:'Tomas, the friend who organised the camping weekend, sitting among the listeners around the fire',
+  scene:'SCENE: A campfire at dusk on a camping weekend. The player stands by the fire telling a story to the group. You are Tomas, who organised the trip, sitting on a log among the listeners. You react like a friend: a laugh, a gasp, a raised eyebrow, a glance at the others.',
+  feel:'interest is how gripped the group is (0-100). comfort is how easy the story is to follow. patience is how much attention the group has left.',
+  win:'The player tells their story one part per turn. A good story has a clear opening, a person or problem we care about, a turn, vivid detail and a payoff. Long set-ups, rambling and lost threads lose the circle; pace, surprise, humour and a good ending keep it. At the final turn the story ends and you decide honestly: set "won" only if the group was genuinely engaged throughout (interest 70 or more and comfort 65 or more); otherwise "declined". Set "left" only if the player abandons the story.',
+  wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. A story in parts: the set-up, the trouble, the turn, the ending. At turn '+T+' you must end it.'},
+  review:'a story told around a campfire',how:{won:'the group stayed engaged',declined:'the story lost the group',left:'the story was abandoned',timeout:'the story ran out of time',player_left:'the player stopped and left the fire'},
+  hidden:function(p){return 'Hidden facts about '+p.name+': Tomas loves a good story and is generous with a laugh, but drifts when a story rambles or the point never comes. He loves surprise, vivid detail and an ending that lands. The player needed to keep the circle engaged.'}}),
+ persona:{name:'Tomas',bio:'Relationship status: single and happy about it. A secondary school geography teacher who organises a camping trip every autumn. You are generous with laughter, you love stories with a twist, and you gently steer a story that has lost its thread.',gender:'man',age:36,job:'geography teacher',label:'The generous host',interest:50,comfort:55,patience:70,mood:'relaxed and curious',look:{top:'long',bottom:'jeans',sh:0x4a6a3a,pn:0x3a3a40,style:'curly',glasses:false,beard:true}},
+ situation:'It is a camping weekend and the group is gathered around a fire at dusk. Someone asks for a story, and everyone turns to you. You can tell a true story or invent one; what matters is that they stay with you.',
+ chat:{name:'The Campfire',sub:'Dusk. Embers and quiet voices.',who:'The host'},
+ pre:'The fire crackles and the circle falls quiet. Tomas nods for you to start. Tell your story.',
+ hint:'Open with the person or the problem, not the background. Save the surprise for the end.',
+ openCue:function(p){return 'Tomas leans forward with his elbows on his knees.'},timeoutCue:function(p){return 'The fire is burning low and people start to yawn.'},
+ cast:{n:1},go:'Walk to the fire',placeholder:'Tell your story',leave:'Sit down'}));
 })();
