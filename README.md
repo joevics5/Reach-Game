@@ -51,3 +51,6 @@ Characters are procedural by default. Drop rigged humanoid `.glb` files into `pu
 - Progress is saved in the browser (`localStorage`). Accounts and cross-device sync are not built yet.
 - The rate limiter is in memory. Swap it for Redis or Upstash before running several instances.
 - Next steps: the remaining challenges, Make Friends scenes, recurring characters with memory, accounts, content moderation.
+
+## Accounts, plans and voice
+Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (after running `supabase/migrations/*.sql`) to turn on sign-in, monthly play limits and tiers (see `lib/tiers.json`). Set `GROQ_API_KEY` for Pro speech-to-text. See `.env.example` and the "Dec 2026: tiers" section of `CLAUDE.md`.

@@ -56,8 +56,11 @@
 
   async function server(turns, tier) {
     var res;
-    try { res = await fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ turns: turns, tier: tier }) }); } catch (e) { throw { code: 'network' }; }
-    if (res.status === 429) throw { code: 'rate_limited' };
+    var hd = { 'content-type': 'application/json' };
+    if (window.ReachAccount && window.ReachAccount.needed()) hd = await window.ReachAccount.headers(hd);
+    try { res = await fetch('/api/ai', { method: 'POST', headers: hd, body: JSON.stringify({ turns: turns, tier: tier }) }); } catch (e) { throw { code: 'network' }; }
+    if (res.status === 401 || res.status === 402) { var ej = {}; try { ej = await res.json(); } catch (e) { /* */ } throw { code: ej.error || 'sign_in' }; }
+    if (res.status === 429) { var ej2 = {}; try { ej2 = await res.json(); } catch (e) { /* */ } throw { code: ej2.error === 'play_call_cap' ? 'play_call_cap' : 'rate_limited' }; }
     if (!res.ok) throw { code: 'server_' + res.status };
     return res.json();
   }

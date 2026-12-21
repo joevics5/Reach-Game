@@ -1,0 +1,36 @@
+// Tiny in-memory stand-in for Supabase Auth + the Reach tables, for testing accounts offline.
+// node tools/mock-supabase.js [port]   (code for every email is 123456; email containing "pro" gets the pro tier)
+const http = require('http'), crypto = require('crypto');
+const port = +process.argv[2] || 4010;
+const profiles = {}, plays = [];
+const uid = (e) => crypto.createHash('md5').update(e).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*/, '$1-$2-$3-$4-$5');
+const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }); res.end(obj === undefined ? '' : JSON.stringify(obj)); };
+http.createServer((req, res) => {
+  if (req.method === 'OPTIONS') return send(res, 204);
+  let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
+    const body = b ? JSON.parse(b) : {}, u = new URL(req.url, 'http://x'), p = u.pathname;
+    if (p === '/auth/v1/otp') return send(res, 200, {});
+    if (p === '/auth/v1/verify') { if (body.token !== '123456') return send(res, 400, { msg: 'bad' }); return send(res, 200, { access_token: 'tok-' + body.email, refresh_token: 'r', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 }); }
+    if (p === '/auth/v1/user') { const t = (req.headers.authorization || '').slice(7); if (!t.startsWith('tok-')) return send(res, 401, {}); const e = t.slice(4); return send(res, 200, { id: uid(e), email: e }); }
+    if (p === '/rest/v1/reach_profiles') {
+      if (req.method === 'POST') { const id = body.user_id; if (!profiles[id]) profiles[id] = { tier: 'free' }; return send(res, 201); }
+      const id = u.searchParams.get('user_id').replace('eq.', ''); const row = profiles[id];
+      return send(res, 200, row ? [row] : []);
+    }
+    if (p === '/rest/v1/reach_plays') {
+      if (req.method === 'PATCH') { const id = u.searchParams.get('id').replace('eq.', ''); const x = plays.find((q) => q.id === id && q.status === 'active'); if (x) { x.status = JSON.parse(b).status; } return send(res, 204); }
+      const id = u.searchParams.get('user_id').replace('eq.', '');
+      return send(res, 200, plays.filter((q) => q.user_id === id).map((q) => ({ pool: q.pool })));
+    }
+    if (p === '/rest/v1/rpc/reach_start_play') {
+      const n = plays.filter((q) => q.user_id === body.p_user && q.pool === body.p_pool).length;
+      if (n >= body.p_limit) return send(res, 200, [{ ok: false, play_id: null, used: n }]);
+      const id = crypto.randomUUID(); plays.push({ id, user_id: body.p_user, pool: body.p_pool, status: 'active', ai_calls: 0, challenge: body.p_challenge });
+      return send(res, 200, [{ ok: true, play_id: id, used: n + 1 }]);
+    }
+    if (p === '/rest/v1/rpc/reach_bump_calls') { const x = plays.find((q) => q.id === body.p_play && q.user_id === body.p_user && q.status === 'active'); if (!x) return send(res, 200, -1); x.ai_calls++; return send(res, 200, x.ai_calls); }
+    if (p === '/__admin/tier') { for (const k in profiles) profiles[k].tier = body.tier; profiles['*'] = { tier: body.tier }; return send(res, 200, {}); }
+    if (p === '/__admin/plays') return send(res, 200, plays);
+    send(res, 404, {});
+  });
+}).listen(port, () => console.log('mock supabase on', port));

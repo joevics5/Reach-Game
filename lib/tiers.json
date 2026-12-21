@@ -1,0 +1,46 @@
+{
+  "free": [
+    "toasting:1",
+    "toasting:2",
+    "toasting:3",
+    "toasting:5",
+    "friends:1",
+    "friends:3",
+    "friends:4",
+    "startup:3",
+    "career:2",
+    "career:3"
+  ],
+  "tiers": {
+    "free": {
+      "label": "Free",
+      "price": 0,
+      "pools": {
+        "browser": 10
+      }
+    },
+    "pro": {
+      "label": "Pro",
+      "price": 5.99,
+      "pools": {
+        "browser": 10,
+        "stt": 50
+      }
+    },
+    "premium": {
+      "label": "Premium",
+      "price": 12.99,
+      "pools": {
+        "browser": 10,
+        "stt": 50,
+        "live": 50
+      }
+    }
+  },
+  "poolInfo": {
+    "browser": "Browser speech-to-text and voices",
+    "stt": "Whisper speech-to-text",
+    "live": "Live voice conversation"
+  },
+  "maxAiCallsPerPlay": 120
+}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mockReply } from "@/lib/mock";
 import { allow } from "@/lib/rate";
+import { guardPlay } from "@/lib/sb";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,6 +36,9 @@ export async function POST(req: NextRequest) {
   if (!allow(ip, Number(process.env.AI_RATE_LIMIT) || 120)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
+  // With accounts on, every AI call needs a signed-in player and an active play (see /api/play).
+  const denied = await guardPlay(req, {});
+  if (denied) return NextResponse.json({ error: denied.error }, { status: denied.status });
   let body: { turns?: unknown; tier?: unknown };
   try {
     body = await req.json();

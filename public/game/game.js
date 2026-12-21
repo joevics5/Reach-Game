@@ -74,7 +74,7 @@ function makeCast(target,ch){
 /* ---------- AI ---------- */
 var SAMPLE=null;
 /* AI: Gemini with the key saved in Settings, otherwise the server route (see ai.js). */
-SAMPLE={json:function(input,opts){return window.ReachAI.call(input,(opts&&opts.modelTier)==='default'?'default':'quick')}};
+SAMPLE={json:function(input,opts){return window.ReachAI.call(input,(opts&&opts.modelTier)==='default'?'default':'quick').then(function(r){return waitResume().then(function(){return r})})}};
 function lvl(p){return p.notInto?'very low: '+p.name+' '+p.notReason:p.i0>=48?'moderate':p.i0>=36?'low to moderate':'low'}
 function rules(p,me,guide,approach){
  var ai=G.ch.ai,T=G.maxT;
@@ -149,7 +149,7 @@ function show(name){
  G.screen=name;
  ['dash','list','brief','play','review','settings'].forEach(function(s){$('s-'+s).hidden=(s!==name)});
  var b=$('back');b.hidden=(name==='dash'||name==='review'||(name==='play'&&!(G.ch&&G.ch.mode==='chat')));
- $('gear').hidden=(name==='play'||name==='settings');
+ $('gear').hidden=(name==='play'||name==='settings');$('pause').hidden=(name!=='play');
  if(name==='play'&&!(G.ch&&G.ch.mode==='chat')){startRender();resize()}else stopRender();
  window.scrollTo(0,0);
 }
@@ -162,7 +162,7 @@ $('back').addEventListener('click',function(){
 });
 function leavePlay(){
  if(G.status==='talk'&&G.turn>0&&!window.confirm('Leave this challenge? Your conversation so far will be lost.'))return;
- cancelMic();stopRender();openList(G.cat);
+ cancelMic();stopRender();if(window.ReachAccount)window.ReachAccount.endPlay('abandoned');openList(G.cat);
 }
 $('sback').addEventListener('click',leavePlay);
 /* ---------- settings ---------- */
@@ -207,7 +207,7 @@ function openList(cat){
  $('rows').innerHTML=CH[cat].map(function(x){
   if(x.hide&&!SHOWALL)return '';
   var sec=x.section&&x.section!==lastSec?'<div class="eyebrow" style="margin:18px 2px 6px">'+esc(x.section)+'</div>':'';if(x.section)lastSec=x.section;
-  var b=best(cat,x.id),st=!x.play?'<span class="st">COMING SOON</span>':b==='success'?'<span class="st ok">SUCCESS</span>':b==='graceful'?'<span class="st gr">HANDLED WELL</span>':b==='failed'?'<span class="st no">TRY AGAIN</span>':'<span class="st">NOT TRIED</span>';
+  var b=best(cat,x.id),lk=x.play&&window.ReachAccount&&window.ReachAccount.isLocked(cat+':'+x.id),st=!x.play?'<span class="st">COMING SOON</span>':lk?'<span class="st lock">PRO</span>':b==='success'?'<span class="st ok">SUCCESS</span>':b==='graceful'?'<span class="st gr">HANDLED WELL</span>':b==='failed'?'<span class="st no">TRY AGAIN</span>':'<span class="st">NOT TRIED</span>';
   return sec+'<button class="row" data-id="'+x.id+'"'+(x.play?'':' disabled')+'><span class="n">'+('0'+x.id).slice(-2)+'</span><span><b>'+esc(x.t)+'</b><span class="s">'+esc(x.place)+'. '+esc(x.goal)+'</span></span><span class="r"><span class="dots">'+[1,2,3].map(function(i){return '<i class="'+(i<=x.diff?'on':'')+'"></i>'}).join('')+'</span>'+st+'</span></button>';
  }).join('');
  $('rows').querySelectorAll('.row').forEach(function(r){r.addEventListener('click',function(){openBrief(+r.dataset.id)})});
@@ -239,7 +239,8 @@ function openBrief(id){
  G.guide=false;$('sw').addEventListener('click',function(){G.guide=!G.guide;this.setAttribute('aria-checked',String(G.guide))});
  $('bk').addEventListener('click',function(){openList(G.cat)});
  $('adult').checked=!!P.adult;
- $('go').addEventListener('click',function(){if(!$('adult').checked){$('adult').focus();$('go').textContent='Tick the 18+ box to continue';setTimeout(function(){$('go').textContent=x.go||'Start'},1800);return}P.adult=true;saveP();startChallenge()});
+ if(window.ReachAccount&&window.ReachAccount.isLocked(G.cat+':'+G.id))$('go').textContent='Unlock with Pro';
+ $('go').addEventListener('click',function(){if(window.ReachAccount&&window.ReachAccount.isLocked(G.cat+':'+G.id)){window.ReachAccount.plans('This challenge is part of Pro.');return}if(!$('adult').checked){$('adult').focus();$('go').textContent='Tick the 18+ box to continue';setTimeout(function(){$('go').textContent=x.go||'Start'},1800);return}P.adult=true;saveP();startChallenge()});
  show('brief');
 }
 
@@ -251,6 +252,7 @@ function cleanName(v){
 }
 function fillT(t,p){var her=p.gender==='woman'?'her':'him';return String(t||'').replace(/\{her\}/g,her).replace(/\{Name\}/g,p.name).replace(/\{people\}/g,p.gender==='woman'?'women':'men')}
 async function startChallenge(){
+ if(window.ReachAccount){window.ReachAccount.endPlay('abandoned')}
  var ch=G.ch=CH[G.cat][G.id-1];G.maxT=ch.maxT||14;
  G.cast=makeCast(G.target,ch);
  // optional player-chosen name: replaces the name of one randomly picked person for this challenge only
@@ -353,8 +355,9 @@ function multiNext(){
  $('log').innerHTML='<div class="pre"><b>Pick someone else.</b> Walk over to another person and tap Talk when you are close.</div>';
 }
 function cueLine(t){var d=document.createElement('div');d.className='m cue';d.textContent=t;$('log').appendChild(d);scrollLog()}
-function addMsgN(cls,t,name){var d=document.createElement('div');d.className='m '+cls;var n=document.createElement('small');n.style.cssText='display:block;font-weight:700;opacity:.7;margin-bottom:2px';n.textContent=name;d.appendChild(n);d.appendChild(document.createTextNode(t));$('log').appendChild(d);scrollLog();return d}
-function addMsg(cls,t){var d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('log').appendChild(d);scrollLog();return d}
+function agentGender(name){var a=G.grp&&((G.grp.agents||[]).concat(G.grp.cfg.agents||[])).filter(function(x){return x&&x.name===name})[0];return a?a.gender:(G.p?G.p.gender:'woman')}
+function addMsgN(cls,t,name){if(cls==='her'&&window.ReachVoice)window.ReachVoice.speak(t,name,agentGender(name));var d=document.createElement('div');d.className='m '+cls;var n=document.createElement('small');n.style.cssText='display:block;font-weight:700;opacity:.7;margin-bottom:2px';n.textContent=name;d.appendChild(n);d.appendChild(document.createTextNode(t));$('log').appendChild(d);scrollLog();return d}
+function addMsg(cls,t){if(cls==='her'&&window.ReachVoice&&G.p)window.ReachVoice.speak(t,G.p.name,G.p.gender);var d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('log').appendChild(d);scrollLog();return d}
 function scrollLog(){var l=$('log');l.scrollTop=l.scrollHeight}
 function beginTalk(){
  if(G.status!=='explore')return;
@@ -450,7 +453,7 @@ async function groupTurn(txt,tp,entry){
   }
  }catch(e){
   tp.remove();gp.gh.length=len0;G.hist.pop();G.turn--;inputOn(true);
-  var m=(e&&e.code==='rate_limited')?'Too many requests right now. Wait a moment and send again.':(e&&e.code==='bad_key')?'Gemini rejected the key or request'+(e.detail?' ('+e.detail+')':'')+'. Check Settings.':'The reply did not come through. Your message is back in the box, so you can send it again.';
+  var m=(e&&e.code&&window.ReachAccount&&window.ReachAccount.errMsg(e))?window.ReachAccount.errMsg(e):(e&&e.code==='rate_limited')?'Too many requests right now. Wait a moment and send again.':(e&&e.code==='bad_key')?'Gemini rejected the key or request'+(e.detail?' ('+e.detail+')':'')+'. Check Settings.':'The reply did not come through. Your message is back in the box, so you can send it again.';
   setErr(m);$('msg').value=txt;autoGrow();
   var mes=$('log').querySelectorAll('.m.me');if(mes.length)mes[mes.length-1].remove();
   return;
@@ -570,7 +573,7 @@ async function groupFinish(){
 }
 /* A rating call failed (rate limit, no answer): keep the conversation and offer to ask again. */
 function groupRetry(fn,e){
- var m=(e&&e.code==='rate_limited')?'Too many requests right now.':(e&&e.code==='bad_key')?'Gemini rejected the key or request. Check Settings.':(e&&e.code==='quorum')?'Not enough of the room could be reached ('+(e.detail||'')+').':'The room could not be reached.';
+ var m=(e&&e.code&&window.ReachAccount&&window.ReachAccount.errMsg(e))?window.ReachAccount.errMsg(e):(e&&e.code==='rate_limited')?'Too many requests right now.':(e&&e.code==='bad_key')?'Gemini rejected the key or request. Check Settings.':(e&&e.code==='quorum')?'Not enough of the room could be reached ('+(e.detail||'')+').':'The room could not be reached.';
  setErr(m);$('comp').hidden=true;
  var a=$('acts');a.hidden=false;a.innerHTML='<button class="cta" id="again2" style="flex:1">Ask the room again</button>';
  $('again2').addEventListener('click',function(){setErr('');a.innerHTML='<button class="ghost" id="walkaway2">'+esc(G.ch.leave||'Leave')+'</button>';fn()});
@@ -593,6 +596,7 @@ async function send(){
  if(G.status!=='talk'||G.busy)return;
  var ta=$('msg'),txt=ta.value.trim();if(!txt)return;
  cancelMic();setErr('');
+ if(!(await ensurePlay()))return;
  G.engaged=true;
  G.turn++;
  var u='[Turn '+G.turn+' of '+G.maxT+'] The player says: "'+txt.replace(/"/g,'”')+'"';
@@ -606,7 +610,7 @@ async function send(){
  try{r=fixTurn(await callTurn())}
  catch(e){
   tp.remove();G.hist.pop();G.turn--;G.busy=false;$('send').disabled=false;$('msg').disabled=false;
-  var m=(e&&e.code==='rate_limited')?'Too many requests right now. Wait a moment and send again.':(e&&e.code==='bad_key')?'Gemini rejected the key or request'+(e.detail?' ('+e.detail+')':'')+'. Check Settings.':(e&&e.code==='bad_model')?'That Gemini model was not found. Check Settings.':'The reply did not come through. Your message is back in the box, so you can send it again.';
+  var m=(e&&e.code&&window.ReachAccount&&window.ReachAccount.errMsg(e))?window.ReachAccount.errMsg(e):(e&&e.code==='rate_limited')?'Too many requests right now. Wait a moment and send again.':(e&&e.code==='bad_key')?'Gemini rejected the key or request'+(e.detail?' ('+e.detail+')':'')+'. Check Settings.':(e&&e.code==='bad_model')?'That Gemini model was not found. Check Settings.':'The reply did not come through. Your message is back in the box, so you can send it again.';
   setErr(m);ta.value=txt;autoGrow();ta.focus();
   var last=$('log').querySelector('.m.me:last-of-type');var mes=$('log').querySelectorAll('.m.me');if(mes.length)mes[mes.length-1].remove();
   return;
@@ -666,6 +670,7 @@ async function doReview(){
  var d=P.done[G.cat]=P.done[G.cat]||{},o=d[G.id]||{best:null,attempts:0},rank={failed:1,graceful:2,success:3};
  o.attempts++;if(!o.best||rank[rev.outcome]>rank[o.best])o.best=rev.outcome;d[G.id]=o;saveP();
  renderReview(rev);
+ if(window.ReachAccount)window.ReachAccount.endPlay('done');
 }
 function matchesHtml(){
  var wN=shuffle(NAMES.woman.slice()),mN=shuffle(NAMES.man.slice()),me=G.me==='woman',hn=G.p.name;
@@ -708,6 +713,7 @@ $('send').addEventListener('click',send);
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recOn=false;
 function cancelMic(){if(rec&&recOn){try{rec.abort()}catch(e){}}recOn=false;$('mic').classList.remove('rec');$('micnote').textContent=''}
 $('mic').addEventListener('click',function(){
+ if(!window.__forceSR&&window.ReachAccount&&window.ReachAccount.needed()&&window.ReachAccount.voiceMode()==='stt'){sttMic();return}
  if(!SR){$('micnote').textContent='Voice input is not supported in this browser. Use your keyboard’s dictation key.';return}
  if(recOn){cancelMic();return}
  try{
@@ -719,6 +725,53 @@ $('mic').addEventListener('click',function(){
   rec.start();recOn=true;$('mic').classList.add('rec');$('micnote').textContent='Listening...';
  }catch(e){recOn=false;$('micnote').textContent='Voice input could not start. You can type instead.'}
 });
+
+
+/* ---------- plays, pause, voice (accounts) ---------- */
+var chKey=function(){return G.cat+':'+G.id};
+async function ensurePlay(){
+ var A=window.ReachAccount;if(!A||!A.needed()||A.playId)return true;
+ return A.beginPlay(chKey());
+}
+var sttBusy=false;
+async function sttMic(){
+ var V=window.ReachVoice,A=window.ReachAccount,note=$('micnote');
+ if(sttBusy)return;
+ if(V.recording()){
+  var blob=await V.stopRec();$('mic').classList.remove('rec');
+  if(!blob||blob.size<800){note.textContent='Nothing was recorded. Tap the mic and speak.';return}
+  sttBusy=true;note.textContent='Writing that down...';
+  try{var txt=await V.transcribe(blob,await A.headers());ta.value=(ta.value?ta.value.trim()+' ':'')+txt;ta.value=ta.value.slice(0,280);autoGrow();note.textContent=txt?'':'I did not catch that. Try again.'}
+  catch(e){note.textContent=e.code==='rate_limited'?'Too many requests. Wait a moment.':e.code==='stt_off'?'Whisper speech-to-text is not set up on this server. Use the keyboard.':'The recording could not be written down. You can type instead.'}
+  sttBusy=false;return;
+ }
+ if(!(await ensurePlay()))return;
+ if(A.voiceMode()!=='stt'){window.__forceSR=true;$('mic').click();window.__forceSR=false;return}
+ try{await V.startRec();$('mic').classList.add('rec');note.textContent='Recording... tap the mic again to finish.'}
+ catch(e){note.textContent='The microphone is blocked. Allow it in your browser, or type instead.'}
+}
+G.paused=false;var resumeQ=[];
+function waitResume(){return G.paused?new Promise(function(r){resumeQ.push(r)}):Promise.resolve()}
+function pauseGame(){
+ if(G.screen!=='play'||G.paused||G.status==='idle'||G.status==='ended')return;
+ G.paused=true;stopRender();cancelMic();
+ if(window.ReachVoice){window.ReachVoice.stop();if(window.ReachVoice.recording())window.ReachVoice.stopRec(true);$('mic').classList.remove('rec')}
+ $('pausescr').hidden=false;
+}
+function resumeGame(){
+ if(!G.paused)return;G.paused=false;$('pausescr').hidden=true;
+ if(G.screen==='play'&&!(G.ch&&G.ch.mode==='chat')){W.last=performance.now();startRender()}
+ var q=resumeQ;resumeQ=[];q.forEach(function(r){r()});
+}
+$('pause').addEventListener('click',pauseGame);
+$('resume').addEventListener('click',resumeGame);
+$('pleave').addEventListener('click',function(){resumeGame();leavePlay()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)pauseGame()});
+window.addEventListener('pagehide',function(){if(window.ReachAccount&&window.ReachAccount.playId&&G.status!=='ended')window.ReachAccount.endPlay('abandoned')});
+var ttsBtn=$('tts');
+function ttsLabel(){var on=window.ReachVoice&&window.ReachVoice.on;ttsBtn.textContent='Voice: '+(on?'on':'off');ttsBtn.setAttribute('aria-pressed',String(!!on))}
+if(window.ReachVoice&&window.ReachVoice.supported){ttsBtn.hidden=false;ttsLabel();ttsBtn.addEventListener('click',function(){window.ReachVoice.set(!window.ReachVoice.on);ttsLabel()})}
+window.ReachRefreshLists=function(){if(G.screen==='list')openList(G.cat)};
 
 /* ====================================================================
    3D BAR

@@ -2,7 +2,7 @@
 export const MARKUP = `<div class="app">
   <div class="top">
     <div class="brand"><i></i>Reach</div>
-    <div class="topbtns"><button class="ghost" id="gear" aria-label="Settings">Settings</button><button class="ghost" id="back" hidden>Back</button></div>
+    <div class="topbtns"><button class="ghost" id="acct" hidden>Sign in</button><button class="ghost" id="pause" hidden>Pause</button><button class="ghost" id="gear" aria-label="Settings">Settings</button><button class="ghost" id="back" hidden>Back</button></div>
   </div>
 
   <section class="screen" id="s-dash">
@@ -38,7 +38,7 @@ export const MARKUP = `<div class="app">
         <div class="tip" id="tip">Drag to move. Swipe the view to look around.</div>
       </div><div class="goalbar" id="goal"></div></div>
       <div class="chat" id="chat">
-        <div class="ch-h"><div><b id="chname">The bar</b><div class="sub" id="chsub"></div></div><div class="time" id="timebox" hidden><small>Time</small><div class="prog"><i id="timebar"></i></div></div></div>
+        <div class="ch-h"><div><b id="chname">The bar</b><div class="sub" id="chsub"></div></div><button class="ghost" id="tts" aria-pressed="false" hidden>Voice: off</button><div class="time" id="timebox" hidden><small>Time</small><div class="prog"><i id="timebar"></i></div></div></div>
         <div class="log" id="log"></div>
         <div class="hint" id="hint" hidden></div>
         <div class="pgoal" id="pgoal" hidden></div>
@@ -60,4 +60,6 @@ export const MARKUP = `<div class="app">
   <section class="screen" id="s-review" hidden>
     <div class="rv" id="rv"></div>
   </section>
+  <div class="overlay" id="pausescr" hidden><div class="mbox"><h2>Paused</h2><p class="note">Your conversation is on hold. Nothing is sent and no time passes until you resume.</p><div class="btns" style="margin-top:12px"><button class="cta" id="resume">Resume</button><button class="ghost" id="pleave">Leave challenge</button></div></div></div>
+  <div class="overlay" id="modal" hidden></div>
 </div>`;
