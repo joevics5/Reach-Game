@@ -28,7 +28,7 @@
       }
     },
     "premium": {
-      "label": "Premium",
+      "label": "Elite",
       "price": 12.99,
       "pools": {
         "browser": 10,

@@ -2,7 +2,7 @@
 // PAYSTACK_SECRET_KEY=sk_test_... node tools/paystack-setup.js [USD|NGN]
 const key = process.env.PAYSTACK_SECRET_KEY, cur = (process.argv[2] || process.env.PAYSTACK_CURRENCY || 'USD').toUpperCase();
 if (!key) { console.error('Set PAYSTACK_SECRET_KEY first.'); process.exit(1); }
-const plans = [['Reach Pro', 599, 'PAYSTACK_PLAN_PRO'], ['Reach Premium', 1299, 'PAYSTACK_PLAN_PREMIUM']];
+const plans = [['Reach Pro', 599, 'PAYSTACK_PLAN_PRO'], ['Reach Elite', 1299, 'PAYSTACK_PLAN_PREMIUM']];
 (async () => {
   for (const [name, usd, env] of plans) {
     const amount = cur === 'USD' ? usd : Math.round(usd * 1.0) * 1; // for NGN pass your own prices in the dashboard instead
