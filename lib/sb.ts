@@ -96,3 +96,16 @@ export async function guardPlay(req: Request, opts: { review?: boolean; pool?: P
   if (n > MAX_CALLS) return { status: 429, error: "play_call_cap" };
   return null;
 }
+
+export async function getMemory(userId: string, ids: string[]): Promise<Record<string, { note: string; plays: number }>> {
+  const list = ids.map((i) => `"${i}"`).join(",");
+  const r = await svc(`reach_memory?user_id=eq.${userId}&cast_id=in.(${encodeURIComponent(list)})&select=cast_id,note,plays`);
+  const rows: { cast_id: string; note: string; plays: number }[] = r.ok ? await r.json() : [];
+  const out: Record<string, { note: string; plays: number }> = {};
+  for (const x of rows) out[x.cast_id] = { note: x.note, plays: x.plays };
+  return out;
+}
+
+export async function remember(userId: string, castId: string, note: string) {
+  await svc("rpc/reach_remember", { method: "POST", body: JSON.stringify({ p_user: userId, p_cast: castId, p_note: note }) });
+}

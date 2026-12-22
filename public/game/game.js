@@ -59,16 +59,35 @@ function makePersona(target,arch){
 }
 
 /* A cast of n different people: personalities, names and looks (looks come from the cast bank). */
+function pinnedLook(name,sex){
+ if(!window.ReachCast)return {};
+ var pool=sex==='f'?ReachCast.F:ReachCast.M,h=0,t=String(name||'');for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;
+ return ReachCast.get(pool[h%pool.length].id);
+}
 function fixedPersona(f,target){
- var deal=window.ReachCast?ReachCast.deal(f.gender==='woman'?'f':'m',1)[0]:{};var L=deal;if(f.look)for(var k in f.look)L[k]=f.look[k];
+ var L=pinnedLook(f.name,f.gender==='woman'?'f':'m');if(f.look)for(var k in f.look)L[k]=f.look[k];
  return {gender:f.gender,name:f.name,age:f.age,job:f.job,arch:{label:f.label||f.job,d:f.desc||''},circ:f.circ||'',mood:f.mood||'focused',hobbies:f.hobbies||[],likes:f.likes||[],offs:f.offs||[],notInto:false,notReason:'',
   interest:f.interest,comfort:f.comfort,patience:f.patience,i0:f.interest,look:L,fixed:f,stool:0,faceOut:false,bio:f.bio||ReachGroup.life({taken:false}).text};
 }
+/* People come from the cast bank with permanent identities (cast.js): same look, name, job, personality and life every time.
+   Only mood, circumstance and openness are rolled each play. */
+function applyIdentity(p,id){
+ var I=window.ReachCast&&ReachCast.ident(id);if(!I)return p;
+ var a=ARCH.filter(function(x){return x.id===I.arch})[0]||p.arch,taken=I.st==='taken',nl=I.st==='notlooking',notInto=taken||nl;
+ p.arch=a;p.name=I.n;p.age=I.a;p.job=I.j;p.hobbies=I.h.slice();p.likes=I.l.slice();p.offs=I.o.slice();p.castId=id;p.bio=I.b;
+ p.notInto=notInto;p.status=taken?'in a relationship':nl?'single but not looking to date right now':'single';
+ p.notReason=taken?'is in a relationship and is only here for a drink':nl?'is not looking to date right now':'';
+ p.interest=p.i0=notInto?Math.round(8+Math.random()*8):clamp(Math.round(34+a.b+Math.random()*22),8,64);
+ return p;
+}
 function makeCast(target,ch){
  if(ch.persona)return [fixedPersona(ch.persona,target)];
- var n=(ch.cast&&ch.cast.n)||1,archs=shuffle(ARCH.slice()).slice(0,n),names=shuffle(NAMES[target].slice());
- var deal=window.ReachCast?ReachCast.deal(target==='woman'?'f':'m',n):null;
- return archs.map(function(a,i){var p=makePersona(target,a);p.name=names[i];if(ch.circs)p.circ=pk(ch.circs);if(ch.scene==='restaurant'&&p.status&&/relationship|engaged|married/.test(p.status)){var L=ReachGroup.life({taken:false});p.status=L.status;p.bio=L.text;p.notReason='is not looking to date right now'}if(deal)p.look=deal[i];return p});
+ var n=(ch.cast&&ch.cast.n)||1,sex=target==='woman'?'f':'m';
+ var pool=window.ReachCast?shuffle((sex==='f'?ReachCast.F:ReachCast.M).slice()):[];
+ if(ch.scene==='restaurant')pool=pool.filter(function(l){var I=ReachCast.ident(l.id);return !I||I.st==='single'});
+ var looks=pool.slice(0,n);
+ if(!looks.length)return shuffle(ARCH.slice()).slice(0,n).map(function(a,i){var p=makePersona(target,a);p.name=pk(NAMES[target]);return p});
+ return looks.map(function(l){var look=ReachCast.get(l.id),p=applyIdentity(makePersona(target,null),l.id);if(ch.circs)p.circ=pk(ch.circs);p.look=look;return p});
 }
 
 /* ---------- AI ---------- */
@@ -80,7 +99,7 @@ function rules(p,me,guide,approach){
  var ai=G.ch.ai,T=G.maxT;
  return 'You are playing '+p.name+', a '+p.age+'-year-old '+(p.job)+', in a realistic social simulation game. '+ai.intro+' You are a real person with your own life, not an assistant and not a game master.\n\n'+
  ai.scene(p,approach)+'\n\n'+
- 'YOUR LIFE (stay consistent with it; share it naturally only when it comes up, never as a list; it is true whatever the player says): Occupation: '+p.job+'. '+(p.bio||'')+'\n\n'+
+ 'YOUR LIFE (stay consistent with it; share it naturally only when it comes up, never as a list; it is true whatever the player says): Occupation: '+p.job+'. '+(p.bio||'')+'\n\n'+(p.memory?'YOU HAVE MET THIS PLAYER BEFORE: '+p.memory+' Let it colour how you feel about them, naturally and without reciting it; if they behave differently this time you notice.\n\n':'')+
  (ai.who?ai.who(p,me):'WHO YOU ARE: '+p.arch.label+'. '+p.arch.d+' Your interests include '+p.hobbies.join(', ')+'. You like: '+p.likes.join('; ')+'. You dislike: '+p.offs.join('; ')+'. Your openness to the player becoming something more is '+lvl(p)+'. The player is a '+me+'. You are a '+p.gender+' and you react as that person naturally would.')+'\n\n'+
  'HOW TO PLAY IT:\n'+
  '- '+ai.style+': short and natural, often one sentence, sometimes a few words. No emojis, no speeches, no cliches about being an AI.\n'+
@@ -149,7 +168,7 @@ function show(name){
  G.screen=name;
  ['dash','list','brief','play','review','settings'].forEach(function(s){$('s-'+s).hidden=(s!==name)});
  var b=$('back');b.hidden=(name==='dash'||name==='review'||(name==='play'&&!(G.ch&&G.ch.mode==='chat')));
- $('gear').hidden=(name==='play'||name==='settings');$('pause').hidden=(name!=='play');
+ $('gear').hidden=(name==='play'||name==='settings');$('avbtn').hidden=(name==='play'||name==='settings');$('pause').hidden=(name!=='play');
  if(name==='play'&&!(G.ch&&G.ch.mode==='chat')){startRender();resize()}else stopRender();
  window.scrollTo(0,0);
 }
@@ -233,7 +252,9 @@ function openBrief(id){
  (hasAI?'<p class="note">Conversations are written by '+esc(window.ReachAI.label())+'. '+(window.ReachAI.active()?'':'Add a Gemini key in Settings for real conversations. ')+'</p>':'<p class="note warn">The AI conversation is not available, so this challenge cannot start.</p>')+
  '<button class="cta" id="go"'+(hasAI?'':' disabled')+'>'+esc(x.go||'Start')+'</button>';
  function seg(id,key){var el=$(id);if(!el)return;el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(G[key]===b.dataset.v));b.addEventListener('click',function(){G[key]=b.dataset.v;el.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-pressed',String(G[key]===q.dataset.v))})})})}
+ var sv=window.ReachCreator&&ReachCreator.saved();if(sv)G.me=sv.woman?'woman':'man';
  seg('sg-me','me');seg('sg-t','target');
+ if(sv){$('sg-me').querySelectorAll('button').forEach(function(b){b.disabled=true});$('sg-me').insertAdjacentHTML('afterend','<p class="note" style="margin-top:6px">You are playing as your saved avatar. Change it with Avatar at the top.</p>')}
  if($('sg-sp')){G.spMode='given';seg('sg-sp','spMode');$('sg-sp').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){$('spgiven').hidden=G.spMode!=='given';$('spown').hidden=G.spMode!=='own'})})}
  var rs=$('in_role_sel');if(rs)rs.addEventListener('change',function(){$('in_role').hidden=rs.value!=='__other'});
  G.guide=false;$('sw').addEventListener('click',function(){G.guide=!G.guide;this.setAttribute('aria-checked',String(G.guide))});
@@ -249,6 +270,18 @@ function cleanName(v){
  v=String(v||'').normalize('NFKC').replace(/[^\p{L}\p{M}'\- ]/gu,'').replace(/\s+/g,' ').trim();
  var w=v.split(' ').slice(0,2).join(' ').slice(0,20).trim();
  return w.replace(/(^|[ \-'])(\p{L})/gu,function(m,a,b){return a+b.toUpperCase()});
+}
+/* Characters with a permanent identity remember the player: a short note from the last play (see rememberPlay). */
+async function loadMemory(cast){
+ var A=window.ReachAccount;if(!A)return;
+ var ids=cast.map(function(c){return c.castId}).filter(Boolean);if(!ids.length)return;
+ try{var m=await A.memGet(ids);cast.forEach(function(c){var x=c.castId&&m[c.castId];c.memory=x&&x.note?('You have met this player '+x.plays+' time'+(x.plays===1?'':'s')+' before. '+x.note):''})}catch(e){}
+}
+function rememberPlay(rev){
+ var A=window.ReachAccount,p=G.p;if(!A||!p||!p.castId||G.ch.group||G.multi||!rev)return;
+ var how={success:'it went very well',graceful:'it ended on good terms',failed:'it did not go well'}[rev.outcome]||'it ended';
+ var note='Last time '+how+'. '+String(rev.herView||rev.summary||'').replace(/\s+/g,' ').trim();
+ A.memPut(p.castId,note.slice(0,400));
 }
 function fillT(t,p){var her=p.gender==='woman'?'her':'him';return String(t||'').replace(/\{her\}/g,her).replace(/\{Name\}/g,p.name).replace(/\{people\}/g,p.gender==='woman'?'women':'men')}
 async function startChallenge(){
@@ -270,6 +303,7 @@ async function startChallenge(){
   pick.name=custom;
  }
  var p=G.cast[0];
+ await loadMemory(G.cast);
  G.p=p;G.hist=[];G.notes=[];G.multi=ch.multi?{need:ch.multi.need,wins:0,results:[]}:null;G.turn=0;G.status='explore';G.end=null;G.busy=false;G.cur={interest:p.interest,comfort:p.comfort,patience:p.patience};G.approach='';G.rules='';
  $('log').innerHTML='';$('hint').hidden=true;$('err').hidden=true;$('timebox').hidden=true;$('timebar').style.width='100%';
  $('chname').textContent=ch.chat.name;$('chsub').textContent=ch.chat.sub;
@@ -670,6 +704,7 @@ async function doReview(){
  var d=P.done[G.cat]=P.done[G.cat]||{},o=d[G.id]||{best:null,attempts:0},rank={failed:1,graceful:2,success:3};
  o.attempts++;if(!o.best||rank[rev.outcome]>rank[o.best])o.best=rev.outcome;d[G.id]=o;saveP();
  renderReview(rev);
+ rememberPlay(rev);
  if(window.ReachAccount)window.ReachAccount.endPlay('done');
 }
 function matchesHtml(){
@@ -988,7 +1023,7 @@ K.fill=function(o){
 K.player=function(x,z,h,y){
  var seatedMode=G.ch&&G.ch.mode==='seated';W.spot=null;
  if(seatedMode){var st0=W.S.start||{x:0,z:W.S.rz-1.1,h:Math.PI};W.spot={x:x,z:z,h:h,y:y||0};x=st0.x;z=st0.z;h=st0.h;y=0}
- var meLook=randLook(G.me==='woman');meLook.sh=0xF7B500;meLook.pn=0x1b3a5c;meLook.dress=false;meLook.top='tee';meLook.bottom='jeans';meLook.style=G.me==='woman'?'long':'short';meLook.beard=false;meLook.glasses=false;
+ var meLook=window.ReachCreator?ReachCreator.meLook(G.me==='woman'):randLook(G.me==='woman');
  meLook.lod='hi';W.me=makeChar(meLook);W.meY=y||0;W.me.seat=!!y;W.me.g.position.set(x,W.meY,z);W.me.g.rotation.y=h;W.dyn.add(W.me.g);W.mePos=V(x,0,z);W.meH=h;
  var nm=nameSprite('You',true);nm.scale.set(1.2,.3,1);nm.position.set(0,2.3,0);nm.renderOrder=20;W.me.g.add(nm);W.meTag=nm;return W.me;
 };

@@ -218,3 +218,17 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .qrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
 .st.lock{color:var(--amber);border-color:var(--amber)}
 #pause{min-width:64px}
+
+/* avatar creator */
+.mbox.cr{width:min(760px,100%)}
+.cr-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.cr-pv{flex:0 0 280px;max-width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.cr-pv canvas{width:100%;max-width:280px;height:auto;aspect-ratio:280/340}
+.cr-ctl{flex:1;min-width:230px}
+.cr-ctl .lbl{display:block;margin:10px 0 4px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.cr-ch{display:flex;flex-wrap:wrap;gap:6px}
+.cr-ch button{padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:13px}
+.cr-ch button.on{border-color:var(--amber);color:var(--amber)}
+.cr-sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cr-c{width:26px;height:26px;border-radius:50%;border:2px solid transparent;outline:1px solid var(--line)}
+.cr-c.on{border-color:#fff}

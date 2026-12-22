@@ -177,6 +177,24 @@
     return '';
   };
 
+  /* ---- what characters remember about this player: on the account when signed in, otherwise in this browser ---- */
+  var MKEY = 'reach-mem-v1';
+  function localMem() { try { return JSON.parse(localStorage.getItem(MKEY) || '{}') || {}; } catch (e) { return {}; } }
+  A.memGet = async function (ids) {
+    ids = (ids || []).filter(Boolean); if (!ids.length) return {};
+    if (A.needed() && A.me) {
+      try { var r = await fetch('/api/memory?ids=' + encodeURIComponent(ids.join(',')), { headers: await A.headers() }); if (r.ok) return (await r.json()).notes || {}; } catch (e) { /* fall through to nothing */ }
+      return {};
+    }
+    var m = localMem(), out = {}; ids.forEach(function (i) { if (m[i]) out[i] = m[i]; }); return out;
+  };
+  A.memPut = async function (id, note) {
+    if (!id || !note) return;
+    if (A.needed() && A.me) { try { await fetch('/api/memory', { method: 'POST', headers: await A.headers({ 'content-type': 'application/json' }), body: JSON.stringify({ castId: id, note: note }) }); } catch (e) { /* best effort */ } return; }
+    var m = localMem(), o = m[id] || { plays: 0 }; m[id] = { note: String(note).slice(0, 400), plays: (o.plays || 0) + 1 };
+    try { localStorage.setItem(MKEY, JSON.stringify(m)); } catch (e) { /* storage blocked */ }
+  };
+
   window.ReachAccount = A;
   document.addEventListener('DOMContentLoaded', A.init);
   if (document.readyState !== 'loading') A.init();

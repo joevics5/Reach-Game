@@ -2,7 +2,7 @@
 export const MARKUP = `<div class="app">
   <div class="top">
     <div class="brand"><i></i>Reach</div>
-    <div class="topbtns"><button class="ghost" id="acct" hidden>Sign in</button><button class="ghost" id="pause" hidden>Pause</button><button class="ghost" id="gear" aria-label="Settings">Settings</button><button class="ghost" id="back" hidden>Back</button></div>
+    <div class="topbtns"><button class="ghost" id="avbtn">Avatar</button><button class="ghost" id="acct" hidden>Sign in</button><button class="ghost" id="pause" hidden>Pause</button><button class="ghost" id="gear" aria-label="Settings">Settings</button><button class="ghost" id="back" hidden>Back</button></div>
   </div>
 
   <section class="screen" id="s-dash">
