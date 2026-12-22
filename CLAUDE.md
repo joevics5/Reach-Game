@@ -130,3 +130,4 @@ Copied in spirit from Courtroom Quest (`src/lib/ai/trialAI.ts`): every agent is 
 - Tests: `tools/mock-paystack.js` + the extended `tools/mock-supabase.js`; run dev on 3112 with `PAYSTACK_API_URL=http://localhost:4020 PAYSTACK_SECRET_KEY=sk_test_abc PAYSTACK_PLAN_PRO=PLN_pro PAYSTACK_PLAN_PREMIUM=PLN_prem`.
 - Not yet: refunds/chargebacks handling, receipts, tax (Paystack is the merchant of record for neither), proration when switching mid-month (the new plan simply starts a new month).
 - sw.js cache is reach-v29.
+- `tools/stt-test.js`: Pro Whisper flow in Chromium with a fake microphone and a stubbed `/api/stt` (needs mock-supabase on 4010 and dev on 3112 with the SUPABASE_* vars). Only a real Groq call with real speech is still untested.

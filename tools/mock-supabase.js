@@ -37,6 +37,7 @@ http.createServer((req, res) => {
       const rows = Object.values(billing).filter((r) => (uidq ? r.user_id === uidq.replace('eq.', '') : r.customer_code === cq.replace('eq.', '')));
       return send(res, 200, rows);
     }
+    if (p === '/__admin/setpro') { profiles[uid(body.email)] = { tier: body.tier || 'pro' }; return send(res, 200, {}); }
     if (p === '/__admin/billing') return send(res, 200, { billing, payments });
     if (p === '/__admin/tier') { for (const k in profiles) profiles[k].tier = body.tier; profiles['*'] = { tier: body.tier }; return send(res, 200, {}); }
     if (p === '/__admin/plays') return send(res, 200, plays);
