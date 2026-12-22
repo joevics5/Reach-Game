@@ -18,7 +18,7 @@ const R = []; const ok = (n, c, d) => R.push((c ? 'PASS ' : 'FAIL ') + n + (d ? 
   }
   const a = await startBar();
   ok('bar has 5 people with identities', a.length === 5 && a.every(x => x[0] && x[1]), JSON.stringify(a.map(x => x[1])));
-  await pg.evaluate(() => { window.confirm = () => true; document.getElementById('sback').click(); });
+  await pg.evaluate(() => document.getElementById('sback').click()); await pg.waitForTimeout(300); await pg.evaluate(() => { const y = document.getElementById('cyes'); if (y) y.click(); });
   const a2 = await startBar();
   const map = {}; a.concat(a2).forEach(x => { (map[x[0]] = map[x[0]] || new Set()).add(x[1] + '|' + x[2] + '|' + x[3]); });
   ok('same person keeps name, job and personality', Object.values(map).every(s => s.size === 1));
@@ -29,9 +29,9 @@ const R = []; const ok = (n, c, d) => R.push((c ? 'PASS ' : 'FAIL ') + n + (d ? 
   await pg.evaluate(() => { const m = {}; ReachCast.ids.filter(i => i[0] === 'f').forEach(i => { m[i] = { note: 'Last time it went very well. He asked about my nursing shifts.', plays: 2 }; }); localStorage.setItem('reach-mem-v1', JSON.stringify(m)); });
   const b3 = await startBar();
   ok('memory loaded into persona and prompt', await pg.evaluate(() => { const p = __FW.G.p; return /met this player 2 times/.test(p.memory || '') && /YOU HAVE MET THIS PLAYER BEFORE/.test(__FW.G.ch && window.__rules ? '' : p.memory ? 'YOU HAVE MET THIS PLAYER BEFORE' : ''); }));
-  await pg.evaluate(() => { window.confirm = () => true; document.getElementById('sback').click(); });
+  await pg.evaluate(() => document.getElementById('sback').click()); await pg.waitForTimeout(300); await pg.evaluate(() => { const y = document.getElementById('cyes'); if (y) y.click(); });
 
-  await pg.evaluate(() => { window.confirm = () => true; document.getElementById('sback').click(); });
+  await pg.evaluate(() => document.getElementById('sback').click()); await pg.waitForTimeout(300); await pg.evaluate(() => { const y = document.getElementById('cyes'); if (y) y.click(); });
   // creator
   await pg.evaluate(() => document.getElementById('avbtn').click()); await pg.waitForTimeout(1500);
   ok('creator opens with preview canvas', await pg.evaluate(() => !!document.getElementById('crcv') && !document.getElementById('modal').hidden));

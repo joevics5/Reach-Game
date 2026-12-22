@@ -61,7 +61,7 @@ const R = []; const ok = (n, c, d) => { R.push((c ? 'PASS ' : 'FAIL ') + n + (d 
   const plays = await (await fetch('http://localhost:4010/__admin/plays')).json();
   ok('one play stored with calls', plays.length === 1 && plays[0].ai_calls >= 2, JSON.stringify(plays.map(p => [p.challenge, p.pool, p.ai_calls, p.status])));
   // leave = abandoned
-  await pg.evaluate(() => { window.confirm = () => true; document.getElementById('sback').click(); }); await pg.waitForTimeout(800);
+  await pg.evaluate(() => document.getElementById('sback').click()); await pg.waitForTimeout(300); await pg.click('#cyes'); await pg.waitForTimeout(800);
   const plays2 = await (await fetch('http://localhost:4010/__admin/plays')).json();
   ok('left play marked abandoned', plays2[0].status === 'abandoned');
   ok('no page errors', errs.length === 0, errs.join(' | '));

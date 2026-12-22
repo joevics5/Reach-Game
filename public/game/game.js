@@ -179,8 +179,17 @@ $('back').addEventListener('click',function(){
 
  else if(G.screen==='play')leavePlay();
 });
-function leavePlay(){
- if(G.status==='talk'&&G.turn>0&&!window.confirm('Leave this challenge? Your conversation so far will be lost.'))return;
+/* Our own confirm box: browser dialogs are blocked in some in-app browsers and then Back silently does nothing. */
+function askYesNo(msg,yes,no){
+ return new Promise(function(res){
+  var m=$('modal');m.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><h2>'+esc(msg)+'</h2><div class="btns" style="margin-top:14px"><button class="cta" id="cyes">'+esc(yes)+'</button><button class="ghost" id="cno">'+esc(no)+'</button></div></div>';
+  m.hidden=false;
+  function end(v){m.hidden=true;m.innerHTML='';res(v)}
+  $('cyes').addEventListener('click',function(){end(true)});$('cno').addEventListener('click',function(){end(false)});$('cno').focus();
+ });
+}
+async function leavePlay(){
+ if(G.status==='talk'&&G.turn>0&&!(await askYesNo('Leave this challenge? Your conversation so far will be lost.','Leave','Stay')))return;
  cancelMic();stopRender();if(window.ReachAccount)window.ReachAccount.endPlay('abandoned');openList(G.cat);
 }
 $('sback').addEventListener('click',leavePlay);
@@ -250,7 +259,7 @@ function openBrief(id){
  (x.speech?'<div class="box"><h3>Your speech</h3><p class="note">Use the speech provided (it appears on screen while you speak, a part at a time), or use your own. You can always type something different as you go.</p><div class="seg" id="sg-sp"><button data-v="given">Use the speech provided</button><button data-v="own">Use my own</button></div><p id="spgiven" class="note" style="white-space:pre-wrap;margin-top:10px">'+esc(x.speech.parts.join('\n\n'))+'</p><div id="spown" hidden style="margin-top:10px"><textarea class="fld" id="sptxt" rows="8" maxlength="6000" placeholder="Paste or write your speech here. Leave it blank to speak off the cuff." style="width:100%;resize:vertical"></textarea></div></div>':'')+
  '<label class="chk"><input type="checkbox" id="adult"> <span>I am 18 or older. Conversations are PG-13 and the characters are adults.</span></label>'+
  (hasAI?'<p class="note">Conversations are written by '+esc(window.ReachAI.label())+'. '+(window.ReachAI.active()?'':'Add a Gemini key in Settings for real conversations. ')+'</p>':'<p class="note warn">The AI conversation is not available, so this challenge cannot start.</p>')+
- '<button class="cta" id="go"'+(hasAI?'':' disabled')+'>'+esc(x.go||'Start')+'</button>';
+ '<button class="cta" id="go"'+(hasAI?'':' disabled')+'>Take the challenge</button>';
  function seg(id,key){var el=$(id);if(!el)return;el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(G[key]===b.dataset.v));b.addEventListener('click',function(){G[key]=b.dataset.v;el.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-pressed',String(G[key]===q.dataset.v))})})})}
  var sv=window.ReachCreator&&ReachCreator.saved();if(sv)G.me=sv.woman?'woman':'man';
  seg('sg-me','me');seg('sg-t','target');
@@ -284,7 +293,32 @@ function rememberPlay(rev){
  A.memPut(p.castId,note.slice(0,400));
 }
 function fillT(t,p){var her=p.gender==='woman'?'her':'him';return String(t||'').replace(/\{her\}/g,her).replace(/\{Name\}/g,p.name).replace(/\{people\}/g,p.gender==='woman'?'women':'men')}
+/* Opening a challenge can take a few seconds (scene file, characters). A loading screen covers the page so nothing else can be tapped,
+   and a token makes a cancelled or superseded start do nothing when it finally finishes. */
+G.tok=0;G.starting=false;
+var ldTimer=null;
+function showLoading(title){
+ $('ldt').textContent=title?'Opening '+title:'Opening';$('lds').textContent='Setting the scene...';
+ clearTimeout(ldTimer);ldTimer=setTimeout(function(){$('loading').hidden=false;$('ldc').focus()},120);
+}
+function hideLoading(){clearTimeout(ldTimer);$('loading').hidden=true}
+$('ldc').addEventListener('click',function(){G.tok++;G.starting=false;hideLoading()});
 async function startChallenge(){
+ if(G.starting)return;
+ var tok=++G.tok;G.starting=true;
+ var x=CH[G.cat][G.id-1];showLoading(x&&x.t);
+ var gob=$('go');if(gob)gob.disabled=true;
+ try{await startChallenge0(tok)}
+ catch(e){
+  if(G.tok===tok){try{console.error(e)}catch(_){}
+   G.starting=false;hideLoading();stopRender();
+   if(G.screen==='play')openBrief(G.id);
+   var g2=$('go');if(g2)g2.disabled=false;
+   var n=document.createElement('p');n.className='note warn';n.textContent='Something went wrong opening this challenge. Please try again.';var b=$('brief');if(b)b.appendChild(n)}
+ }
+ finally{if(G.tok===tok){G.starting=false;hideLoading();var g3=$('go');if(g3)g3.disabled=false}}
+}
+async function startChallenge0(tok){
  if(window.ReachAccount){window.ReachAccount.endPlay('abandoned')}
  var ch=G.ch=CH[G.cat][G.id-1];G.maxT=ch.maxT||14;
  G.cast=makeCast(G.target,ch);
@@ -304,6 +338,7 @@ async function startChallenge(){
  }
  var p=G.cast[0];
  await loadMemory(G.cast);
+ if(G.tok!==tok)return;
  G.p=p;G.hist=[];G.notes=[];G.multi=ch.multi?{need:ch.multi.need,wins:0,results:[]}:null;G.turn=0;G.status='explore';G.end=null;G.busy=false;G.cur={interest:p.interest,comfort:p.comfort,patience:p.patience};G.approach='';G.rules='';
  $('log').innerHTML='';$('hint').hidden=true;$('err').hidden=true;$('timebox').hidden=true;$('timebar').style.width='100%';
  $('chname').textContent=ch.chat.name;$('chsub').textContent=ch.chat.sub;
@@ -321,6 +356,7 @@ async function startChallenge(){
  if(ch.mode==='seated'){G.pre='<div class="pre"><b>'+esc(ch.walkTitle||'Find '+p.name)+'.</b> '+esc(ch.walk||'Walk over to '+(p.gender==='woman'?'her':'him')+' and tap Talk when you are close.')+coach+'</div>';$('log').innerHTML=G.pre}else $('log').innerHTML=G.pre;
  var t=$('tip');t.style.opacity=1;setTimeout(function(){t.style.opacity=0},7000);
  var ok=await loadScene(ch.scene);
+ if(G.tok!==tok)return;
  if(!ok){$('log').innerHTML='<div class="pre">This scene could not load. Check your connection and try again.</div>';return}
  show('play');
  setupPlay();
@@ -731,7 +767,7 @@ function renderReview(r){
    return '<div class="sk"><small>'+K[k]+'</small><b class="'+c+'">'+n+'/10 <span style="font-weight:500;font-size:12px;opacity:.8">'+lbl+'</span></b></div>'}).join('')+'</div></div>'}
  if(r.rewrites&&r.rewrites.length)h+='<div class="box"><h3>What you could have said</h3>'+r.rewrites.filter(function(x){return x&&x.said&&x.better}).slice(0,3).map(function(x){return '<div class="moment"><span class="q">“'+esc(x.said)+'”</span>Try: “'+esc(x.better)+'”</div>'}).join('')+'</div>';
  if(r.tryNext)h+='<div class="box"><h3>Try this next time</h3><p>'+esc(r.tryNext)+'</p></div>';
- if(!G.ch.group)h+='<div class="note">Who they were: '+esc(G.p.arch.label)+', '+esc(G.p.name)+'. Replay and you will meet someone different.</div>';
+ if(!G.ch.group)h+='<div class="note">Who they were: '+esc(G.p.arch.label)+', '+esc(G.p.name)+'. Replay it and they may remember how it went.</div>';
  h+='<div class="btns"><button class="cta" id="again">Replay this challenge</button><button class="ghost" id="tolist">All challenges</button></div>';
  $('rv').innerHTML=h;
  $('again').addEventListener('click',function(){openBrief(G.id)});
@@ -987,8 +1023,9 @@ var K={W:W,G:G,scenes:SCENES,geo:{}};
 function loadScene(name){
  return new Promise(function(res){
   if(SCENES[name])return res(true);
-  var s=document.createElement('script');s.src='/game/scenes/'+name+'.js?v=1';
-  s.onload=function(){res(!!SCENES[name])};s.onerror=function(){res(false)};document.body.appendChild(s);
+  var s=document.createElement('script'),done=false,fin=function(v){if(done)return;done=true;clearTimeout(to);res(v)},to=setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);fin(false)},25000);
+  s.src='/game/scenes/'+name+'.js?v=1';
+  s.onload=function(){fin(!!SCENES[name])};s.onerror=function(){if(s.parentNode)s.parentNode.removeChild(s);fin(false)};document.body.appendChild(s);
  });
 }
 function nameSprite(txt,you){

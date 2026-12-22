@@ -131,3 +131,8 @@ Copied in spirit from Courtroom Quest (`src/lib/ai/trialAI.ts`): every agent is 
 - Not yet: refunds/chargebacks handling, receipts, tax (Paystack is the merchant of record for neither), proration when switching mid-month (the new plan simply starts a new month).
 - sw.js cache is reach-v29.
 - `tools/stt-test.js`: Pro Whisper flow in Chromium with a fake microphone and a stubbed `/api/stt` (needs mock-supabase on 4010 and dev on 3112 with the SUPABASE_* vars). Only a real Groq call with real speech is still untested.
+
+## Dec 2026: loading screen and start guards
+- Brief button is always "Take the challenge". `startChallenge` wraps `startChallenge0(tok)`: `G.tok`/`G.starting` stop double starts and stale async starts (token checked after `loadMemory`/`loadScene`). `#loading` overlay (`showLoading` after 120 ms, `hideLoading`, Cancel `#ldc`) blocks taps while a scene loads; `loadScene` times out after 25 s and drops failed script tags; a failure returns to the brief with a note.
+- `askYesNo(msg,yes,no)` is an in-game modal replacing `window.confirm` (blocked in some in-app browsers, which made Back do nothing). Used by `leavePlay` (`#cyes`/`#cno`) and Cancel renewal.
+- Test: `tools/loading-test.js` (dev on 3111, slows scene files). sw.js cache is reach-v30.

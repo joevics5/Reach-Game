@@ -62,4 +62,5 @@ export const MARKUP = `<div class="app">
   </section>
   <div class="overlay" id="pausescr" hidden><div class="mbox"><h2>Paused</h2><p class="note">Your conversation is on hold. Nothing is sent and no time passes until you resume.</p><div class="btns" style="margin-top:12px"><button class="cta" id="resume">Resume</button><button class="ghost" id="pleave">Leave challenge</button></div></div></div>
   <div class="overlay" id="modal" hidden></div>
+  <div class="overlay" id="loading" hidden role="status" aria-live="polite"><div class="mbox ld"><div class="spin" aria-hidden="true"></div><h2 id="ldt">Opening</h2><p class="note" id="lds">Setting the scene...</p><div class="btns" style="margin-top:12px"><button class="ghost" id="ldc">Cancel</button></div></div></div>
 </div>`;
