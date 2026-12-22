@@ -90,9 +90,9 @@
       var t = T[k], pl = t.pools;
       var lines = ['Browser voice: ' + pl.browser + ' plays a month'];
       if (pl.stt) lines.push('Whisper speech-to-text: ' + pl.stt + ' plays');
-      if (pl.live) lines.push('Live voice conversation: ' + pl.live + ' plays');
+      if (pl.live) lines.push('Live voice conversation: ' + pl.live + ' plays' + (window.ReachLive ? '' : ' (coming soon)'));
       lines.push(k === 'free' ? 'A hand-picked set of ' + A.cfg.free.length + ' challenges' : 'All challenges, including the group scenes');
-      var cta = k === cur ? '<span class="pill c">Your plan</span>' : (k !== 'free' && A.cfg.upgradeUrl ? '<a class="cta" href="' + esc(A.cfg.upgradeUrl) + '?plan=' + k + '" target="_blank" rel="noopener">Upgrade</a>' : (k !== 'free' ? '<span class="note">Payments open soon</span>' : ''));
+      var cta = k === cur ? '<span class="pill c">Your plan</span>' : (k !== 'free' && A.cfg.billing ? '<button class="cta" data-buy="' + k + '">' + (cur === 'free' ? 'Upgrade' : 'Switch') + ' to ' + esc(t.label) + '</button>' : k !== 'free' && A.cfg.upgradeUrl ? '<a class="cta" href="' + esc(A.cfg.upgradeUrl) + '?plan=' + k + '" target="_blank" rel="noopener">Upgrade</a>' : (k !== 'free' ? '<span class="note">Payments open soon</span>' : ''));
       return '<div class="plan' + (k === cur ? ' cur' : '') + '"><b>' + esc(t.label) + '</b><div class="pr">' + (t.price ? '$' + t.price + '<small>/mo</small>' : 'Free') + '</div><ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + cta + '</div>';
     }).join('') + '</div>';
   }
@@ -103,9 +103,12 @@
     if (!A.me) return A.signIn();
     var rows = Object.keys(A.me.pools).map(function (p) { var q = A.me.pools[p]; return '<div class="qrow"><span>' + esc(A.cfg.poolInfo[p] || p) + '</span><b>' + Math.max(0, q.limit - q.used) + ' of ' + q.limit + ' left</b></div>'; }).join('');
     var pref = ''; try { pref = localStorage.getItem(VKEY) || ''; } catch (e) { /* */ }
-    modal('<h2>' + esc(A.me.label) + ' plan</h2><p class="note">' + esc(A.me.email) + '. Plays reset on the 1st of each month (UTC).</p><div class="box">' + rows + '</div>' +
+    var until = A.me.until ? new Date(A.me.until).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    var billNote = A.me.tier !== 'free' && until ? '<p class="note">' + (A.me.renews ? 'Renews around ' : 'Ends ') + esc(until) + '.</p>' : '';
+    modal('<h2>' + esc(A.me.label) + ' plan</h2><p class="note">' + esc(A.me.email) + '. Plays reset on the 1st of each month (UTC).</p>' + billNote + (A.me.canCancel ? '<div class="btns"><button class="ghost" id="cancelsub">Cancel renewal</button></div>' : '') + '<div class="box">' + rows + '</div>' +
       '<label class="chk"><input type="checkbox" id="vbrowser"' + (pref === 'browser' ? ' checked' : '') + '> <span>Always use browser voice (save my Pro plays)</span></label>' + planTable() +
       '<div class="btns"><button class="ghost" id="signout">Sign out</button></div>');
+    if ($('cancelsub')) $('cancelsub').addEventListener('click', async function () { if (!confirm('Stop renewing? You keep your plan until the end of the paid period.')) return; this.disabled = true; try { var r = await fetch('/api/billing/cancel', { method: 'POST', headers: await A.headers() }); if (!r.ok) throw 0; await A.refresh(); A.panel(); } catch (e) { this.disabled = false; alert('Could not cancel just now. Try again in a minute.'); } });
     $('vbrowser').addEventListener('change', function () { try { localStorage.setItem(VKEY, this.checked ? 'browser' : ''); } catch (e) { /* */ } });
     $('signout').addEventListener('click', function () { saveS(null); A.me = null; A.chip(); A.close(); if (window.ReachRefreshLists) window.ReachRefreshLists(); });
   };
@@ -196,7 +199,38 @@
   };
 
   window.ReachAccount = A;
-  document.addEventListener('DOMContentLoaded', A.init);
-  if (document.readyState !== 'loading') A.init();
-  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'acct') A.panel(); });
+  function boot() { A.init().then(A.afterCheckout); }
+  document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState !== 'loading') boot();
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t) return;
+    if (t.id === 'acct') A.panel();
+    if (t.dataset && t.dataset.buy) A.buy(t.dataset.buy, t);
+  });
+  /** Opens Paystack checkout for a plan. Needs a signed-in player. */
+  A.buy = async function (plan, btn) {
+    if (!A.me) { var ok = await A.signIn('Sign in first so your plan is saved to your account.'); if (!ok) return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Opening checkout...'; }
+    try {
+      var r = await fetch('/api/billing/checkout', { method: 'POST', headers: await A.headers({ 'content-type': 'application/json' }), body: JSON.stringify({ plan: plan }) });
+      var j = await r.json();
+      if (r.ok && j.url) { window.location.href = j.url; return; }
+      A.fail(j.error === 'already' ? 'You are already on that plan.' : 'Checkout could not start. Try again in a minute.');
+    } catch (e) { A.fail('Could not reach the server. Check your connection and try again.'); }
+  };
+  /** Back from Paystack: confirm the payment straight away, then fall back to polling while the webhook catches up. */
+  A.afterCheckout = async function () {
+    var q = new URLSearchParams(location.search), ref = q.get('reference') || q.get('trxref');
+    if (q.get('paid') !== '1' && !ref) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* */ }
+    await A.ready; if (!A.me) return;
+    modal('<h2>Confirming your payment...</h2><p class="note">This takes a few seconds.</p>');
+    for (var i = 0; i < 8; i++) {
+      try { if (ref) await fetch('/api/billing/verify?reference=' + encodeURIComponent(ref), { headers: await A.headers() }); } catch (e) { /* */ }
+      await A.refresh();
+      if (A.me && A.me.tier !== 'free') { A.close(); A.panel(); return; }
+      await new Promise(function (r) { setTimeout(r, 3000); });
+    }
+    A.close(); A.fail('Your payment is still being confirmed. Your plan will appear within a few minutes. If it does not, contact support with your email.');
+  };
 })();

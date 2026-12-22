@@ -13,7 +13,7 @@ const SERVICE = () => process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 export function accountsOn(): boolean {
   return !!(URL_() && ANON() && SERVICE());
 }
-export const publicConfig = () => ({ accounts: accountsOn(), supabaseUrl: URL_(), anonKey: ANON(), free: tiersCfg.free, tiers: tiersCfg.tiers, poolInfo: tiersCfg.poolInfo, upgradeUrl: process.env.NEXT_PUBLIC_UPGRADE_URL || "" });
+export const publicConfig = () => ({ accounts: accountsOn(), supabaseUrl: URL_(), anonKey: ANON(), free: tiersCfg.free, tiers: tiersCfg.tiers, poolInfo: tiersCfg.poolInfo, upgradeUrl: process.env.NEXT_PUBLIC_UPGRADE_URL || "", billing: !!(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_PLAN_PRO && process.env.PAYSTACK_PLAN_PREMIUM) });
 
 const userCache = new Map<string, { id: string; email: string; exp: number }>();
 
@@ -38,7 +38,7 @@ export async function userFrom(req: Request): Promise<{ id: string; email: strin
   }
 }
 
-function svc(path: string, init: RequestInit = {}) {
+export function svc(path: string, init: RequestInit = {}) {
   return fetch(`${URL_()}/rest/v1/${path}`, {
     ...init,
     headers: { apikey: SERVICE(), authorization: `Bearer ${SERVICE()}`, "content-type": "application/json", ...(init.headers || {}) },
@@ -108,4 +108,16 @@ export async function getMemory(userId: string, ids: string[]): Promise<Record<s
 
 export async function remember(userId: string, castId: string, note: string) {
   await svc("rpc/reach_remember", { method: "POST", body: JSON.stringify({ p_user: userId, p_cast: castId, p_note: note }) });
+}
+
+export async function profileOf(userId: string): Promise<{ tier: string; until: string | null }> {
+  const r = await svc(`reach_profiles?user_id=eq.${userId}&select=tier,tier_until`);
+  const row = (r.ok ? await r.json() : [])[0];
+  if (!row) return { tier: "free", until: null };
+  if (row.tier_until && new Date(row.tier_until).getTime() < Date.now()) return { tier: "free", until: null };
+  return { tier: TIERS[row.tier] ? row.tier : "free", until: row.tier_until || null };
+}
+
+export async function setTier(userId: string, tier: string, until: string | null) {
+  await svc("reach_profiles?on_conflict=user_id", { method: "POST", headers: { prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ user_id: userId, tier, tier_until: until }) });
 }
