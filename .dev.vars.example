@@ -1,0 +1,2 @@
+# Local preview with `npm run preview` (Cloudflare runtime). Copy to .dev.vars. Same names as .env.example.
+NEXTJS_ENV=development

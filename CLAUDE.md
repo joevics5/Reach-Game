@@ -136,3 +136,6 @@ Copied in spirit from Courtroom Quest (`src/lib/ai/trialAI.ts`): every agent is 
 - Brief button is always "Take the challenge". `startChallenge` wraps `startChallenge0(tok)`: `G.tok`/`G.starting` stop double starts and stale async starts (token checked after `loadMemory`/`loadScene`). `#loading` overlay (`showLoading` after 120 ms, `hideLoading`, Cancel `#ldc`) blocks taps while a scene loads; `loadScene` times out after 25 s and drops failed script tags; a failure returns to the brief with a note.
 - `askYesNo(msg,yes,no)` is an in-game modal replacing `window.confirm` (blocked in some in-app browsers, which made Back do nothing). Used by `leavePlay` (`#cyes`/`#cno`) and Cancel renewal.
 - Test: `tools/loading-test.js` (dev on 3111, slows scene files). sw.js cache is reach-v30.
+
+## Dec 2026: Cloudflare prepared (not deployed)
+- OpenNext Cloudflare adapter set up: `wrangler.jsonc`, `open-next.config.ts`, scripts `preview`/`deploy`; guide in `CLOUDFLARE.md`. Vercel still works. Runs in `wrangler dev`: page, assets, config, webhook HMAC, sign-in gates verified; real deploy and live services untested. `/api/ai` rate-limit IP prefers `cf-connecting-ip`. Env is read at request time (secrets via `wrangler secret put`). Live voice relay for Muse would be a Worker/Durable Object (needs Workers Paid).

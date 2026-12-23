@@ -32,7 +32,7 @@ function clean(raw: unknown): Turn[] | null {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local"; // Cloudflare sets cf-connecting-ip; Vercel sets x-forwarded-for
   if (!allow(ip, Number(process.env.AI_RATE_LIMIT) || 120)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }

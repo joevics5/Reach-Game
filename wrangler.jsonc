@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "reach",
+  "main": ".open-next/worker.js",
+  // Set to the date you first deploy; keep it fixed afterwards so runtime behaviour does not change under you.
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true }
+  // Secrets are NOT stored here. Set them with `npx wrangler secret put NAME` (list in CLOUDFLARE.md).
+}
