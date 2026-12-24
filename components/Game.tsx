@@ -9,7 +9,7 @@ import { MARKUP } from "./markup";
  * Three.js is loaded first, then the game script.
  */
 // Order matters: Three.js, model loaders, AI client, character models, then the game.
-const SCRIPTS = ["/vendor/three.min.js", "/vendor/GLTFLoader.js", "/vendor/SkeletonUtils.js", "/game/ai.js", "/game/account.js", "/game/voice.js", "/game/people.js", "/game/avatar.js", "/game/cast.js", "/game/creator.js", "/game/challenges.js", "/game/ch-rizz2.js", "/game/ch-rizz3.js", "/game/ch-rel.js", "/game/ch-friends2.js", "/game/ch-startup2.js", "/game/ch-speaking2.js", "/game/ch-career2.js", "/game/ch-career3.js", "/game/group.js", "/game/game.js"];
+const SCRIPTS = ["/vendor/three.min.js", "/vendor/GLTFLoader.js", "/vendor/SkeletonUtils.js", "/game/ai.js", "/game/account.js", "/game/voice.js", "/game/live.js", "/game/people.js", "/game/avatar.js", "/game/cast.js", "/game/creator.js", "/game/challenges.js", "/game/ch-rizz2.js", "/game/ch-rizz3.js", "/game/ch-rel.js", "/game/ch-friends2.js", "/game/ch-startup2.js", "/game/ch-speaking2.js", "/game/ch-career2.js", "/game/ch-career3.js", "/game/group.js", "/game/game.js"];
 
 // Never re-rendered, so React cannot replace the DOM nodes game.js has already bound to.
 const Screens = memo(function Screens() {

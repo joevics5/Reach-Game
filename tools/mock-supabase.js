@@ -18,9 +18,10 @@ http.createServer((req, res) => {
       return send(res, 200, row ? [row] : []);
     }
     if (p === '/rest/v1/reach_plays') {
-      if (req.method === 'PATCH') { const id = u.searchParams.get('id').replace('eq.', ''); const x = plays.find((q) => q.id === id && q.status === 'active'); if (x) { x.status = JSON.parse(b).status; } return send(res, 204); }
-      const id = u.searchParams.get('user_id').replace('eq.', '');
-      return send(res, 200, plays.filter((q) => q.user_id === id).map((q) => ({ pool: q.pool })));
+      const q = (k) => { const v = u.searchParams.get(k); return v ? v.replace(/^(eq|gte)\./, '') : null; };
+      if (req.method === 'PATCH') { const id = q('id'); const x = plays.find((r) => r.id === id && (!q('user_id') || r.user_id === q('user_id')) && (q('status') !== 'active' || r.status === 'active')); if (x) Object.assign(x, JSON.parse(b)); return send(res, 204); }
+      const rows = plays.filter((r) => (!q('user_id') || r.user_id === q('user_id')) && (!q('id') || r.id === q('id')) && (!q('status') || r.status === q('status')) && (!q('pool') || r.pool === q('pool')));
+      return send(res, 200, rows.map((r) => ({ id: r.id, pool: r.pool, status: r.status, live_seconds: r.live_seconds || 0 })));
     }
     if (p === '/rest/v1/rpc/reach_start_play') {
       const n = plays.filter((q) => q.user_id === body.p_user && q.pool === body.p_pool).length;

@@ -60,7 +60,7 @@
   A.pickPool = function () {
     var pref = ''; try { pref = localStorage.getItem(VKEY) || ''; } catch (e) { /* */ }
     if (pref === 'browser' || !A.me) return 'browser';
-    if (window.ReachLive && left('live') > 0) return 'live';
+    if (window.ReachLive && window.ReachLive.available() && !A.liveOff && left('live') > 0) return 'live';
     if (left('stt') > 0 && window.MediaRecorder) return 'stt';
     return 'browser';
   };
@@ -90,7 +90,7 @@
       var t = T[k], pl = t.pools;
       var lines = ['Browser voice: ' + pl.browser + ' plays a month'];
       if (pl.stt) lines.push('Whisper speech-to-text: ' + pl.stt + ' plays');
-      if (pl.live) lines.push('Live voice conversation: ' + pl.live + ' plays' + (window.ReachLive ? '' : ' (coming soon)'));
+      if (pl.live) lines.push('Live voice conversation: ' + pl.live + ' plays' + (window.ReachLive && window.ReachLive.available() ? '' : ' (coming soon)'));
       lines.push(k === 'free' ? 'A hand-picked set of ' + A.cfg.free.length + ' challenges' : 'All challenges, including the group scenes');
       var cta = k === cur ? '<span class="pill c">Your plan</span>' : (k !== 'free' && A.cfg.billing ? '<button class="cta" data-buy="' + k + '">' + (cur === 'free' ? 'Upgrade' : 'Switch') + ' to ' + esc(t.label) + '</button>' : k !== 'free' && A.cfg.upgradeUrl ? '<a class="cta" href="' + esc(A.cfg.upgradeUrl) + '?plan=' + k + '" target="_blank" rel="noopener">Upgrade</a>' : (k !== 'free' ? '<span class="note">Payments open soon</span>' : ''));
       return '<div class="plan' + (k === cur ? ' cur' : '') + '"><b>' + esc(t.label) + '</b><div class="pr">' + (t.price ? '$' + t.price + '<small>/mo</small>' : 'Free') + '</div><ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + cta + '</div>';
@@ -166,11 +166,11 @@
   };
   A.fail = function (t) { modal('<p>' + esc(t) + '</p>'); return false; };
   A.endPlay = async function (result) {
-    var id = A.playId; if (!id) return; A.playId = null;
+    var id = A.playId; if (!id) return; A.playId = null; if (window.ReachLive) window.ReachLive.stop();
     try { await fetch('/api/play', { method: 'POST', keepalive: true, headers: await A.headers({ 'content-type': 'application/json' }), body: JSON.stringify({ action: 'end', playId: id, result: result }) }); } catch (e) { /* the server also caps plays that stay open */ }
     A.refresh();
   };
-  A.newChallenge = function () { A.playId = null; };
+  A.newChallenge = function () { A.playId = null; if (window.ReachLive) window.ReachLive.stop(); };
 
   A.errMsg = function (e) {
     var c = e && e.code;

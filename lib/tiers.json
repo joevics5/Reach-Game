@@ -42,5 +42,9 @@
     "stt": "Whisper speech-to-text",
     "live": "Live voice conversation"
   },
-  "maxAiCallsPerPlay": 120
+  "maxAiCallsPerPlay": 120,
+  "live": {
+    "secondsPerPlay": 600,
+    "minutesPerMonth": 300
+  }
 }

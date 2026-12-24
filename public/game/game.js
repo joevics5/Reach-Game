@@ -426,8 +426,9 @@ function multiNext(){
 }
 function cueLine(t){var d=document.createElement('div');d.className='m cue';d.textContent=t;$('log').appendChild(d);scrollLog()}
 function agentGender(name){var a=G.grp&&((G.grp.agents||[]).concat(G.grp.cfg.agents||[])).filter(function(x){return x&&x.name===name})[0];return a?a.gender:(G.p?G.p.gender:'woman')}
-function addMsgN(cls,t,name){if(cls==='her'&&window.ReachVoice)window.ReachVoice.speak(t,name,agentGender(name));var d=document.createElement('div');d.className='m '+cls;var n=document.createElement('small');n.style.cssText='display:block;font-weight:700;opacity:.7;margin-bottom:2px';n.textContent=name;d.appendChild(n);d.appendChild(document.createTextNode(t));$('log').appendChild(d);scrollLog();return d}
-function addMsg(cls,t){if(cls==='her'&&window.ReachVoice&&G.p)window.ReachVoice.speak(t,G.p.name,G.p.gender);var d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('log').appendChild(d);scrollLog();return d}
+function speakHer(t,name,gender){if(window.ReachLive&&window.ReachLive.active()&&window.ReachLive.say(t,name))return;if(window.ReachVoice)window.ReachVoice.speak(t,name,gender)}
+function addMsgN(cls,t,name){if(cls==='her')speakHer(t,name,agentGender(name));var d=document.createElement('div');d.className='m '+cls;var n=document.createElement('small');n.style.cssText='display:block;font-weight:700;opacity:.7;margin-bottom:2px';n.textContent=name;d.appendChild(n);d.appendChild(document.createTextNode(t));$('log').appendChild(d);scrollLog();return d}
+function addMsg(cls,t){if(cls==='her'&&G.p)speakHer(t,G.p.name,G.p.gender);var d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('log').appendChild(d);scrollLog();return d}
 function scrollLog(){var l=$('log');l.scrollTop=l.scrollHeight}
 function beginTalk(){
  if(G.status!=='explore')return;
@@ -782,9 +783,12 @@ $('send').addEventListener('click',send);
 
 /* ---------- voice input ---------- */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recOn=false;
-function cancelMic(){if(rec&&recOn){try{rec.abort()}catch(e){}}recOn=false;$('mic').classList.remove('rec');$('micnote').textContent=''}
+function cancelMic(){if(rec&&recOn){try{rec.abort()}catch(e){}}recOn=false;if(window.ReachLive&&window.ReachLive.active())return;$('mic').classList.remove('rec');$('micnote').textContent=''}
 $('mic').addEventListener('click',function(){
- if(!window.__forceSR&&window.ReachAccount&&window.ReachAccount.needed()&&window.ReachAccount.voiceMode()==='stt'){sttMic();return}
+ var AA=window.ReachAccount,mode=(!window.__forceSR&&AA&&AA.needed())?AA.voiceMode():'';
+ if(mode==='live'&&AA.liveOff)mode='stt';
+ if(mode==='live'&&window.ReachLive&&window.ReachLive.available()){liveMic();return}
+ if(mode==='stt'||mode==='live'){sttMic();return}
  if(!SR){$('micnote').textContent='Voice input is not supported in this browser. Use your keyboard’s dictation key.';return}
  if(recOn){cancelMic();return}
  try{
@@ -817,15 +821,41 @@ async function sttMic(){
   sttBusy=false;return;
  }
  if(!(await ensurePlay()))return;
- if(A.voiceMode()!=='stt'){window.__forceSR=true;$('mic').click();window.__forceSR=false;return}
+ if(A.voiceMode()!=='stt'&&A.voiceMode()!=='live'){window.__forceSR=true;$('mic').click();window.__forceSR=false;return}
  try{await V.startRec();$('mic').classList.add('rec');note.textContent='Recording... tap the mic again to finish.'}
  catch(e){note.textContent='The microphone is blocked. Allow it in your browser, or type instead.'}
+}
+var liveBusy=false;
+async function liveMic(){
+ var L=window.ReachLive,A=window.ReachAccount,note=$('micnote'),b=$('mic');
+ if(liveBusy)return;
+ if(L.active()){L.stop();b.classList.remove('rec');note.textContent='Live voice is off. Type, or tap the mic to talk again.';return}
+ if(G.status!=='talk'){note.textContent='Walk up and tap Talk first.';return}
+ liveBusy=true;
+ try{
+  if(!(await ensurePlay()))return;
+  note.textContent='Connecting live voice...';
+  var gender=(G.p&&G.p.gender)||'woman';
+  var r=await L.start({name:G.p&&G.p.name,gender:gender,
+   onUser:function(tx){$('msg').value=tx.slice(0,280);autoGrow();liveSend()},
+   onState:function(s){if(s==='speaking')note.textContent='Speaking...';else if(s==='listening')note.textContent='Live: just talk. Tap the mic to stop.'},
+   onLimit:function(){note.textContent='Live voice time for this play is used up. You can keep typing.';b.classList.remove('rec')},
+   onEnd:function(code){b.classList.remove('rec');if(!G.paused&&G.status==='talk')note.textContent=code===4004?'Live voice time is used up. You can keep typing.':'Live voice disconnected. Tap the mic to reconnect.'},
+   onError:function(e){note.textContent='Live voice problem. You can type instead.'}});
+  if(!r.ok){b.classList.remove('rec');note.textContent=r.why==='mic'?'The microphone is blocked. Allow it in your browser, or type instead.':r.why==='quota'?'You have used your live voice time this month. Whisper voice still works.':r.why==='plan'?'Live voice is part of the Elite plan.':'Live voice is unavailable right now. Tap the mic again for Whisper voice.';
+   if(r.why==='relay'||r.why==='quota'||r.why==='plan'){A.liveOff=true}return}
+  b.classList.add('rec');
+ }finally{liveBusy=false}
+}
+async function liveSend(){
+ for(var i=0;i<20&&G.busy;i++)await new Promise(function(r){setTimeout(r,400)});
+ if(G.status==='talk'&&!G.paused)send();
 }
 G.paused=false;var resumeQ=[];
 function waitResume(){return G.paused?new Promise(function(r){resumeQ.push(r)}):Promise.resolve()}
 function pauseGame(){
  if(G.screen!=='play'||G.paused||G.status==='idle'||G.status==='ended')return;
- G.paused=true;stopRender();cancelMic();
+ G.paused=true;stopRender();cancelMic();G.liveWas=!!(window.ReachLive&&window.ReachLive.active());if(G.liveWas){window.ReachLive.stop();$('mic').classList.remove('rec');$('micnote').textContent='Paused. Live voice reconnects when you resume.'}
  if(window.ReachVoice){window.ReachVoice.stop();if(window.ReachVoice.recording())window.ReachVoice.stopRec(true);$('mic').classList.remove('rec')}
  $('pausescr').hidden=false;
 }
@@ -833,6 +863,7 @@ function resumeGame(){
  if(!G.paused)return;G.paused=false;$('pausescr').hidden=true;
  if(G.screen==='play'&&!(G.ch&&G.ch.mode==='chat')){W.last=performance.now();startRender()}
  var q=resumeQ;resumeQ=[];q.forEach(function(r){r()});
+ if(G.liveWas&&G.status==='talk'){G.liveWas=false;liveMic()}
 }
 $('pause').addEventListener('click',pauseGame);
 $('resume').addEventListener('click',resumeGame);

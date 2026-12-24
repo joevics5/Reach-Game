@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "reach",
-  "main": ".open-next/worker.js",
+  "main": "worker/index.ts",
   // Set to the date you first deploy; keep it fixed afterwards so runtime behaviour does not change under you.
   "compatibility_date": "2026-12-23",
   "compatibility_flags": ["nodejs_compat"],

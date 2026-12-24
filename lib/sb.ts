@@ -3,6 +3,7 @@ import tiersCfg from "./tiers.json";
 export const TIERS = tiersCfg.tiers as Record<string, { label: string; price: number; pools: Record<string, number> }>;
 export const FREE_SET = new Set<string>(tiersCfg.free);
 export const MAX_CALLS = tiersCfg.maxAiCallsPerPlay;
+export const LIVE = tiersCfg.live as { secondsPerPlay: number; minutesPerMonth: number };
 export type Pool = "browser" | "stt" | "live";
 
 const URL_ = () => (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
@@ -13,7 +14,7 @@ const SERVICE = () => process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 export function accountsOn(): boolean {
   return !!(URL_() && ANON() && SERVICE());
 }
-export const publicConfig = () => ({ accounts: accountsOn(), supabaseUrl: URL_(), anonKey: ANON(), free: tiersCfg.free, tiers: tiersCfg.tiers, poolInfo: tiersCfg.poolInfo, upgradeUrl: process.env.NEXT_PUBLIC_UPGRADE_URL || "", billing: !!(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_PLAN_PRO && process.env.PAYSTACK_PLAN_PREMIUM) });
+export const publicConfig = () => ({ accounts: accountsOn(), supabaseUrl: URL_(), anonKey: ANON(), free: tiersCfg.free, tiers: tiersCfg.tiers, poolInfo: tiersCfg.poolInfo, upgradeUrl: process.env.NEXT_PUBLIC_UPGRADE_URL || "", live: !!process.env.MUSE_API_KEY, billing: !!(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_PLAN_PRO && process.env.PAYSTACK_PLAN_PREMIUM) });
 
 const userCache = new Map<string, { id: string; email: string; exp: number }>();
 
