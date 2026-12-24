@@ -11,7 +11,7 @@ const MAX_BYTES = 2_500_000; // about 2 minutes of compressed speech; a spoken t
 export async function POST(req: NextRequest) {
   const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return NextResponse.json({ error: "stt_off" }, { status: 501 });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (!allow("stt:" + ip, 60)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   const denied = await guardPlay(req, {});
   if (denied) return NextResponse.json({ error: denied.error }, { status: denied.status });
