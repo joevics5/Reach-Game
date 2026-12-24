@@ -426,7 +426,7 @@ function multiNext(){
 }
 function cueLine(t){var d=document.createElement('div');d.className='m cue';d.textContent=t;$('log').appendChild(d);scrollLog()}
 function agentGender(name){var a=G.grp&&((G.grp.agents||[]).concat(G.grp.cfg.agents||[])).filter(function(x){return x&&x.name===name})[0];return a?a.gender:(G.p?G.p.gender:'woman')}
-function speakHer(t,name,gender){if(window.ReachLive&&window.ReachLive.active()&&window.ReachLive.say(t,name))return;if(window.ReachVoice)window.ReachVoice.speak(t,name,gender)}
+function speakHer(t,name,gender){if(window.ReachLive&&window.ReachLive.active()&&window.ReachLive.say(t,name,gender))return;if(window.ReachVoice)window.ReachVoice.speak(t,name,gender)}
 function addMsgN(cls,t,name){if(cls==='her')speakHer(t,name,agentGender(name));var d=document.createElement('div');d.className='m '+cls;var n=document.createElement('small');n.style.cssText='display:block;font-weight:700;opacity:.7;margin-bottom:2px';n.textContent=name;d.appendChild(n);d.appendChild(document.createTextNode(t));$('log').appendChild(d);scrollLog();return d}
 function addMsg(cls,t){if(cls==='her'&&G.p)speakHer(t,G.p.name,G.p.gender);var d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('log').appendChild(d);scrollLog();return d}
 function scrollLog(){var l=$('log');l.scrollTop=l.scrollHeight}
@@ -839,6 +839,7 @@ async function liveMic(){
   var r=await L.start({name:G.p&&G.p.name,gender:gender,
    onUser:function(tx){$('msg').value=tx.slice(0,280);autoGrow();liveSend()},
    onState:function(s){if(s==='speaking')note.textContent='Speaking...';else if(s==='listening')note.textContent='Live: just talk. Tap the mic to stop.'},
+   onFallback:function(t,n,g){if(window.ReachVoice)window.ReachVoice.speak(t,n,g)},
    onLimit:function(){note.textContent='Live voice time for this play is used up. You can keep typing.';b.classList.remove('rec')},
    onEnd:function(code){b.classList.remove('rec');if(!G.paused&&G.status==='talk')note.textContent=code===4004?'Live voice time is used up. You can keep typing.':'Live voice disconnected. Tap the mic to reconnect.'},
    onError:function(e){note.textContent='Live voice problem. You can type instead.'}});

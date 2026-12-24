@@ -50,16 +50,29 @@ const closeCode = (auth, wait = 4000) => new Promise((res) => { const w = new WS
   ok('reply text sent to Meta as SAY instruction', S.says.length >= 1, JSON.stringify(S.says).slice(0, 120));
   const herText = await pg.evaluate(() => [...document.querySelectorAll('#log .m.her')].pop().textContent);
   ok('SAY text equals the engine reply', S.says.some(s => herText.replace(/"/g, '\u201d').indexOf(s.slice(0, 20)) >= 0), herText.slice(0, 60));
+  // another character speaks: the session is replaced by one with that character's voice
+  const nBefore = (await get('http://localhost:4030/log')).sessions.length, v1 = (await get('http://localhost:4030/log')).sessions[0].handshake.voice;
+  const said = await pg.evaluate(() => window.ReachLive.say('Welcome to the table, I am Bob.', 'Bob', 'man') && window.ReachLive.say('And I am Cara.', 'Cara', 'woman'));
+  ok('say accepts lines from other characters', said === true);
+  await pg.waitForTimeout(9000);
+  log = await get('http://localhost:4030/log');
+  ok('new sessions opened for the new speakers', log.sessions.length >= nBefore + 2, 'sessions ' + log.sessions.length);
+  ok('first session closed on the switch', log.sessions[nBefore - 1].closed !== null);
+  const vB = log.sessions[nBefore].handshake.voice, vC = log.sessions[nBefore + 1].handshake.voice;
+  ok('each speaker got a voice of their own gender list', /^vm/.test(vB) && /^vf/.test(vC) && /^vf/.test(v1), `first ${v1}, Bob ${vB}, Cara ${vC}`);
+  ok('each line was spoken in its own session', log.sessions[nBefore].says.some(x => /Bob/.test(x)) && log.sessions[nBefore + 1].says.some(x => /Cara/.test(x)));
+  const plays = await get(SB + '/__admin/plays'); ok('seconds saved across switches (no loss)', plays.find(p => p.pool === 'live').live_seconds >= 12, String(plays.find(p => p.pool === 'live').live_seconds));
+  ok('mic still live after switching', await pg.evaluate(() => window.ReachLive.active()));
   // pause closes the socket and billing is recorded
   await pg.evaluate(() => document.getElementById('pause').click()); await pg.waitForTimeout(1500);
-  log = await get('http://localhost:4030/log'); ok('pause closes the Meta connection', log.sessions[0].closed !== null, String(log.sessions[0].closed));
+  log = await get('http://localhost:4030/log'); ok('pause closes the Meta connection', log.sessions[log.sessions.length - 1].closed !== null);
   ok('live seconds counted', (await get(SB + '/__admin/plays')).some(p => p.pool === 'live' && p.live_seconds >= 5), JSON.stringify((await get(SB + '/__admin/plays')).map(p => [p.pool, p.live_seconds])));
   await pg.evaluate(() => document.getElementById('resume').click()); await pg.waitForTimeout(5000);
-  log = await get('http://localhost:4030/log'); ok('resume reconnects a new session', log.sessions.length >= 2 && log.sessions[1].handshake && log.sessions[1].handshake.keyOk, 'sessions ' + log.sessions.length);
+  log = await get('http://localhost:4030/log'); ok('resume reconnects a new session', log.sessions.length >= 4 && log.sessions[log.sessions.length - 1].handshake.keyOk, 'sessions ' + log.sessions.length);
   const secs1 = (await get(SB + '/__admin/plays')).find(p => p.pool === 'live').live_seconds;
   // leaving ends the live session
   await pg.evaluate(() => document.getElementById('sback').click()); await pg.waitForTimeout(300); await pg.evaluate(() => { const y = document.getElementById('cyes'); y && y.click(); }); await pg.waitForTimeout(1500);
-  log = await get('http://localhost:4030/log'); ok('leaving closes the live session', log.sessions[1].closed !== null);
+  log = await get('http://localhost:4030/log'); ok('leaving closes the live session', log.sessions[log.sessions.length - 1].closed !== null);
   const secs2 = (await get(SB + '/__admin/plays')).find(p => p.pool === 'live').live_seconds;
   ok('seconds keep accumulating across reconnects', secs2 > secs1, secs1 + ' -> ' + secs2);
   ok('Meta key never reached the browser', !(await pg.content()).includes('mock-key'));

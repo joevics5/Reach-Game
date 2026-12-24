@@ -71,8 +71,9 @@ export async function handleLive(request: Request, env: any, ctx: any) {
     if (state === "closed") return; state = "closed";
     clearTimeout(authTimer); clearInterval(tick); clearTimeout(cap);
     try { upstream?.close(1000, "bye"); } catch { /* */ }
+    await save();   // save before the client sees the close, so a voice change reads the right total
     try { server.close(code, reason.slice(0, 100)); } catch { /* */ }
-    await save(); finish();
+    finish();
   };
   const authTimer = setTimeout(() => cleanup(4001, "auth_timeout"), 10_000);
 
