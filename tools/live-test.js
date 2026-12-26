@@ -1,13 +1,14 @@
 /* Live voice e2e through the real Cloudflare relay (wrangler dev on 8788) against mock Supabase (4010) and mock Muse (4030).
    Setup: see CLOUDFLARE.md "Testing live voice". NODE_PATH=$(npm root -g) for playwright; `ws` is a devDependency. */
 const { chromium } = require('playwright'); const WS = require('ws');
+const QW = process.env.PROVIDER === 'qwen', MOCK = 'http://localhost:' + (QW ? 4040 : 4030), KEY = QW ? 'mock-qwen-key' : 'mock-key';
 const R = []; const ok = (n, c, d) => R.push((c ? 'PASS ' : 'FAIL ') + n + (d ? ' ' + d : ''));
 const post = (u, b) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}) }).then(r => r.json().catch(() => ({})));
 const get = (u) => fetch(u).then(r => r.json());
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const closeCode = (auth, wait = 4000) => new Promise((res) => { const w = new WS('ws://localhost:8788/live'); let code = null; w.on('open', () => { if (auth) w.send(JSON.stringify(auth)); }); w.on('close', (c) => { code = c; res(c); }); setTimeout(() => { if (code === null) { w.close(); res('open'); } }, wait); });
 (async () => {
-  await fetch('http://localhost:4030/reset');
+  await fetch(MOCK + '/reset');
   const SB = 'http://localhost:4010', BASE = 'http://localhost:8788';
   // players: elite and pro
   await post(SB + '/__admin/setpro', { email: 'elite@example.com', tier: 'premium' }); await post(SB + '/__admin/setpro', { email: 'pro@example.com', tier: 'pro' });
@@ -37,25 +38,26 @@ const closeCode = (auth, wait = 4000) => new Promise((res) => { const w = new WS
     if (near) { await pg.evaluate(() => document.getElementById('talk').click()); break; } await pg.waitForTimeout(500);
   }
   await pg.waitForTimeout(3000);
+  if (QW) await pg.evaluate(() => { Object.assign(window.ReachLive.vad, { minSpeech: 40, endSilence: 400, min: 0.01 }); });
   await pg.click('#mic'); await pg.waitForTimeout(6000);
   ok('mic is live', await pg.evaluate(() => window.ReachLive.active() && document.getElementById('mic').classList.contains('rec')), await pg.evaluate(() => document.getElementById('micnote').textContent));
-  let log = await get('http://localhost:4030/log'); let S = log.sessions[0] || {};
-  ok('Meta saw the handshake with the key (kept server-side)', S.handshake && S.handshake.keyOk && S.handshake.model === 'muse-realtime-voice-1.0' && S.handshake.hasInstructions && S.handshake.rate === 24000, JSON.stringify(S.handshake));
-  ok('microphone audio reached Meta in 100 ms frames', (S.audioFrames || 0) > 10, 'frames ' + S.audioFrames);
+  let log = await get(MOCK + '/log'); let S = log.sessions[0] || {};
+  ok('Meta saw the handshake with the key (kept server-side)', S.handshake && S.handshake.keyOk && S.handshake.model === (QW ? 'qwen-audio-3.1-realtime-flash' : 'muse-realtime-voice-1.0') && S.handshake.hasInstructions && S.handshake.rate === (QW ? 16000 : 24000) && (!QW || (S.handshake.tdNull && S.models.length === 1)), JSON.stringify(S.handshake));
+  ok(QW ? 'speech frames (40 ms) reached Qwen, committed after silence' : 'microphone audio reached Meta in 100 ms frames', QW ? (S.audioFrames || 0) > 1 && (S.commits || 0) >= 1 && !S.audioBeforeUpdate : (S.audioFrames || 0) > 10, 'frames ' + S.audioFrames);
   await pg.waitForTimeout(6000);
   ok('transcript became the player message', await pg.evaluate(() => __FW.G.turn >= 1 && [...document.querySelectorAll('#log .m')].some(m => /mind if I join/.test(m.textContent))));
   ok('character reply shown', await pg.evaluate(() => document.querySelectorAll('#log .m.her').length > 0));
-  log = await get('http://localhost:4030/log'); S = log.sessions[0];
-  ok('unwanted automatic reply was cancelled', S.autoReplies >= 1 && S.cancels >= 1, `auto ${S.autoReplies} cancel ${S.cancels}`);
+  log = await get(MOCK + '/log'); S = log.sessions[0];
+  ok(QW ? 'push-to-talk: no unprompted replies, no stray response.create' : 'unwanted automatic reply was cancelled', QW ? S.strayResponses === 0 && S.badItems === 0 : S.autoReplies >= 1 && S.cancels >= 1, `auto ${S.autoReplies} cancel ${S.cancels}`);
   ok('reply text sent to Meta as SAY instruction', S.says.length >= 1, JSON.stringify(S.says).slice(0, 120));
   const herText = await pg.evaluate(() => [...document.querySelectorAll('#log .m.her')].pop().textContent);
   ok('SAY text equals the engine reply', S.says.some(s => herText.replace(/"/g, '\u201d').indexOf(s.slice(0, 20)) >= 0), herText.slice(0, 60));
   // another character speaks: the session is replaced by one with that character's voice
-  const nBefore = (await get('http://localhost:4030/log')).sessions.length, v1 = (await get('http://localhost:4030/log')).sessions[0].handshake.voice;
+  const nBefore = (await get(MOCK + '/log')).sessions.length, v1 = (await get(MOCK + '/log')).sessions[0].handshake.voice;
   const said = await pg.evaluate(() => window.ReachLive.say('Welcome to the table, I am Bob.', 'Bob', 'man') && window.ReachLive.say('And I am Cara.', 'Cara', 'woman'));
   ok('say accepts lines from other characters', said === true);
   await pg.waitForTimeout(9000);
-  log = await get('http://localhost:4030/log');
+  log = await get(MOCK + '/log');
   ok('new sessions opened for the new speakers', log.sessions.length >= nBefore + 2, 'sessions ' + log.sessions.length);
   ok('first session closed on the switch', log.sessions[nBefore - 1].closed !== null);
   const vB = log.sessions[nBefore].handshake.voice, vC = log.sessions[nBefore + 1].handshake.voice;
@@ -65,17 +67,17 @@ const closeCode = (auth, wait = 4000) => new Promise((res) => { const w = new WS
   ok('mic still live after switching', await pg.evaluate(() => window.ReachLive.active()));
   // pause closes the socket and billing is recorded
   await pg.evaluate(() => document.getElementById('pause').click()); await pg.waitForTimeout(1500);
-  log = await get('http://localhost:4030/log'); ok('pause closes the Meta connection', log.sessions[log.sessions.length - 1].closed !== null);
+  log = await get(MOCK + '/log'); ok('pause closes the Meta connection', log.sessions[log.sessions.length - 1].closed !== null);
   ok('live seconds counted', (await get(SB + '/__admin/plays')).some(p => p.pool === 'live' && p.live_seconds >= 5), JSON.stringify((await get(SB + '/__admin/plays')).map(p => [p.pool, p.live_seconds])));
   await pg.evaluate(() => document.getElementById('resume').click()); await pg.waitForTimeout(5000);
-  log = await get('http://localhost:4030/log'); ok('resume reconnects a new session', log.sessions.length >= 4 && log.sessions[log.sessions.length - 1].handshake.keyOk, 'sessions ' + log.sessions.length);
+  log = await get(MOCK + '/log'); ok('resume reconnects a new session', log.sessions.length >= 4 && log.sessions[log.sessions.length - 1].handshake.keyOk, 'sessions ' + log.sessions.length);
   const secs1 = (await get(SB + '/__admin/plays')).find(p => p.pool === 'live').live_seconds;
   // leaving ends the live session
   await pg.evaluate(() => document.getElementById('sback').click()); await pg.waitForTimeout(300); await pg.evaluate(() => { const y = document.getElementById('cyes'); y && y.click(); }); await pg.waitForTimeout(1500);
-  log = await get('http://localhost:4030/log'); ok('leaving closes the live session', log.sessions[log.sessions.length - 1].closed !== null);
+  log = await get(MOCK + '/log'); ok('leaving closes the live session', log.sessions[log.sessions.length - 1].closed !== null);
   const secs2 = (await get(SB + '/__admin/plays')).find(p => p.pool === 'live').live_seconds;
   ok('seconds keep accumulating across reconnects', secs2 > secs1, secs1 + ' -> ' + secs2);
-  ok('Meta key never reached the browser', !(await pg.content()).includes('mock-key'));
+  ok('Meta key never reached the browser', !(await pg.content()).includes(KEY));
   ok('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(R.join('\n')); await b.close(); process.exit(0);
 })().catch(e => { console.log(R.join('\n')); console.log('CRASH', e.message); process.exit(1); });

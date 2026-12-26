@@ -14,7 +14,7 @@ const SERVICE = () => process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 export function accountsOn(): boolean {
   return !!(URL_() && ANON() && SERVICE());
 }
-export const publicConfig = () => ({ accounts: accountsOn(), supabaseUrl: URL_(), anonKey: ANON(), free: tiersCfg.free, tiers: tiersCfg.tiers, poolInfo: tiersCfg.poolInfo, upgradeUrl: process.env.NEXT_PUBLIC_UPGRADE_URL || "", live: !!process.env.MUSE_API_KEY, billing: !!(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_PLAN_PRO && process.env.PAYSTACK_PLAN_PREMIUM) });
+export const publicConfig = () => ({ accounts: accountsOn(), supabaseUrl: URL_(), anonKey: ANON(), free: tiersCfg.free, tiers: tiersCfg.tiers, poolInfo: tiersCfg.poolInfo, upgradeUrl: process.env.NEXT_PUBLIC_UPGRADE_URL || "", live: !!((process.env.LIVE_PROVIDER || "muse").toLowerCase() === "qwen" ? (process.env.QWEN_API_KEY || process.env.DASHSCOPE_API_KEY) : process.env.MUSE_API_KEY), liveProvider: (process.env.LIVE_PROVIDER || "muse").toLowerCase() === "qwen" ? "qwen" : "muse", billing: !!(process.env.PAYSTACK_SECRET_KEY && process.env.PAYSTACK_PLAN_PRO && process.env.PAYSTACK_PLAN_PREMIUM) });
 
 const userCache = new Map<string, { id: string; email: string; exp: number }>();
 
