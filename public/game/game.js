@@ -90,6 +90,21 @@ function makeCast(target,ch){
  return looks.map(function(l){var look=ReachCast.get(l.id),p=applyIdentity(makePersona(target,null),l.id);if(ch.circs)p.circ=pk(ch.circs);p.look=look;return p});
 }
 
+/* Stranger-type scenes offer a choice: the main person plus ALTS[scene] extra people you may approach instead (3 to choose from).
+   Roles with one fixed person (interviewer, boss, neighbour, panels, relationship scenes, the blind date partner) are not listed. */
+var ALTS={busstop:2,riverpark:2,gathering:2,stadium:2,park:2,cafeteria:2,petpark:2,bookshop:2,gym:2,conference:2,salon:2,citystreet:2,influencerhub:2,coworking:2};
+function altsFor(ch,main){
+ var n=ch.alts!=null?ch.alts:ALTS[ch.scene]||0;if(!n||ch.mode!=='seated'||ch.group||ch.talkLabel||ch.section)return [];
+ var tg=main&&main.gender==='woman'?'woman':'man',mk=main&&main.look,out=[],tries=0;
+ while(out.length<n&&tries++<4){
+  makeCast(tg,{cast:{n:n+2},scene:ch.scene,circs:ch.circs}).forEach(function(q){
+   if(out.length>=n||q.name===main.name||out.some(function(o){return o.name===q.name}))return;
+   if(mk&&q.look&&q.look.face===mk.face&&q.look.sk===mk.sk&&q.look.hair===mk.hair)return;   /* never the same face as the main person */
+   q.alt=true;out.push(q)});
+ }
+ return out;
+}
+
 /* ---------- AI ---------- */
 var SAMPLE=null;
 /* AI: Gemini with the key saved in Settings, otherwise the server route (see ai.js). */
@@ -169,6 +184,7 @@ function show(name){
  ['dash','list','brief','play','review','settings'].forEach(function(s){$('s-'+s).hidden=(s!==name)});
  var b=$('back');b.hidden=(name==='dash'||name==='review'||(name==='play'&&!(G.ch&&G.ch.mode==='chat')));
  $('gear').hidden=(name==='play'||name==='settings');$('avbtn').hidden=(name==='play'||name==='settings');$('pause').hidden=(name!=='play');
+ if(window.ReachAmbience){var am=$('amb');am.hidden=(name!=='play'||!(G.ch&&G.ch.scene));am.textContent='Sound: '+(ReachAmbience.enabled()?'on':'off');if(name==='play'&&G.ch&&G.ch.scene)ReachAmbience.play(G.ch.scene);else ReachAmbience.stop()}
  if(name==='play'&&!(G.ch&&G.ch.mode==='chat')){startRender();resize()}else stopRender();
  window.scrollTo(0,0);
 }
@@ -336,14 +352,15 @@ async function startChallenge0(tok){
   G.cast.forEach(function(o){if(o!==pick&&o.name.toLowerCase()===custom.toLowerCase())o.name=old}); // avoid two people with the same name
   pick.name=custom;
  }
- var p=G.cast[0];
- await loadMemory(G.cast);
+ var p=G.cast[0];G.alts=altsFor(ch,p);
+ await loadMemory(G.alts&&G.alts.length?G.cast.concat(G.alts):G.cast);
  if(G.tok!==tok)return;
  G.p=p;G.hist=[];G.notes=[];G.multi=ch.multi?{need:ch.multi.need,wins:0,results:[]}:null;G.turn=0;G.status='explore';G.end=null;G.busy=false;G.cur={interest:p.interest,comfort:p.comfort,patience:p.patience};G.approach='';G.rules='';
  $('log').innerHTML='';$('hint').hidden=true;$('err').hidden=true;$('timebox').hidden=true;$('timebar').style.width='100%';
  $('chname').textContent=ch.chat.name;$('chsub').textContent=ch.chat.sub;
- $('comp').hidden=true;$('acts').hidden=true;$('talk').classList.remove('on');
- $('msg').placeholder=fillT(ch.placeholder||'Say something',p);$('walkaway').textContent=ch.leave||'Walk away';
+ $('comp').hidden=true;resetActs();$('acts').hidden=true;$('talk').classList.remove('on');
+ $('send').disabled=false;$('msg').disabled=false;$('msg').value='';
+ $('msg').placeholder=fillT(ch.placeholder||'Say something',p);
  var who=G.target==='woman'?'her':'him';
  multiGoal();
  var gb=$('gbadge');gb.className='badge'+(G.guide?' on':'');gb.textContent=G.guide?'Guide Mode on (locked)':'Guide Mode off (locked)';
@@ -353,7 +370,8 @@ async function startChallenge0(tok){
  var pl=$('s-play');pl.classList.toggle('phonemode',ch.mode==='chat');
  if(ch.mode==='chat'){$('pgoal').innerHTML='<b>Goal:</b> '+esc(ch.goal);$('pgoal').hidden=false;show('play');if(G.cast.length>1){showContacts();return}beginChat();return}
  $('pgoal').hidden=true;
- if(ch.mode==='seated'){G.pre='<div class="pre"><b>'+esc(ch.walkTitle||'Find '+p.name)+'.</b> '+esc(ch.walk||'Walk over to '+(p.gender==='woman'?'her':'him')+' and tap Talk when you are close.')+coach+'</div>';$('log').innerHTML=G.pre}else $('log').innerHTML=G.pre;
+ if(ch.mode==='seated'&&G.alts.length){G.pre='<div class="pre"><b>Pick someone to talk to.</b> '+(G.alts.length+1)+' people here could be your match for this. Follow the arrows, walk over to the one you choose and tap Talk when you are close.'+coach+'</div>';$('log').innerHTML=G.pre}
+ else if(ch.mode==='seated'){G.pre='<div class="pre"><b>'+esc(ch.walkTitle||'Find '+p.name)+'.</b> '+esc(ch.walk||'Walk over to '+(p.gender==='woman'?'her':'him')+' and tap Talk when you are close.')+coach+'</div>';$('log').innerHTML=G.pre}else $('log').innerHTML=G.pre;
  var t=$('tip');t.style.opacity=1;setTimeout(function(){t.style.opacity=0},7000);
  var ok=await loadScene(ch.scene);
  if(G.tok!==tok)return;
@@ -417,10 +435,16 @@ function multiAfter(a,end){
  a.innerHTML='<button class="cta" id="mnext" style="flex:1">Talk to someone else</button><button class="ghost" id="see">Stop here</button>';
  $('mnext').addEventListener('click',multiNext);$('see').addEventListener('click',function(){G.end=M0.wins>=M0.need?'won':'declined';doReview()});scrollLog();return true;
 }
+/* The actions bar is rewritten by the end-of-chat and review flows ("See how it went"...), so every new start rebuilds the walk-away button
+   (a missing #walkaway used to throw in startChallenge0 and block every later challenge until a reload). */
+function resetActs(){
+ $('acts').innerHTML='<button class="ghost" id="walkaway">'+esc((G.ch&&G.ch.leave)||'Walk away')+'</button><span class="note" id="micnote"></span>';
+ $('walkaway').addEventListener('click',walkAway);
+}
 function multiNext(){
  var old=W.girls[W.sel];if(old){old.done=true;if(W.exit){old.c.g.visible=false;W.exit=null}}
  G.status='explore';G.end=null;G.busy=false;G.turn=0;G.hist=[];W.face=false;W.speak=0;W.auto=null;W.herMode='idle';W.dance=0;G.engaged=false;
- $('acts').innerHTML='<button class="ghost" id="walkaway">'+esc(G.ch.leave||'Walk away')+'</button><span class="note" id="micnote"></span>';$('walkaway').addEventListener('click',walkAway);
+ resetActs();
  ['comp','acts','timebox','hint'].forEach(function(i){$(i).hidden=true});$('timebar').style.width='100%';$('talk').classList.remove('on');
  $('log').innerHTML='<div class="pre"><b>Pick someone else.</b> Walk over to another person and tap Talk when you are close.</div>';
 }
@@ -433,6 +457,7 @@ function scrollLog(){var l=$('log');l.scrollTop=l.scrollHeight}
 function beginTalk(){
  if(G.status!=='explore')return;
  G.status='approaching';$('talk').classList.remove('on');
+ if(W.girls[W.sel]&&W.girls[W.sel].alt)$('msg').placeholder='Say something to '+G.p.name;
  G.engaged=false;G.camSide=null;G.hist=[];if(!G.multi)G.notes=[];G.turn=0;G.cur={interest:G.p.interest,comfort:G.p.comfort,patience:G.p.patience};
  W.herSt=W.girls[W.sel].st;W.herMode=W.herSt;
  var dir=approachDir(),seatedCh=G.ch.mode==='seated';G.approach=seatedCh?'':dir==='front'?'from the front':dir==='behind'?'from behind her or his back':'from the side';
@@ -858,15 +883,17 @@ function pauseGame(){
  if(G.screen!=='play'||G.paused||G.status==='idle'||G.status==='ended')return;
  G.paused=true;stopRender();cancelMic();G.liveWas=!!(window.ReachLive&&window.ReachLive.active());if(G.liveWas){window.ReachLive.stop();$('mic').classList.remove('rec');$('micnote').textContent='Paused. Live voice reconnects when you resume.'}
  if(window.ReachVoice){window.ReachVoice.stop();if(window.ReachVoice.recording())window.ReachVoice.stopRec(true);$('mic').classList.remove('rec')}
- $('pausescr').hidden=false;
+ $('pausescr').hidden=false;if(window.ReachAmbience)ReachAmbience.pause();
 }
 function resumeGame(){
  if(!G.paused)return;G.paused=false;$('pausescr').hidden=true;
+ if(window.ReachAmbience)ReachAmbience.resume();
  if(G.screen==='play'&&!(G.ch&&G.ch.mode==='chat')){W.last=performance.now();startRender()}
  var q=resumeQ;resumeQ=[];q.forEach(function(r){r()});
  if(G.liveWas&&G.status==='talk'){G.liveWas=false;liveMic()}
 }
 $('pause').addEventListener('click',pauseGame);
+$('amb').addEventListener('click',function(){this.textContent='Sound: '+(ReachAmbience.toggle()?'on':'off')});
 $('resume').addEventListener('click',resumeGame);
 $('pleave').addEventListener('click',function(){resumeGame();leavePlay()});
 document.addEventListener('visibilitychange',function(){if(document.hidden)pauseGame()});
@@ -1082,6 +1109,9 @@ K.fill=function(o){
   for(var j=0;j<placed.length;j++)if(Math.hypot(placed[j].x-x,placed[j].z-z)<(r||1.0))return false;return true}
  function spot(r){for(var t=0;t<300;t++){var x=box.x1+Math.random()*(box.x2-box.x1),z=box.z1+Math.random()*(box.z2-box.z1);if(free(x,z,r))return{x:x,z:z}}return null}
  function person(x,z,h,sts){var c=makeChar(Object.assign(randLook(Math.random()<.5),{lod:'lo'}));c.g.position.set(x,0,z);c.g.rotation.y=h;W.dyn.add(c.g);var n={c:c,st:pk(sts||['idle','talk','phone','idle']),t0:Math.random()*10};W.npcs.push(n);return n}
+ (o.talkers||[]).forEach(function(gp){   /* extra people you may choose to talk to: standing, facing roughly into the room */
+  var q=spot(2.2);if(!q)return;placed.push(q);var ch0=Math.atan2(st.x-q.x,st.z-q.z)+(Math.random()-.5)*1.4;
+  K.person(gp,{x:q.x,y:0,z:q.z,h:ch0,seat:0,st:pk(['idle','phone','idle','drink'])});W.girls[W.girls.length-1].alt=true});
  for(var i=0;i<(o.pairs||0);i++){var p=spot(1.6);if(!p)break;var a=Math.random()*6.28,dx=Math.cos(a)*.42,dz=Math.sin(a)*.42;placed.push(p);
   person(p.x-dx,p.z-dz,Math.atan2(dx,dz),['talk','idle','talk']);person(p.x+dx,p.z+dz,Math.atan2(-dx,-dz),['talk','idle','talk'])}
  for(var i2=0;i2<(o.n||0);i2++){var q=spot(1.1);if(!q)break;placed.push(q);person(q.x,q.z,Math.random()*6.28)}
@@ -1098,7 +1128,7 @@ K.player=function(x,z,h,y){
 };
 K.person=function(gp,sl){
  gp.look.lod='hi';var c=makeChar(gp.look);c.seat=!!sl.seat;c.moodT=.1;
- var h0=sl.h;if(G.ch&&G.ch.mode==='seated'&&!(W.S&&W.S.side)){h0=sl.h+(Math.random()<.5?1:-1)*(sl.seat?.35:1.3)}
+ var h0=sl.h;   /* people stay as the scene placed them; they face the player once Talk is tapped */
  c.g.position.set(sl.x,sl.y,sl.z);c.g.rotation.y=h0;W.dyn.add(c.g);
  var tag=nameSprite(gp.name,false);tag.scale.set(1.15,.29,1);tag.position.set(0,2.35,0);tag.renderOrder=20;c.g.add(tag);
  if(!W.girls.length)W.leadSlot=sl;
@@ -1113,8 +1143,10 @@ function setupPlay(){
  W.S=S;W.scene=S.built.scene;W.obst=S.built.obst;W.bounds={rx:S.rx,rz:S.rz};
  W.dyn=new THREE.Group();W.scene.add(W.dyn);
  W.dynObst=W.obst.length;
- W.npcs=[];W.exit=null;W.tgt=null;W.auto=null;W.orb=0;W.cyaw=Math.PI;W.face=false;W.speak=0;W.girls=[];W.meY=0;W.sel=-1;W.her=null;W.leadSlot=null;W.dance=0;
- S.setup(K);if(S.fill)K.fill(S.fill);
+ W.npcs=[];W.exit=null;W.tgt=null;W.auto=null;W.orb=0;W.lyaw=0;W.lpit=0;W.jt=0;W.cyaw=Math.PI;W.face=false;W.speak=0;W.girls=[];W.arrows=[];W.spotArrow=null;W.meY=0;W.sel=-1;W.her=null;W.leadSlot=null;W.dance=0;
+ S.setup(K);W.spot0=W.spot;if(window.ReachDecor)ReachDecor.apply(K,G.ch.scene);
+ var fo=S.fill?Object.assign({},S.fill):null;if(G.alts&&G.alts.length){fo=fo||{};fo.talkers=G.alts}
+ if(fo)K.fill(fo);
  selectGirl(0);W.herMode=W.herSt;
  buildGroup();bindAgents();
  // mood ring + marker over the person (guide mode)
@@ -1124,7 +1156,7 @@ function setupPlay(){
 }
 function selectGirl(i){
  var g=W.girls[i];if(!g||W.sel===i)return;
- W.sel=i;W.her=g.c;W.herBase=g.base;W.herH=g.h;W.herSt=g.st;G.p=g.p;
+ W.sel=i;W.her=g.c;W.herBase=g.base;W.herH=g.h;W.herSt=g.st;G.p=g.p;W.spot=g.alt?null:W.spot0;   /* extra people are approached on foot, face to face */
  if(W.ring)W.ring.position.set(g.base.x,.04,g.base.z+.5);
 }
 function approachDir(){
@@ -1193,8 +1225,8 @@ function frame(now){
  requestAnimationFrame(frame);
  if(!W.on||!W.run||!W.me)return;
  var dt=Math.min(.05,((now-W.last)/1000)||0);W.last=now;W.time+=dt;var t=W.time;
- updMe(dt,t);updHer(dt,t);updGirls(dt,t);updNpcs(dt,t);updCam(dt);
- if(W.marker){W.marker.position.x=W.herBase.x;W.marker.position.z=W.herBase.z;W.marker.position.y=2.9+Math.sin(t*3)*.12;W.marker.visible=!!G.guide&&G.status==='explore'}
+ updMe(dt,t);updHer(dt,t);updGirls(dt,t);updNpcs(dt,t);updLook(dt);updCam(dt);updGuide(dt,t);
+ if(W.marker){W.marker.position.x=W.herBase.x;W.marker.position.z=W.herBase.z;W.marker.position.y=2.9+Math.sin(t*3)*.12;W.marker.visible=false}   /* replaced by the arrows (updGuide) */
  W.r.render(W.scene,W.cam);
 }
 function updMe(dt,t){
@@ -1215,7 +1247,7 @@ function updMe(dt,t){
   pos.copy(np);
   var th=Math.atan2(dir.x,dir.z);W.meH+=wrapA(th-W.meH)*Math.min(1,dt*10);
  }
- if(W.face||G.status==='talk'||G.status==='ended'){var fh=(W.S&&W.S.side&&W.spot)?W.spot.h:Math.atan2(W.herBase.x-pos.x,W.herBase.z-pos.z);if(!dir)W.meH+=wrapA(fh-W.meH)*Math.min(1,dt*7)}
+ if(W.face||G.status==='talk'||G.status==='ended'){var fh=(sideNow()&&W.spot)?W.spot.h:Math.atan2(W.herBase.x-pos.x,W.herBase.z-pos.z);if(!dir)W.meH+=wrapA(fh-W.meH)*Math.min(1,dt*7)}
  me.g.position.set(pos.x,W.meY||0,pos.z);me.g.rotation.y=W.meH;
  var st=moved>.002?'walk':(G.status==='talk'&&W.speak<=0&&G.busy===false?'talk':'idle');
  if(G.status==='talk'&&G.busy)st='idle';
@@ -1229,8 +1261,9 @@ function updMe(dt,t){
   if(G.ch.talkLabel&&W.spot){near=Math.hypot(pos.x-W.spot.x,pos.z-W.spot.z)<1.8;lbl=G.ch.talkLabel}
   $('talk').classList.toggle('on',near);if(near)$('talk').textContent=lbl;
  }
- $('joy').classList.toggle('off',G.status!=='explore');
+ $('joy').classList.toggle('seat',G.status!=='explore');
 }
+function sideNow(){var g=W.girls&&W.girls[W.sel];return !!(W.S&&W.S.side)&&!(g&&g.alt)}
 function updHer(dt,t){
  var h=W.her;if(!h)return;
  W.speak=Math.max(0,(W.speak||0)-dt);
@@ -1242,12 +1275,10 @@ function updHer(dt,t){
   if(W.ring)W.ring.visible=false;return;
  }
  if(G.status==='explore')return;
- if(G.status==='talk'&&!G.engaged){ /* the player has arrived but has not spoken yet: the person has not noticed them */
-  h.look=null;if(!(W.S&&W.S.side))h.g.rotation.y+=wrapA(W.herH-h.g.rotation.y)*Math.min(1,dt*3);pose(h,'idle',dt,0,t);return}
  h.look=V(W.mePos.x,1.72,W.mePos.z);
  // turn to player
  var fh=Math.atan2(W.mePos.x-W.herBase.x,W.mePos.z-W.herBase.z);
- if(!(W.S&&W.S.side))h.g.rotation.y+=wrapA(fh-h.g.rotation.y)*Math.min(1,dt*3.5);
+ if(!sideNow())h.g.rotation.y+=wrapA(fh-h.g.rotation.y)*Math.min(1,dt*3.5);
  pose(h,W.dance&&G.status==='ended'?'dance'+W.dance:(W.speak>0||W.herMode==='talk'?'talk':'idle'),dt,0,t);
  if(W.ring){W.ring.visible=!!G.guide&&G.status!=='ended'||(G.guide&&G.status==='ended')}
 }
@@ -1277,9 +1308,42 @@ function updNpcs(dt,t){
   }
  });
 }
+/* Not walking (seated, talking, auto-walking, ended): the stick turns the player's head. The view swings around the room while it is held
+   and eases back to the conversation a couple of seconds after it is let go. */
+function updLook(dt){
+ var seated=G.status!=='explore';
+ if(seated&&W.joy.a){W.lyaw=clamp(W.lyaw-W.joy.x*dt*1.7,-3.1,3.1);W.lpit=clamp(W.lpit+W.joy.y*dt*.7,-.45,.45);W.jt=0}
+ else{W.jt+=dt;if(!seated||W.jt>2.2){var k=1-Math.exp(-dt*(seated?2.2:8));W.lyaw-=W.lyaw*k;W.lpit-=W.lpit*k}}
+}
+/* Guide arrows: a bobbing arrow over everyone you can talk to (the nearest one bigger), a floor arrow at the speaking spot, and an edge-of-screen
+   arrow with the distance when the target is out of view. Only while exploring. */
+function updGuide(dt,t){
+ var gd=$('gd'),explore=G.status==='explore'&&!(G.ch&&G.ch.mode==='chat');
+ if(!W.dyn)return;
+ while(W.arrows.length<(W.girls||[]).length){var m=cn(W.dyn,.2,.46,0xffb454,0,2.5,0,MB(0xffb454));m.rotation.z=Math.PI;W.arrows.push(m)}
+ var spot=G.ch&&G.ch.talkLabel&&W.spot?W.spot:null;
+ (W.girls||[]).forEach(function(g,i){var a=W.arrows[i];if(!a)return;
+  var show=explore&&!g.done&&!spot&&!(g.c&&g.c.g&&g.c.g.visible===false),sel=i===W.sel;
+  a.visible=show;if(!show)return;
+  var sc=sel?1.3:.9;a.scale.set(.34*sc,.8*sc,.34*sc);a.position.set(g.base.x,2.65+Math.sin(t*3+i)*.1,g.base.z);a.material.opacity=1;
+ });
+ if(spot&&!W.spotArrow){var sa=cn(W.dyn,.3,.7,0xffb454,spot.x,1.7,spot.z,MB(0xffb454));sa.rotation.z=Math.PI;W.spotArrow=sa}
+ if(W.spotArrow){W.spotArrow.visible=explore&&!!spot;if(spot)W.spotArrow.position.set(spot.x,1.55+Math.sin(t*3)*.12,spot.z)}
+ // edge arrow toward the target (the speaking spot, or the nearest person)
+ var tg=null;if(explore){if(spot)tg={x:spot.x,z:spot.z};else{var g2=W.girls[W.sel];if(g2&&!g2.done)tg={x:g2.base.x,z:g2.base.z}}}
+ if(!tg||!W.cw){gd.hidden=true;return}
+ var dist=Math.hypot(tg.x-W.mePos.x,tg.z-W.mePos.z);
+ var v=V(tg.x,1.5,tg.z).project(W.cam),behind=v.z>1,x=v.x,y=v.y;
+ if(!behind&&Math.abs(x)<.86&&Math.abs(y)<.8){gd.hidden=true;return}
+ if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}   /* behind the camera the projection is mirrored */
+ var k2=Math.max(Math.abs(x)/.84,Math.abs(y)/.76)||1,ex=x/k2,ey=y/k2;   /* push the direction out to the edge of the view */
+ gd.style.left=((ex+1)/2*W.cw)+'px';gd.style.top=((1-ey)/2*W.ch)+'px';
+ gd.firstChild.style.transform='rotate('+Math.atan2(x,y)+'rad)';
+ gd.lastChild.textContent=Math.max(1,Math.round(dist))+' m';gd.hidden=false;
+}
 function updCam(dt){
  var cam=W.cam,pos=W.mePos,D,H,tx,ty,tz,px,py,pz;
- if((G.status==='talk'||G.status==='ended'||G.status==='approaching')&&W.S.talkCam){
+ if((G.status==='talk'||G.status==='ended'||G.status==='approaching')&&W.S.talkCam&&!(W.girls[W.sel]&&W.girls[W.sel].alt)){
   var tc=W.S.talkCam(K);px=tc.px;py=tc.py;pz=tc.pz;tx=tc.tx;ty=tc.ty;tz=tc.tz;
  }else if(G.status==='talk'||G.status==='ended'||G.status==='approaching'){
   var hx=W.herBase.x,hz=W.herBase.z,dx=hx-pos.x,dz=hz-pos.z,L=Math.sqrt(dx*dx+dz*dz)||1,fx=dx/L,fz=dz/L,mx=(hx+pos.x)/2,mz=(hz+pos.z)/2,rx=-fz,rz=fx;
@@ -1302,7 +1366,10 @@ function updCam(dt){
  if(W.meTag)W.meTag.visible=Math.hypot(cam.position.x-pos.x,cam.position.z-pos.z)>2.4;
  cam.position.x+=(px-cam.position.x)*k;cam.position.y+=(py-cam.position.y)*k;cam.position.z+=(pz-cam.position.z)*k;
  W.look.x+=(tx-W.look.x)*k;W.look.y+=(ty-W.look.y)*k;W.look.z+=(tz-W.look.z)*k;
- cam.lookAt(W.look);
+ if(Math.abs(W.lyaw)>.002||Math.abs(W.lpit)>.002){ /* head turn from the joystick: rotate the view direction about the camera */
+  var vx=W.look.x-cam.position.x,vy=W.look.y-cam.position.y,vz=W.look.z-cam.position.z,c2=Math.cos(W.lyaw),s2=Math.sin(W.lyaw),hd=Math.hypot(vx,vz)||1;
+  cam.lookAt(cam.position.x+vx*c2+vz*s2,cam.position.y+vy+hd*Math.tan(W.lpit),cam.position.z-vx*s2+vz*c2);
+ }else cam.lookAt(W.look);
 }
 
 /* ---------- boot ---------- */

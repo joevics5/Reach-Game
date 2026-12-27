@@ -95,10 +95,18 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .badge.on{color:var(--amber);border-color:var(--amber)}
 #talk{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;padding:12px 20px;border-radius:99px;border:0;background:var(--amber);color:var(--amber-ink);font:800 15px var(--f-display);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 #talk.on{display:block}
-#joy{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);touch-action:none}
-#joy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,180,84,.8);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+#joy{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);touch-action:none;transition:width .25s,height .25s,opacity .25s}
+#joy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,180,84,.8);box-shadow:0 2px 10px rgba(0,0,0,.5);transition:width .25s,height .25s,margin .25s}
+/* once seated or talking the stick stays, smaller, and turns your head to look around the room */
+#joy.seat{width:68px;height:68px;opacity:.85}
+#joy.seat i{width:30px;height:30px;margin:-15px 0 0 -15px}
 #joy.off{display:none}
-.tip{position:absolute;right:10px;bottom:12px;font-size:12px;color:#fff;background:rgba(18,13,20,.75);padding:5px 10px;border-radius:99px;pointer-events:none;max-width:48%;text-align:right}
+/* edge-of-screen guide arrow: points to the person you are meant to talk to when they are out of view */
+#gd{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;z-index:3}
+#gd i{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:rgba(255,180,84,.92);box-shadow:0 2px 12px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+#gd i::after{content:"";width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #1a1218;transform:translateY(-1px)}
+#gd b{position:absolute;left:50%;top:50px;transform:translateX(-50%);font:600 11px/1 system-ui,sans-serif;color:#fff;background:rgba(18,13,20,.8);padding:3px 7px;border-radius:99px;white-space:nowrap}
+.tip{position:absolute;left:10px;bottom:12px;font-size:12px;color:#fff;background:rgba(18,13,20,.75);padding:5px 10px;border-radius:99px;pointer-events:none;max-width:48%;text-align:left}
 .chat{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-height:360px;max-height:min(66vh,620px)}
 @media(max-width:899px){.chat{max-height:none}}
 .ch-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}

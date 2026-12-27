@@ -2,7 +2,7 @@
 export const MARKUP = `<div class="app">
   <div class="top">
     <div class="brand"><i></i>Reach</div>
-    <div class="topbtns"><button class="ghost" id="avbtn">Avatar</button><button class="ghost" id="acct" hidden>Sign in</button><button class="ghost" id="pause" hidden>Pause</button><button class="ghost" id="gear" aria-label="Settings">Settings</button><button class="ghost" id="back" hidden>Back</button></div>
+    <div class="topbtns"><button class="ghost" id="avbtn">Avatar</button><button class="ghost" id="acct" hidden>Sign in</button><button class="ghost" id="amb" hidden>Sound: on</button><button class="ghost" id="pause" hidden>Pause</button><button class="ghost" id="gear" aria-label="Settings">Settings</button><button class="ghost" id="back" hidden>Back</button></div>
   </div>
 
   <section class="screen" id="s-dash">
@@ -35,6 +35,7 @@ export const MARKUP = `<div class="app">
         <div class="goal"><button class="sback" id="sback">‹ Back</button><div class="badge" id="gbadge"></div></div>
         <button id="talk">Talk</button>
         <div id="joy" aria-label="Move"><i></i></div>
+        <div id="gd" hidden><i></i><b></b></div>
         <div class="tip" id="tip">Drag to move. Swipe the view to look around.</div>
       </div><div class="goalbar" id="goal"></div></div>
       <div class="chat" id="chat">
