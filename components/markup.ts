@@ -39,7 +39,7 @@ export const MARKUP = `<div class="app">
         <div class="tip" id="tip">Drag to move. Swipe the view to look around.</div>
       </div><div class="goalbar" id="goal"></div></div>
       <div class="chat" id="chat">
-        <div class="ch-h"><div><b id="chname">The bar</b><div class="sub" id="chsub"></div></div><button class="ghost" id="tts" aria-pressed="false" hidden>Voice: off</button><div class="time" id="timebox" hidden><small>Time</small><div class="prog"><i id="timebar"></i></div></div></div>
+        <div class="ch-h"><div><b id="chname">The bar</b><div class="sub" id="chsub"></div></div><button class="ghost" id="tts" aria-pressed="false" hidden>Voice: off</button><div class="time" id="timebox" hidden><small id="tmlab">Time</small><div class="prog"><i id="timebar"></i></div></div></div>
         <div class="log" id="log"></div>
         <div class="hint" id="hint" hidden></div>
         <div class="pgoal" id="pgoal" hidden></div>

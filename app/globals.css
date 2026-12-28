@@ -246,3 +246,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--amber);margin:4px auto 14px;animation:rspin .9s linear infinite}
 @keyframes rspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+.time.low small{color:#ff7a6a}.time.low .prog i{background:#ff7a6a}
+/* phone chat: one clean system font everywhere (textareas and buttons do not inherit by default) */
+#s-play.phonemode, #s-play.phonemode *{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+#s-play.phonemode textarea,#s-play.phonemode button,#s-play.phonemode input{font:inherit;font-size:15px}
+#s-play.phonemode .m{font-size:15px;line-height:1.35;letter-spacing:0}

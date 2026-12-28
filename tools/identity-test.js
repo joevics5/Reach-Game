@@ -17,7 +17,7 @@ const R = []; const ok = (n, c, d) => R.push((c ? 'PASS ' : 'FAIL ') + n + (d ? 
     return pg.evaluate(() => (__FW.W.girls || []).map(g => [g.p.castId, g.p.name, g.p.job, g.p.arch.id]));
   }
   const a = await startBar();
-  ok('bar has 5 people with identities', a.length === 5 && a.every(x => x[0] && x[1]), JSON.stringify(a.map(x => x[1])));
+  ok('bar has 6 people with identities', a.length === 6 && a.every(x => x[0] && x[1]), JSON.stringify(a.map(x => x[1])));
   await pg.evaluate(() => document.getElementById('sback').click()); await pg.waitForTimeout(300); await pg.evaluate(() => { const y = document.getElementById('cyes'); if (y) y.click(); });
   const a2 = await startBar();
   const map = {}; a.concat(a2).forEach(x => { (map[x[0]] = map[x[0]] || new Set()).add(x[1] + '|' + x[2] + '|' + x[3]); });

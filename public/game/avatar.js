@@ -615,6 +615,11 @@ function make(look){
   const glass=new T.Group();const gl=new T.Mesh(new T.CylinderGeometry(.036,.03,.1,12),new T.MeshLambertMaterial({color:0xd9a441,transparent:true,opacity:.85}));glass.add(gl);
   glass.position.set(0,-.38,.035);glass.visible=false;c.aR.k.add(glass);
   c.phone=phone;c.glass=glass;
+  // tears (the Breakup): two drops that run down the cheeks while c.crying; game.js calls c.cryT(t) each frame
+  c.tears=null;c.crying=false;
+  c.setCry=on=>{if(on&&!c.tears){ctx();const tm=new T.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.9});c.tears=[-1,1].map(s=>{const m=new T.Mesh(new T.SphereGeometry(.011,8,6),tm.clone());m.scale.set(1,1.6,.8);m.userData.s=s;c.H.children[0].add(m);return m})}
+    if(c.tears)c.tears.forEach(m=>m.visible=!!on);c.crying=!!on};
+  c.cryT=t=>{if(!c.crying||!c.tears)return;ctx();c.tears.forEach((m,i)=>{const ph=(t*.8+i*.43)%1,x=m.userData.s*.047*(cfg.eyeX||1),y=.2+(cfg.eyeY||0)-ph*.12;m.position.set(x,y,surfZ(x,y)+.006);m.material.opacity=.95*(1-ph*.65)})};
   c.avFace=(dt,mood,mo,bl)=>{ctx();c.fc=(c.fc||0)+dt;if(c.fc>.04||Math.abs(mo-(c._mo||0))>.02){c.fc=0;c._mo=mo;updateFace(c,mood,mo,bl)}else{c.eyes.forEach(e=>{e.lid.rotation.x=-.92+bl*1.72+Math.max(0,mood)*.07})}};
   if(!hi)c.avFace=()=>{};
   c.avSpec=S;

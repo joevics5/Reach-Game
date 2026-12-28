@@ -60,7 +60,7 @@ function build(){
 function setup(){
  // our table: you sit facing the back window, your date opposite
  K.player(T.x,T.z+.95,Math.PI,-.45);
- var gp=G.cast[0];K.person(gp,{x:T.x,y:-.45,z:T.z-.95,h:0,seat:1,st:'drink'});
+ var gp=G.cast[0];K.person(gp,{x:T.x,y:-.45,z:T.z-.95,h:0,seat:1,st:'drink',pos:'sitting at a candlelit table for two, directly across from the player, with a glass of water and the menu'});
  // other diners (lower detail), seated at the other tables
  function diners(x,z,n,w){for(var i=0;i<n;i++){var a=i/n*Math.PI*2,c=makeChar(randLook(w!==undefined?w:Math.random()<.5));c.seat=true;c.g.position.set(x+Math.cos(a)*.95,-.45,z+Math.sin(a)*.95);
    c.g.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));W.dyn.add(c.g);W.npcs.push({c:c,st:pk(['talk','drink','talk']),t0:Math.random()*10})}}

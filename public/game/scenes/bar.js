@@ -3,11 +3,13 @@
 var K=window.ReachKit,W=K.W,G=K.G,bx=K.bx,cy=K.cy,cn=K.cn,sp=K.sp,mesh=K.mesh,M=K.M,MB=K.MB,tex=K.tex,haloTex=K.haloTex,V=K.V,makeChar=K.makeChar,randLook=K.randLook,pk=K.pk,shuffle=K.shuffle;
 var RX=12.6,RZ=9.4;
 var SLOTS=[
- {x:-7,y:-.08,z:-4.9,seat:1,st:'phone',h:Math.PI+.25,where:'at the bar'},
- {x:-3.2,y:-.08,z:-4.9,seat:1,st:'drink',h:Math.PI-.3,where:'at the bar'},
- {x:1.0,y:-.08,z:-4.9,seat:1,st:'phone',h:Math.PI+.1,where:'at the bar'},
- {x:-8.8,y:-.45,z:3.4,seat:1,st:'drink',h:Math.PI/2,where:'in a booth'},
- {x:3.6,y:0,z:.4,seat:0,st:'drink',h:-1.2,where:'standing by the pillar'}
+ {x:-7,y:-.08,z:-4.9,seat:1,st:'phone',h:Math.PI+.25,where:'at the bar',pos:'sitting on a bar stool at the bar counter, with your back to the room'},
+ {x:-3.2,y:-.08,z:-4.9,seat:1,st:'drink',h:Math.PI-.3,where:'at the bar',pos:'sitting on a bar stool at the bar counter with a drink'},
+ {x:1.0,y:-.08,z:-4.9,seat:1,st:'phone',h:Math.PI+.1,where:'at the bar',pos:'sitting on a bar stool at the end of the bar counter, looking at your phone'},
+ {x:-8.8,y:-.45,z:3.4,seat:1,st:'drink',h:Math.PI/2,where:'in a booth',pos:'sitting in a booth on the left side of the room'},
+ {x:3.6,y:0,z:.4,seat:0,st:'drink',h:-1.2,where:'standing by the pillar',pos:'standing by a pillar in the middle of the room with a drink'},
+ {x:11.0,y:-.45,z:-2.2,seat:1,st:'drink',h:-Math.PI/2,where:'on the couch',pos:'sitting on the couch by the right wall with a drink'},
+ {x:11.0,y:-.45,z:-.8,seat:1,st:'phone',h:-Math.PI/2,where:'on the couch',pos:'sitting on the couch by the right wall, looking at your phone'}
 ];
 function build(){
  var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(0x120d14);
@@ -46,6 +48,9 @@ function build(){
  // booths left
  bx(sc,1.1,.5,3.4,0x6b2f3a,-11.6,.25,6.4);bx(sc,.3,1.1,3.4,0x6b2f3a,-12.2,.8,6.4);bx(sc,1.1,.5,3.4,0x6b2f3a,-11.6,.25,-4.2);bx(sc,.3,1.1,3.4,0x6b2f3a,-12.2,.8,-4.2);
  obst.push({t:'b',x1:-12.4,x2:-11,z1:4.7,z2:8.1},{t:'b',x1:-12.4,x2:-11,z1:-5.9,z2:-2.5});
+ // couch against the right wall
+ bx(sc,1.2,.5,3.4,0x3a5a6b,11.45,.25,-1.5);bx(sc,.3,1.15,3.4,0x3a5a6b,12.15,.8,-1.5);bx(sc,1.2,.3,.3,0x2e4858,11.45,.65,-3.2);bx(sc,1.2,.3,.3,0x2e4858,11.45,.65,.2);bx(sc,.8,.02,1.6,0x6a2a2a,9.9,.02,-1.5);
+ obst.push({t:'b',x1:10.7,x2:12.4,z1:-3.3,z2:.3});
  // tv
  bx(sc,2.4,1.4,.1,0x0a0a0a,10.5,3.2,-RZ+.1);bx(sc,2.2,1.2,.02,0x24a05a,10.5,3.2,-RZ+.17,MB(0x1f7a46));
  // door mat, plants

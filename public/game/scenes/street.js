@@ -26,9 +26,11 @@ function build(){var obst=[],sc=new THREE.Scene();ground(sc,RX,RZ,0x8a8d94,0xbfd
  obst.push({t:'b',x1:1.6,x2:5.4,z1:RZ-3.6,z2:RZ-1.6});
  return {scene:sc,obst:obst}}
 function setup(){
- K.player(-.5,-.9,Math.PI/2,0);
- K.person(G.cast[0],{x:.9,y:0,z:-.9,h:-Math.PI/2+.3,seat:0,st:'phone'});
+ K.player(-6.6,.4,Math.PI/2,0);
+ /* three people on the pavement, left to right: numbered 1, 2, 3 by the guide arrows */
+ var P=[{x:-3.4,z:.9,h:.5,st:'idle',pos:'standing on the pavement with shopping bags'},{x:1.0,z:-1.0,h:-Math.PI/2+.4,st:'phone',pos:'standing on the pavement, looking at a phone'},{x:4.6,z:.3,h:Math.PI*.8,st:'idle',pos:'standing on the pavement, waiting for someone'}];
+ G.cast.forEach(function(gp,i){var q=P[i%P.length];K.person(gp,{x:q.x,y:0,z:q.z,h:q.h,seat:0,st:q.st,pos:q.pos})});
  guests([[-4.6,-4.1,1.2,0],[-3.7,-4.2,-1.2,0,1]]);
 }
-K.scenes.reg('street',{open:true,fill:{n:5,pairs:2,wander:3},start:{x:-6.6,z:.4,h:Math.PI/2},rx:RX,rz:RZ,exit:{x:7.6,z:.2},build:build,setup:setup,talkCam:cam(.2,-.9,3.6,1.5,1.2,1.35),talkLimitZ:-3});
+K.scenes.reg('street',{open:true,fill:{n:5,pairs:2,wander:3},start:{x:-6.6,z:.4,h:Math.PI/2},rx:RX,rz:RZ,exit:{x:7.6,z:.2},build:build,setup:setup,talkLimitZ:-3});
 })();

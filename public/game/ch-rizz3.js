@@ -26,7 +26,7 @@ var MHA=rz({
  how:{won:'she or he asked for the number',declined:'the conversation ended without her or him asking for the number',left:'the character left because of discomfort',timeout:'the five minutes ran out',player_left:'the player walked away'},
  hidden:function(p){return 'Hidden facts about '+p.name+': the player needed '+p.name+' to ask for the number first. Genuine attraction comes from playful banter, curiosity about the person, relaxed confidence and noticing signals. Asking for the number outright, flattery on looks, or pressure cools the conversation.'}
 });
-R.add('toasting',C('Make Her Ask for Your Number','Park',3,'Flirt with her naturally until she becomes interested enough to ask for your phone number.',{
+R.add('toasting',C('Make Her Ask for Your Number','Park',3,'Flirt with her naturally until she becomes interested enough to ask for your phone number.',{hide:true,
  scene:'riverpark',mode:'seated',picker:{me:true,target:true},custom:true,maxT:10,skills:RZ_SK,ai:MHA,
  situation:'You are walking through the park when you notice an attractive woman enjoying some time alone. You approach her and start a conversation. You have five minutes. Your goal is to flirt naturally until she is interested enough to ask for your number herself. You do not ask for it.',
  chat:{name:'The park',sub:'Mild afternoon. A quiet bench.',who:'Someone on the bench'},
@@ -48,7 +48,7 @@ var SD=rz({
  how:{won:'she or he ticked the player as the preferred match',declined:'the character did not choose the player as the preferred match',left:'the character moved on early because of discomfort',timeout:'the round ended',player_left:'the player left the table'},
  hidden:function(p){return 'Hidden facts about '+p.name+': in a short round the memorable people are the ones who ask a good question, listen to the answer, and show something real about themselves without boasting or reciting a rehearsed pitch. '+p.name+' will tick one person from many; the player needed to be that one.'}
 });
-R.add('toasting',C('Speed Dating','Speed-dating event',3,'Make such a good impression that she selects you as her preferred match.',{
+R.add('toasting',C('Speed Dating','Speed-dating event',3,'Make such a good impression that she selects you as her preferred match.',{hide:true,
  scene:'speeddating',mode:'seated',picker:{me:true,target:true},custom:true,maxT:10,winScore:66,minWinTurn:9,matches:true,skills:RZ_SK,ai:SD,
  situation:'You are at a speed-dating event with ten men and ten women. You meet a woman you genuinely like, but she will also meet nine other men. You sit in your assigned seat and talk for about five minutes. At the end of the event the matches are shown: she picks one person, and you want it to be you. There is one session only.',
  chat:{name:'Speed dating',sub:'Round bell in five minutes.',who:'Your five-minute round'},
@@ -72,7 +72,7 @@ var MF=H.work({
  hidden:function(p){return 'Hidden facts: Grace introduces people she trusts and likes; she notices whether the player is genuinely interested in her and respectful rather than using her as a route to her friend. Ana is direct and tired, and responds to honesty and a bit of humour more than polish.'}
 });
 MF.skills=MF_SK;
-R.add('toasting',C('Meet My Friend','Social event',3,'Build enough rapport with Grace that she offers to introduce you to Ana.',{
+R.add('toasting',C('Meet My Friend','Social event',3,'Build enough rapport with Grace that she offers to introduce you to Ana.',{hide:true,mins:5,
  scene:'socialevent',mode:'seated',picker:{me:true,target:false},maxT:10,skills:MF_SK,ai:MF,
  walkTitle:'Find Grace',walk:'Walk over to Grace and tap Talk when you are close.',
  group:{lead:true,speak:'rounds',open:false,scene:'A gallery opening party. The player is talking to Grace; if she offers to introduce them, they then meet her friend Ana.',leadRole:'new acquaintance',
@@ -99,7 +99,7 @@ var FGI=rz({
  how:{won:'she or he voluntarily invited the player along',declined:'the character left without inviting the player',left:'the character left early because of discomfort or pushiness',timeout:'the group left before an invitation',player_left:'the player walked away'},
  hidden:function(p){return 'Hidden facts about '+p.name+': '+p.name+' invites people who fit the mood of her friends: easygoing, funny, curious about others, and not clingy. Showing that you can chat comfortably with a group, asking about her plans naturally and being fine if the answer is no all help. Fishing for an invitation hurts.'}
 });
-R.add('toasting',C('The Friend Group Invitation','Gathering',3,'Get her to invite you to join their next activity.',{
+R.add('toasting',C('The Friend Group Invitation','Gathering',3,'Get her to invite you to join their next activity.',{hide:true,
  scene:'gathering',mode:'seated',picker:{me:true,target:true},custom:true,maxT:10,skills:RZ_SK,ai:FGI,
  situation:'You meet a woman at a gathering. She likes talking to you, but she is about to leave with her friends. Your goal is to get her to invite you to join their next activity. She has to want to ask you.',
  chat:{name:'The gathering',sub:'Dusk. Her friends are waiting.',who:'Someone leaving soon'},
