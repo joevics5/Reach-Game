@@ -190,6 +190,46 @@
     }
   };
 
+  /* ---------- your own music files (public/music/tracks.json) ---------- */
+  var TR = { cfg: null, buf: {}, loading: null };
+  function trackCfg() {
+    if (TR.cfg) return Promise.resolve(TR.cfg);
+    if (!TR.loading) TR.loading = fetch('/music/tracks.json').then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) { TR.cfg = j || {}; return TR.cfg; });
+    return TR.loading;
+  }
+  function pickTrack(cfg, scene, key) {
+    var e = (key && cfg.challenges && cfg.challenges[key]) || (cfg.scenes && cfg.scenes[scene]);
+    if (!e) return null;
+    if (Array.isArray(e)) e = e[Math.floor(Math.random() * e.length)];
+    if (typeof e === 'string') e = { file: e };
+    return e && e.file ? e : null;
+  }
+  function loadBuf(file) {
+    if (TR.buf[file]) return TR.buf[file];
+    return TR.buf[file] = fetch('/music/' + encodeURIComponent(file)).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { ctx().decodeAudioData(ab, ok, no); }); }).catch(function () { delete TR.buf[file]; return null; });
+  }
+  function startTrack(e, scene) {
+    loadBuf(e.file).then(function (b) {
+      if (!b || A.scene !== scene) return;
+      var L = layer(gain(0, A.master)), s = ctx().createBufferSource(); s.buffer = b; s.loop = true; s.connect(L.out); s.start(0);
+      L.out.gain.setTargetAtTime(e.vol != null ? e.vol : .35, ctx().currentTime, 1.2); L.stops.push(function () { try { s.stop(); } catch (x) {} });
+    });
+  }
+  /* warm the cache so the files are ready when a scene opens */
+  function preloadTracks() { trackCfg().then(function (c) { var seen = {}; [c.scenes, c.challenges].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { [].concat(m[k]).forEach(function (e) { var f = typeof e === 'string' ? e : e && e.file; if (f && !seen[f]) { seen[f] = 1; fetch('/music/' + encodeURIComponent(f)).catch(function () {}); } }); }); }); }); }
+  /* short effects used by scene events (waiter, neighbours) */
+  function sfx(kind) {
+    if (!A.on || A.paused || !A.ctx || !A.master) return;
+    var c = ctx(), t = c.currentTime;
+    if (kind === 'glass') {
+      var n = src('white'), g = gain(0, A.master), hp = filt('highpass', 3500, .7, g); n.connect(hp); env(g, t, .001, .01, .25, .22); n.stop(t + .4);
+      [3100, 4300, 5600, 6900].forEach(function (f, i) { var o = c.createOscillator(), g2 = gain(0, A.master); o.type = 'sine'; o.frequency.value = f; o.connect(g2); env(g2, t + i * .012, .001, .02, .5, .06); o.start(t); o.stop(t + .7); });
+    } else if (kind === 'laugh') {
+      var k = 3 + Math.floor(Math.random() * 3), base = 190 + Math.random() * 110;
+      for (var i = 0; i < k; i++) { var o2 = c.createOscillator(), g3 = gain(0, A.master), bp = filt('bandpass', 900, 1.4, g3); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(base * (1 - i * .04), t + i * .17); o2.connect(bp); env(g3, t + i * .17, .01, .03, .11, .05 + Math.random() * .02); o2.start(t + i * .17); o2.stop(t + i * .17 + .2); }
+    }
+  }
+
   /* ---------- public ---------- */
   function clear(fade) {
     var ls = A.layers; A.layers = [];
@@ -197,12 +237,13 @@
   }
   function level(v, t) { if (A.master) A.master.gain.setTargetAtTime(v, A.ctx.currentTime, t || .6); }
   var R = {
-    play: function (scene) {
+    play: function (scene, key) {
       R.stop(true); A.scene = scene; var m = MAP[scene];
       if (!m || !A.on || !ctx()) return;
       A.paused = false; A.master.gain.cancelScheduledValues(A.ctx.currentTime); A.master.gain.value = 0;
       ['hum', 'room', 'street', 'birds', 'wind', 'water', 'voices', 'crowd', 'clatter', 'office', 'fire', 'crickets'].forEach(function (k) { if (m[k]) B[k](m[k]); });
-      if (m.music) B.music(m.music, m.mv || .5);
+      /* your own file (tracks.json) replaces the generated music for that scene; no entry keeps the generated music */
+      trackCfg().then(function (c) { if (A.scene !== scene) return; var e = pickTrack(c, scene, key); if (e) startTrack(e, scene); else if (m.music) B.music(m.music, m.mv || .5); });
       level(MASTER, 1.5);
     },
     stop: function (quick) { level(0, quick ? .05 : .3); var old = A.layers; A.layers = []; setTimeout(function () { old.forEach(function (L) { L.dead = true; L.stops.forEach(function (f) { try { f(); } catch (e) {} }); try { L.out.disconnect(); } catch (e) {} }); }, quick ? 60 : 500); A.scene = quick ? A.scene : null; },
@@ -215,6 +256,7 @@
       return A.on;
     },
     has: function (scene) { return !!MAP[scene]; },
+    sfx: sfx, preload: preloadTracks,
     layersCount: function () { return A.layers.length; },
     map: MAP
   };

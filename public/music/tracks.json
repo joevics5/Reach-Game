@@ -1,0 +1,5 @@
+{
+  "_help": "Map music files in this folder to scenes. A scene entry is a file name, a list of file names (one is picked at random each play) or {\"file\":\"x.mp3\",\"vol\":0.4}. 'challenges' entries (\"cat:id\", for example \"toasting:2\") win over 'scenes'. vol is 0 to 1 (default 0.35). A scene with a file plays that file instead of the built-in generated music; a scene with no entry keeps the generated music.",
+  "scenes": {},
+  "challenges": {}
+}

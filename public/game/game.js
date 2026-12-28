@@ -186,7 +186,7 @@ function show(name){
  ['dash','list','brief','play','review','settings'].forEach(function(s){$('s-'+s).hidden=(s!==name)});
  var b=$('back');b.hidden=(name==='dash'||name==='review'||(name==='play'&&!(G.ch&&G.ch.mode==='chat')));
  $('gear').hidden=(name==='play'||name==='settings');$('avbtn').hidden=(name==='play'||name==='settings');$('pause').hidden=(name!=='play');
- if(window.ReachAmbience){var am=$('amb');am.hidden=(name!=='play'||!(G.ch&&G.ch.scene));am.textContent='Sound: '+(ReachAmbience.enabled()?'on':'off');if(name==='play'&&G.ch&&G.ch.scene)ReachAmbience.play(G.ch.scene);else ReachAmbience.stop()}
+ if(window.ReachAmbience){var am=$('amb');am.hidden=(name!=='play'||!(G.ch&&G.ch.scene));am.textContent='Sound: '+(ReachAmbience.enabled()?'on':'off');if(name==='play'&&G.ch&&G.ch.scene)ReachAmbience.play(G.ch.scene,G.ch.cat+':'+G.ch.id);else ReachAmbience.stop()}
  if(name==='play'&&!(G.ch&&G.ch.mode==='chat')){startRender();resize()}else stopRender();
  window.scrollTo(0,0);
 }
@@ -351,7 +351,7 @@ async function startChallenge(){
 }
 async function startChallenge0(tok){
  if(window.ReachAccount){window.ReachAccount.endPlay('abandoned')}
- if(W.her&&W.her.setCry)W.her.setCry(false);var x00=CH[G.cat][G.id-1],ch=G.ch=resolveCh(x00,G.target);G.tg=(x00.persona&&!x00.by)?x00.persona.gender:(G.target==='man'?'man':'woman');G.maxT=ch.maxT||14;G.greeted='';
+ if(W.her&&W.her.setCry)W.her.setCry(false);var x00=CH[G.cat][G.id-1],ch=G.ch=resolveCh(x00,G.target);G.tg=(x00.persona&&!x00.by)?x00.persona.gender:(G.target==='man'?'man':'woman');G.maxT=ch.maxT||14;G.greeted='';G.pendingEvent='';
  G.cast=makeCast(G.target,ch);
  // optional player-chosen name: replaces the name of one randomly picked person for this challenge only
  G.inputs={};(ch.inputs||[]).forEach(function(f){var e=$('in_'+f.id),sel=$('in_'+f.id+'_sel');
@@ -485,7 +485,7 @@ function beginTalk(){
   $('log').innerHTML=seatedCh?G.pre2:'';
   var gg=G.ch.group,leadFirst=gg&&(gg.open&&!gg.flow);
   G.cueLater=!leadFirst;
-  G.greeted='';if(G.ch.greet&&!gg){G.greeted=G.ch.greet(G.p);G.rules=rules(G.p,G.me,G.guide,seatedCh?'':approachLine(G.p,dir))}
+  G.greeted='';G.pendingEvent='';if(G.ch.greet&&!gg){G.greeted=G.ch.greet(G.p);G.rules=rules(G.p,G.me,G.guide,seatedCh?'':approachLine(G.p,dir))}
   cueLine(leadFirst?sceneCue():(gg?'You are in position. Speak when you are ready.':'You stop near '+G.p.name+'. Say hello when you are ready.'));
   if(G.greeted)addMsg('her',G.greeted);
   if(G.guide){var h=$('hint');h.hidden=false;h.innerHTML='<b>Coach</b>'+esc(seatedCh?(G.ch.hint||'Listen to the answers and build on them.'):openHint(dir))}
@@ -740,6 +740,7 @@ async function send(auto){
  G.engaged=true;clockStart();
  var tPrev=G.turn;G.turn=auto?G.maxT:G.turn+1;
  var u=auto?'[Turn '+G.turn+' of '+G.maxT+'] Time is up: the scene ends now and the player says nothing more. Give your closing reply and decide the ending.':'[Turn '+G.turn+' of '+G.maxT+'] The player says: "'+txt.replace(/"/g,'”')+'"';
+ if(G.pendingEvent){u+=' (Something happened in the room just before this: '+G.pendingEvent+' React to it naturally only if it fits, with body language and at most a short remark.)';G.pendingEvent=''}
  var entry={u:u,a:null,raw:txt};G.hist.push(entry);
  if(!auto){addMsg('me',txt);ta.value='';autoGrow()}
  if(G.cueLater&&!auto){G.cueLater=false;cueLine(sceneCue())}
@@ -942,6 +943,7 @@ function resumeGame(){
  if(G.liveWas&&G.status==='talk'){G.liveWas=false;liveMic()}
 }
 $('pause').addEventListener('click',pauseGame);
+if(window.ReachAmbience)setTimeout(function(){ReachAmbience.preload()},4000);
 $('amb').addEventListener('click',function(){this.textContent='Sound: '+(ReachAmbience.toggle()?'on':'off')});
 $('resume').addEventListener('click',resumeGame);
 $('pleave').addEventListener('click',function(){resumeGame();leavePlay()});
@@ -1143,7 +1145,7 @@ function nameSprite(txt,you){
   x.font='700 '+(you?32:30)+'px Figtree,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2)}),transparent:true,depthTest:false}));
 }
 /* kit handed to scene files */
-K.bx=bx;K.cy=cy;K.cn=cn;K.sp=sp;K.el=el;K.mesh=mesh;K.M=M;K.MB=MB;K.V=V;K.tex=tex;K.haloTex=haloTex;K.makeChar=makeChar;K.randLook=randLook;K.pk=pk;K.shuffle=shuffle;K.clamp=clamp;K.pose=pose;K.nameSprite=nameSprite;window.ReachKit=K;
+K.bx=bx;K.cy=cy;K.cn=cn;K.sp=sp;K.el=el;K.mesh=mesh;K.M=M;K.MB=MB;K.V=V;K.tex=tex;K.haloTex=haloTex;K.makeChar=makeChar;K.randLook=randLook;K.pk=pk;K.shuffle=shuffle;K.clamp=clamp;K.pose=pose;K.cue=function(t){cueLine(t)};K.wrapA=wrapA;K.nameSprite=nameSprite;window.ReachKit=K;
 /* K.fill: scatter background people over the free floor of the current room.
    o: {n standing, wander walkers, pairs: chatting couples, box:{x1,x2,z1,z2}, avoid:[{x,z,r}]}. Keeps clear of obstacles, the entrance, the walk to the player's spot and the people you talk to. */
 K.fill=function(o){
@@ -1193,7 +1195,7 @@ function setupPlay(){
  W.dyn=new THREE.Group();W.scene.add(W.dyn);
  W.dynObst=W.obst.length;
  W.npcs=[];W.exit=null;W.tgt=null;W.auto=null;W.orb=0;W.lyaw=0;W.lpit=0;W.jt=0;W.cyaw=Math.PI;W.face=false;W.speak=0;W.girls=[];W.arrows=[];W.spotArrow=null;W.meY=0;W.sel=-1;W.her=null;W.leadSlot=null;W.dance=0;
- S.setup(K);W.spot0=W.spot;if(window.ReachDecor)ReachDecor.apply(K,G.ch.scene);
+ S.setup(K);W.spot0=W.spot;if(window.ReachDecor)ReachDecor.apply(K,G.ch.scene);if(window.ReachDining)ReachDining.start(K,G.ch.scene);
  var fo=S.fill?Object.assign({},S.fill):null;if(G.alts&&G.alts.length){fo=fo||{};fo.talkers=G.alts}
  if(fo)K.fill(fo);
  selectGirl(0);W.herMode=W.herSt;
@@ -1276,7 +1278,7 @@ function frame(now){
  requestAnimationFrame(frame);
  if(!W.on||!W.run||!W.me)return;
  var dt=Math.min(.05,((now-W.last)/1000)||0);W.last=now;W.time+=dt;var t=W.time;
- updMe(dt,t);updHer(dt,t);updGirls(dt,t);updNpcs(dt,t);updLook(dt);updCam(dt);updGuide(dt,t);
+ updMe(dt,t);updHer(dt,t);updGirls(dt,t);updNpcs(dt,t);if(window.ReachDining)ReachDining.tick(dt,t);updLook(dt);updCam(dt);updGuide(dt,t);
  if(W.marker){W.marker.position.x=W.herBase.x;W.marker.position.z=W.herBase.z;W.marker.position.y=2.9+Math.sin(t*3)*.12;W.marker.visible=false}   /* replaced by the arrows (updGuide) */
  W.r.render(W.scene,W.cam);
 }
