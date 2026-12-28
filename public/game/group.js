@@ -117,7 +117,7 @@
       ? 'Ask the player ONE short follow-up, based on their last answer: probe a weak spot, gap or dodge in it. If the answer fully satisfied you or you have nothing more to ask, set "forfeit" to true and leave "say" empty.'
       : 'It is your turn to speak now. Respond to what the player just said' + (ctx.round != null ? ' (this is turn ' + ctx.turnInRound + ' of ' + ctx.per + ' of this round)' : '') + '.';
     return profile(a) + '\n\nSCENE: ' + ctx.scene + '\nThe player is a ' + ctx.me + ' and is the one being heard in this room.\n\nTRANSCRIPT SO FAR:\n' + transcript(ctx.gh) + '\n\n' + rules + '\n' + task +
-      '\nOUTPUT: reply with ONLY one JSON object: {"say": string (what you say out loud, may be empty), "cue": string (one short third-person sentence of your body language or action), "end": null' + (a.lead ? ' or "left"' : '') + (kind === 'question' || kind === 'followup' ? ', "forfeit": boolean' : '') + '}';
+      '\nOUTPUT: reply with ONLY one JSON object: {"say": string (what you say out loud, may be empty), "cue": string (one short third-person sentence of your body language or action), "end": null' + (a.lead ? ' or "left"' : '') + (kind === 'question' || kind === 'followup' ? ', "forfeit": boolean' : '') + (ctx.fx ? ', "crowd": null|"applause"|"cheer"|"laugh"|"boo"|"murmur"|"silence" (the sound the room makes right now: applause = they like a point, cheer = a really convincing argument, laugh = a joke that worked, boo = they strongly disagree, murmur = confused, unconvinced or whispering, silence = waiting for the player to go on; null if the room stays quiet)' : '') + '}';
   }
 
   async function call(prompt, tier, tries) {
@@ -136,7 +136,7 @@
     var say = typeof r.say === 'string' ? r.say.trim() : '', cue = typeof r.cue === 'string' ? r.cue.trim() : '';
     var fo = (kind === 'question' || kind === 'followup') && (r.forfeit === true || !say);
     if (!say && !cue && !fo) throw { code: 'invalid_json' };
-    return { say: say, cue: cue, end: r.end === 'left' && a.lead ? 'left' : null, forfeit: fo };
+    return { say: say, cue: cue, end: r.end === 'left' && a.lead ? 'left' : null, forfeit: fo, crowd: /^(applause|cheer|laugh|boo|murmur|silence)$/.test(r.crowd) ? r.crowd : null };
   }
 
   /* No key saved: scripted lines, so the screens can be tried. They are plain and not tuned to the challenge. */

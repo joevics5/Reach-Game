@@ -1,6 +1,89 @@
 {
- "_help": "Map music files in this folder to scenes. A scene entry is a file name, a list of file names (one is picked at random each play) or {\"file\":\"x.mp3\",\"vol\":0.4}. 'challenges' entries (\"cat:id\", for example \"toasting:2\") win over 'scenes'. vol is 0 to 1 (default 0.35). A scene with a file plays that file instead of the built-in generated music; a scene with no entry keeps the generated music. 'sounds' maps a noise layer (street, wind, water, rain, fire, hum, crowd, voices, crickets ...) to a file in public/music/ (e.g. \"ambience/street.ogg\"); the scene's level scales the volume.",
- "scenes": {},
+ "_help": "Map music files in this folder to scenes. A scene entry is a file name, a list of file names (one is picked at random each play) or {\"file\":\"x.mp3\",\"vol\":0.4}. 'challenges' entries (\"cat:id\", for example \"toasting:2\") win over 'scenes'. vol is 0 to 1 (default 0.35). A scene with a file plays that file instead of the built-in generated music; a scene with no entry keeps the generated music. 'sounds' maps a noise layer (street, wind, water, rain, fire, hum, crowd, voices, crickets ...) to a file in public/music/ (e.g. \"ambience/street.ogg\"); the scene's level scales the volume. 'sfx' maps a crowd reaction (applause, cheer, laugh, boo, murmur) to a file or list of files; no entry = generated sound.",
+ "scenes": {
+  "restaurant": [
+   "atlasaudio-romantic-piano-636753.mp3",
+   "nastelbom-piano-piano-music-638592.mp3"
+  ],
+  "doubledate": [
+   "atlasaudio-romantic-piano-636753.mp3",
+   "nastelbom-piano-piano-music-638592.mp3"
+  ],
+  "richbay": [
+   "nastelbom-piano-piano-music-638592.mp3"
+  ],
+  "bar": [
+   "alex-morgan-jazz-cocktail-lounge-music-556246.mp3"
+  ],
+  "cafe": [
+   "alex-morgan-smooth-jazz-coffee-shop-music-564264.mp3"
+  ],
+  "bookcafe": [
+   "alex-morgan-smooth-jazz-coffee-shop-music-564264.mp3"
+  ],
+  "speeddating": [
+   "alex-morgan-smooth-jazz-restaurant-568175.mp3"
+  ],
+  "socialevent": [
+   "alex-morgan-smooth-jazz-restaurant-568175.mp3"
+  ],
+  "networkhall": [
+   "alex-morgan-smooth-jazz-restaurant-568175.mp3"
+  ],
+  "influencerhub": [
+   "alex-morgan-jazz-cocktail-lounge-music-556246.mp3"
+  ],
+  "coworking": [
+   "andriig-relax-relax-music-643472.mp3"
+  ],
+  "salon": [
+   "andriig-calm-calm-music-632887.mp3"
+  ],
+  "bookshop": [
+   "andriig-calm-calm-music-632887.mp3"
+  ],
+  "shop": [
+   "andriig-calm-calm-music-632887.mp3"
+  ],
+  "phonechat": [
+   "andriig-relax-relax-music-643472.mp3"
+  ],
+  "gardenwedding": [
+   "Alla-Turca(chosic.com).mp3"
+  ],
+  "wedding": [
+   "Alla-Turca(chosic.com).mp3"
+  ],
+  "apartment": [
+   "scott-buckley-moonlight(chosic.com).mp3"
+  ],
+  "lakeside": [
+   "scott-buckley-moonlight(chosic.com).mp3"
+  ]
+ },
  "challenges": {},
- "sounds": {}
+ "sounds": {
+  "street": {
+   "file": "aman4u-street-sound-456586.mp3",
+   "vol": 0.7
+  },
+  "voices": {
+   "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
+   "vol": 0.7
+  },
+  "office": {
+   "file": "freesound_community-office-ambience-24734.mp3",
+   "vol": 0.6
+  },
+  "birds": {
+   "file": "freesound_community-ambience_griffith-park-49747.mp3",
+   "vol": 0.6
+  }
+ },
+ "sfx": {
+  "applause": [
+   "driken5482-applause-236785.mp3",
+   "freesound_community-applause-75314.mp3"
+  ]
+ }
 }

@@ -216,8 +216,34 @@
     });
   }
   /* warm the cache so the files are ready when a scene opens */
-  function preloadTracks() { trackCfg().then(function (c) { var seen = {}; [c.scenes, c.challenges, c.sounds].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { [].concat(m[k]).forEach(function (e) { var f = typeof e === 'string' ? e : e && e.file; if (f && !seen[f]) { seen[f] = 1; fetch('/music/' + encodeURI(f)).catch(function () {}); } }); }); }); }); }
+  function preloadTracks(scene, key) { trackCfg().then(function (c) { var m = MAP[scene] || {}, seen = {}, add = function (e) { [].concat(e || []).forEach(function (x) { var f = typeof x === 'string' ? x : x && x.file; if (f && !seen[f]) { seen[f] = 1; fetch('/music/' + encodeURI(f)).catch(function () {}); } }); };
+    add((key && c.challenges && c.challenges[key]) || (c.scenes && c.scenes[scene])); Object.keys(c.sounds || {}).forEach(function (k) { if (m[k]) add(c.sounds[k]); }); }); }
   /* short effects used by scene events (waiter, neighbours) */
+  var FX = { last: 0 };
+  function crowdFx(kind) {
+    var c = ctx(), t = c.currentTime;
+    function burst(dur, f0, f1, q, vol, att) { var n = src('pink'), g = gain(0, A.master), b = filt('bandpass', f0, q, g); n.connect(b); env(g, t, att, dur * .25, dur, vol); b.frequency.setValueAtTime(f0, t); b.frequency.linearRampToValueAtTime(f1, t + dur); n.stop(t + dur + .3); }
+    function voices(n, base, dur, vol, glide, type) { for (var i = 0; i < n; i++) { var o = c.createOscillator(), g = gain(0, A.master), bp = filt('bandpass', 500 + Math.random() * 300, 1.2, g), d = Math.random() * .4; o.type = type || 'sawtooth'; o.frequency.setValueAtTime(base * (.85 + Math.random() * .3), t + d); o.frequency.linearRampToValueAtTime(base * glide * (.85 + Math.random() * .3), t + d + dur); o.connect(bp); env(g, t + d, .15, dur * .5, dur, vol / n * 3); o.start(t + d); o.stop(t + d + dur + .4); } }
+    if (kind === 'applause') { /* dense clap noise that swells and fades */ var n = src('white'), g = gain(0, A.master), hp = filt('highpass', 1200, .5, g); n.connect(hp); env(g, t, .6, 2.4, 3.2, .28); n.stop(t + 6); }
+    else if (kind === 'cheer') { burst(3.2, 900, 1500, .8, .22, .25); voices(7, 420, 2.4, .12, 1.35); }
+    else if (kind === 'boo') { voices(9, 190, 2.6, .16, .78, 'sawtooth'); burst(2.6, 300, 200, 1.2, .1, .3); }
+    else if (kind === 'murmur') { burst(3.8, 500, 800, .6, .12, 1); voices(6, 160, 3.4, .06, 1.05); }
+    else if (kind === 'silence' && A.master) { var v = A.master.gain.value; A.master.gain.setTargetAtTime(v * .25, t, .4); A.master.gain.setTargetAtTime(v, t + 5, .8); }
+  }
+  /* a crowd reaction: tracks.json "sfx" may map a kind to recordings, otherwise it is generated */
+  function react(kind) {
+    if (!A.on || A.paused || !A.ctx || !A.master || !kind) return;
+    var now = Date.now(); if (now - FX.last < 1500 && kind !== 'silence') return; FX.last = now;
+    trackCfg().then(function (cfg) {
+      var e = cfg.sfx && cfg.sfx[kind]; if (Array.isArray(e)) e = e[Math.floor(Math.random() * e.length)]; if (typeof e === 'string') e = { file: e };
+      if (!e || !e.file) { if (kind === 'laugh') return sfx('laugh'); return crowdFx(kind); }
+      loadBuf(e.file).then(function (b) {
+        if (!b) return kind === 'laugh' ? sfx('laugh') : crowdFx(kind);
+        var c = ctx(), s = c.createBufferSource(), g = gain(0, A.master), t = c.currentTime, d = Math.min(b.duration, 9); s.buffer = b; s.connect(g);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(e.vol != null ? e.vol : .6, t + .25); g.gain.setValueAtTime(e.vol != null ? e.vol : .6, t + Math.max(.3, d - 1.2)); g.gain.linearRampToValueAtTime(0, t + d); s.start(t); s.stop(t + d + .1);
+      });
+    });
+  }
   function sfx(kind) {
     if (!A.on || A.paused || !A.ctx || !A.master) return;
     var c = ctx(), t = c.currentTime;
@@ -258,7 +284,7 @@
       return A.on;
     },
     has: function (scene) { return !!MAP[scene]; },
-    sfx: sfx, preload: preloadTracks,
+    sfx: sfx, react: react, preload: preloadTracks,
     layersCount: function () { return A.layers.length; },
     map: MAP
   };

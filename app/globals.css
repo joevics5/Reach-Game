@@ -254,3 +254,5 @@ h1,h2,h3{margin:0;text-wrap:balance}
 
 .hint .gs{display:flex;flex-direction:column;gap:6px;margin-top:6px}.hint .gs button{text-align:left;background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.35);color:inherit;border-radius:9px;padding:6px 9px;font:inherit;cursor:pointer}.hint .gs button strong{display:block;font-size:13px}.hint .gs button span{display:block;opacity:.8;font-size:12px;margin-top:1px}.hint .gs button:hover{background:rgba(255,180,84,.18)}
 #s-play.phonemode .hint .gs button{background:#fff;border-color:#e9dfa6}
+
+.gameover{text-align:center;padding:22px 16px;margin-bottom:14px;border-radius:16px;border:2px solid #ff5a5f;background:linear-gradient(180deg,rgba(255,90,95,.18),rgba(255,90,95,.04));animation:goin .5s ease-out}.gameover small{font:600 11px var(--f-mono);letter-spacing:.3em;color:#ff7a7e}.gameover h1{margin:6px 0 4px;font-size:24px;letter-spacing:.02em;color:#ffd9da}.gameover p{margin:0 0 12px;opacity:.9}.gameover .cta{min-width:180px}.gameover em{display:block;margin-top:12px;font-size:13px;opacity:.7}@keyframes goin{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
