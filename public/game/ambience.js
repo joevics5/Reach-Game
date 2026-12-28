@@ -206,7 +206,7 @@
   }
   function loadBuf(file) {
     if (TR.buf[file]) return TR.buf[file];
-    return TR.buf[file] = fetch('/music/' + encodeURIComponent(file)).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { ctx().decodeAudioData(ab, ok, no); }); }).catch(function () { delete TR.buf[file]; return null; });
+    return TR.buf[file] = fetch('/music/' + encodeURI(file)).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { ctx().decodeAudioData(ab, ok, no); }); }).catch(function () { delete TR.buf[file]; return null; });
   }
   function startTrack(e, scene) {
     loadBuf(e.file).then(function (b) {
@@ -216,7 +216,7 @@
     });
   }
   /* warm the cache so the files are ready when a scene opens */
-  function preloadTracks() { trackCfg().then(function (c) { var seen = {}; [c.scenes, c.challenges].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { [].concat(m[k]).forEach(function (e) { var f = typeof e === 'string' ? e : e && e.file; if (f && !seen[f]) { seen[f] = 1; fetch('/music/' + encodeURIComponent(f)).catch(function () {}); } }); }); }); }); }
+  function preloadTracks() { trackCfg().then(function (c) { var seen = {}; [c.scenes, c.challenges, c.sounds].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { [].concat(m[k]).forEach(function (e) { var f = typeof e === 'string' ? e : e && e.file; if (f && !seen[f]) { seen[f] = 1; fetch('/music/' + encodeURI(f)).catch(function () {}); } }); }); }); }); }
   /* short effects used by scene events (waiter, neighbours) */
   function sfx(kind) {
     if (!A.on || A.paused || !A.ctx || !A.master) return;
@@ -241,7 +241,9 @@
       R.stop(true); A.scene = scene; var m = MAP[scene];
       if (!m || !A.on || !ctx()) return;
       A.paused = false; A.master.gain.cancelScheduledValues(A.ctx.currentTime); A.master.gain.value = 0;
-      ['hum', 'room', 'street', 'birds', 'wind', 'water', 'voices', 'crowd', 'clatter', 'office', 'fire', 'crickets'].forEach(function (k) { if (m[k]) B[k](m[k]); });
+      var LK = ['hum', 'room', 'street', 'birds', 'wind', 'water', 'voices', 'crowd', 'clatter', 'office', 'fire', 'crickets', 'rain'];
+      /* tracks.json "sounds": {layer: file | {file,vol}} swaps a generated noise layer for a recording (files in /music/ambience/) */
+      trackCfg().then(function (c) { if (A.scene !== scene) return; LK.forEach(function (k) { if (!m[k]) return; var e = c.sounds && c.sounds[k]; if (typeof e === 'string') e = { file: e }; if (e && e.file) startTrack({ file: e.file, vol: (e.vol != null ? e.vol : .5) * m[k] }, scene); else if (B[k]) B[k](m[k]); }); });
       /* your own file (tracks.json) replaces the generated music for that scene; no entry keeps the generated music */
       trackCfg().then(function (c) { if (A.scene !== scene) return; var e = pickTrack(c, scene, key); if (e) startTrack(e, scene); else if (m.music) B.music(m.music, m.mv || .5); });
       level(MASTER, 1.5);
