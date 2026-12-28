@@ -217,7 +217,7 @@
   }
   /* warm the cache so the files are ready when a scene opens */
   function preloadTracks(scene, key) { trackCfg().then(function (c) { var m = MAP[scene] || {}, seen = {}, add = function (e) { [].concat(e || []).forEach(function (x) { var f = typeof x === 'string' ? x : x && x.file; if (f && !seen[f]) { seen[f] = 1; fetch('/music/' + encodeURI(f)).catch(function () {}); } }); };
-    add((key && c.challenges && c.challenges[key]) || (c.scenes && c.scenes[scene])); Object.keys(c.sounds || {}).forEach(function (k) { if (m[k]) add(c.sounds[k]); }); }); }
+    add((key && c.challenges && c.challenges[key]) || (c.scenes && c.scenes[scene])); Object.keys(c.sounds || {}).forEach(function (k) { if (m[k]) add(c.sounds[k]); }); var ss = c.sceneSounds && c.sceneSounds[scene]; Object.keys(ss || {}).forEach(function (k) { add(ss[k]); }); }); }
   /* short effects used by scene events (waiter, neighbours) */
   var FX = { last: 0 };
   function crowdFx(kind) {
@@ -269,7 +269,7 @@
       A.paused = false; A.master.gain.cancelScheduledValues(A.ctx.currentTime); A.master.gain.value = 0;
       var LK = ['hum', 'room', 'street', 'birds', 'wind', 'water', 'voices', 'crowd', 'clatter', 'office', 'fire', 'crickets', 'rain'];
       /* tracks.json "sounds": {layer: file | {file,vol}} swaps a generated noise layer for a recording (files in /music/ambience/) */
-      trackCfg().then(function (c) { if (A.scene !== scene) return; LK.forEach(function (k) { if (!m[k]) return; var e = c.sounds && c.sounds[k]; if (typeof e === 'string') e = { file: e }; if (e && e.file) startTrack({ file: e.file, vol: (e.vol != null ? e.vol : .5) * m[k] }, scene); else if (B[k]) B[k](m[k]); }); });
+      trackCfg().then(function (c) { if (A.scene !== scene) return; LK.forEach(function (k) { if (!m[k]) return; var ss = c.sceneSounds && c.sceneSounds[scene], e = ss && k in ss ? ss[k] : c.sounds && c.sounds[k]; if (e === '') return; if (typeof e === 'string') e = { file: e }; if (e && e.file) startTrack({ file: e.file, vol: (e.vol != null ? e.vol : .5) * m[k] }, scene); else if (B[k]) B[k](m[k]); }); });
       /* your own file (tracks.json) replaces the generated music for that scene; no entry keeps the generated music */
       trackCfg().then(function (c) { if (A.scene !== scene) return; var e = pickTrack(c, scene, key); if (e) startTrack(e, scene); else if (m.music) B.music(m.music, m.mv || .5); });
       level(MASTER, 1.5);

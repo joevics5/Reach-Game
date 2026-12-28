@@ -1,16 +1,19 @@
 {
- "_help": "Map music files in this folder to scenes. A scene entry is a file name, a list of file names (one is picked at random each play) or {\"file\":\"x.mp3\",\"vol\":0.4}. 'challenges' entries (\"cat:id\", for example \"toasting:2\") win over 'scenes'. vol is 0 to 1 (default 0.35). A scene with a file plays that file instead of the built-in generated music; a scene with no entry keeps the generated music. 'sounds' maps a noise layer (street, wind, water, rain, fire, hum, crowd, voices, crickets ...) to a file in public/music/ (e.g. \"ambience/street.ogg\"); the scene's level scales the volume. 'sfx' maps a crowd reaction (applause, cheer, laugh, boo, murmur) to a file or list of files; no entry = generated sound.",
+ "_help": "Map music files in this folder to scenes. A scene entry is a file name, a list of file names (one is picked at random each play) or {\"file\":\"x.mp3\",\"vol\":0.4}. 'challenges' entries (\"cat:id\", for example \"toasting:2\") win over 'scenes'. vol is 0 to 1 (default 0.35). A scene with a file plays that file instead of the built-in generated music; a scene with no entry keeps the generated music. 'sounds' maps a noise layer (street, wind, water, rain, fire, hum, crowd, voices, crickets ...) to a file in public/music/ (e.g. \"ambience/street.ogg\"); the scene's level scales the volume. 'sfx' maps a crowd reaction (applause, cheer, laugh, boo, murmur) to a file or list of files; no entry = generated sound. 'sceneSounds' is {scene:{layer:file|{file,vol}|\"\"}} and wins over 'sounds' for that scene (\"\" turns the generated layer off).",
  "scenes": {
   "restaurant": [
    "atlasaudio-romantic-piano-636753.mp3",
-   "nastelbom-piano-piano-music-638592.mp3"
+   "nastelbom-piano-piano-music-638592.mp3",
+   "leberch-peaceful-piano-626035.mp3"
   ],
   "doubledate": [
    "atlasaudio-romantic-piano-636753.mp3",
-   "nastelbom-piano-piano-music-638592.mp3"
+   "nastelbom-piano-piano-music-638592.mp3",
+   "leberch-peaceful-piano-626035.mp3"
   ],
   "richbay": [
-   "nastelbom-piano-piano-music-638592.mp3"
+   "nastelbom-piano-piano-music-638592.mp3",
+   "leberch-peaceful-piano-626035.mp3"
   ],
   "bar": [
    "alex-morgan-jazz-cocktail-lounge-music-556246.mp3"
@@ -59,31 +62,165 @@
   ],
   "lakeside": [
    "scott-buckley-moonlight(chosic.com).mp3"
+  ],
+  "gathering": [
+   "The-Edge-of-Something_chosic.com_(chosic.com).mp3"
+  ],
+  "gym": [
+   "The-Edge-of-Something_chosic.com_(chosic.com).mp3"
   ]
  },
  "challenges": {},
- "sounds": {
-  "street": {
-   "file": "aman4u-street-sound-456586.mp3",
-   "vol": 0.7
-  },
-  "voices": {
-   "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
-   "vol": 0.7
-  },
-  "office": {
-   "file": "freesound_community-office-ambience-24734.mp3",
-   "vol": 0.6
-  },
-  "birds": {
-   "file": "freesound_community-ambience_griffith-park-49747.mp3",
-   "vol": 0.6
-  }
- },
+ "sounds": {},
  "sfx": {
   "applause": [
    "driken5482-applause-236785.mp3",
    "freesound_community-applause-75314.mp3"
-  ]
+  ],
+  "boo": "olivia_parker-crowd-boo-disapproval-demo-309882.mp3",
+  "laugh": "u_879x48oguz-group-of-friends-joking-and-laughing-300997.mp3"
+ },
+ "sceneSounds": {
+  "restaurant": {
+   "voices": {
+    "file": "freesound_community-restaurant-ambience-24720.mp3",
+    "vol": 0.7
+   },
+   "clatter": ""
+  },
+  "doubledate": {
+   "voices": {
+    "file": "freesound_community-restaurant-ambience-24720.mp3",
+    "vol": 0.7
+   },
+   "clatter": ""
+  },
+  "richbay": {
+   "voices": {
+    "file": "freesound_community-restaurant-ambience-24720.mp3",
+    "vol": 0.6
+   },
+   "clatter": ""
+  },
+  "bar": {
+   "voices": {
+    "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
+    "vol": 0.8
+   },
+   "clatter": ""
+  },
+  "cafe": {
+   "voices": {
+    "file": "38534292-record-street-restaurant-atmosphere-sound-193447.mp3",
+    "vol": 0.7
+   },
+   "clatter": ""
+  },
+  "bookcafe": {
+   "voices": {
+    "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
+    "vol": 0.6
+   },
+   "clatter": ""
+  },
+  "cafeteria": {
+   "voices": {
+    "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
+    "vol": 1.0
+   },
+   "clatter": ""
+  },
+  "busstop": {
+   "street": {
+    "file": "jadeallencook-night-city-side-street-with-passing-cars-and-distant-urban-ambience-339223.mp3",
+    "vol": 0.8
+   }
+  },
+  "street": {
+   "street": {
+    "file": "aman4u-street-sound-456586.mp3",
+    "vol": 0.8
+   }
+  },
+  "citystreet": {
+   "street": {
+    "file": "aman4u-street-sound-456586.mp3",
+    "vol": 0.8
+   }
+  },
+  "doorstep": {
+   "street": {
+    "file": "aman4u-street-sound-456586.mp3",
+    "vol": 0.5
+   },
+   "birds": {
+    "file": "freesound_community-ambience_griffith-park-49747.mp3",
+    "vol": 0.6
+   }
+  },
+  "boardroom": {
+   "hum": {
+    "file": "freesound_community-office-ambience-6322.mp3",
+    "vol": 0.6
+   }
+  },
+  "clientoffice": {
+   "office": {
+    "file": "freesound_community-office-ambience-24734.mp3",
+    "vol": 0.6
+   }
+  },
+  "loan": {
+   "office": {
+    "file": "freesound_community-office-ambience-6322.mp3",
+    "vol": 0.7
+   }
+  },
+  "coworking": {
+   "office": {
+    "file": "freesound_community-office-ambience-24734.mp3",
+    "vol": 0.5
+   },
+   "voices": {
+    "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
+    "vol": 0.4
+   }
+  },
+  "conference": {
+   "voices": {
+    "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
+    "vol": 0.9
+   }
+  },
+  "park": {
+   "birds": {
+    "file": "freesound_community-ambience_griffith-park-49747.mp3",
+    "vol": 0.8
+   }
+  },
+  "riverpark": {
+   "birds": {
+    "file": "freesound_community-ambience_griffith-park-49747.mp3",
+    "vol": 0.8
+   }
+  },
+  "petpark": {
+   "birds": {
+    "file": "freesound_community-ambience_griffith-park-49747.mp3",
+    "vol": 0.8
+   }
+  },
+  "lakeside": {
+   "birds": {
+    "file": "freesound_community-ambience_griffith-park-49747.mp3",
+    "vol": 0.6
+   }
+  },
+  "gardenwedding": {
+   "birds": {
+    "file": "freesound_community-ambience_griffith-park-49747.mp3",
+    "vol": 0.5
+   }
+  }
  }
 }

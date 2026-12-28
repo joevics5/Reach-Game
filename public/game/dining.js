@@ -41,7 +41,7 @@ function tick(dt,t){
  if(D.light)D.light.intensity=.7+.28*Math.sin(t*9)*Math.sin(t*5.3)+.12*Math.random();
  if(G.paused||(G.status!=='talk'&&G.status!=='explore'))return;
  // laughter from the other tables
- D.laugh-=dt;if(D.laugh<=0){D.laugh=12+Math.random()*16;if(window.ReachAmbience&&ReachAmbience.sfx)ReachAmbience.sfx('laugh')}
+ D.laugh-=dt;if(D.laugh<=0){D.laugh=12+Math.random()*16;if(window.ReachAmbience&&ReachAmbience.sfx)ReachAmbience.react('laugh')}
  if(G.status!=='talk')return;
  D.E+=dt;var w=D.w,c=D.c,T=c.t,stop=c.route[c.route.length-1],P=D.P;
  var fwd=c.route,back=c.route.slice().reverse();
