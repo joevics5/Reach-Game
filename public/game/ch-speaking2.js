@@ -72,4 +72,27 @@ R.add('speaking',C('The Storyteller','Campfire',2,'Tell an interesting story to 
  hint:'Open with the person or the problem, not the background. Save the surprise for the end.',
  openCue:function(p){return 'Tomas leans forward with his elbows on his knees.'},timeoutCue:function(p){return 'The fire is burning low and people start to yawn.'},
  cast:{n:1},go:'Walk to the fire',placeholder:'Tell your story',leave:'Sit down'}));
+/* Rally the Vote: moved here from Friendship (the old Club President voting structure). A speech to a hall of 12 voters who each vote on how convincing it was. */
+R.add('speaking',C('Rally the Vote','Community hall',2,'Give a speech urging people to support your cause. Twelve voters in the hall each vote on how convincing you were.',{scene:'rallyhall',
+ walkTitle:'Take the podium',talkLabel:'Begin',walk:'Walk up to the podium and tap Talk when you are ready to speak.',
+ group:{lead:true,speak:'flow',open:false,flow:{ask:false,parts:3,closing:false,introCue:'Make your case. You can send it in up to three parts; tap Finish speech when you are done.',introPlaceholder:'Your speech...',reactCue:'The hall listens.'},
+  scene:'A community meeting where local people vote on whether to back a cause. The player names the cause and asks for support; if they do not say what it is, the hall wonders.',
+  rubric:'did the speech convince you to vote for the cause',rateIntro:'You are one of twelve local voters in the hall and heard the whole speech.',labels:{yes:'For',no:'Against'},
+  audience:{n:12,talkers:0,role:'voter',rates:true},rule:{type:'share',min:.6}},
+ mode:'seated',picker:{me:true,target:false},maxT:8,skills:SPEAK_SK,
+ ai:spk({
+  who:'Councillor Reyes, the chair of the community meeting, seated on stage beside the podium',
+  scene:'SCENE: An evening community meeting. The player has asked to speak about a cause they want local people to support. Twelve voters sit in the hall and will each vote. You chair the meeting and react quietly: a nod, a frown, a glance at the clock.',
+  feel:'interest is how convinced the hall is (0-100). comfort is how clear and fair the case is. patience is how much time the meeting has left.',
+  win:'The player delivers one part of the speech per turn. A convincing case names the cause, says why it matters to these people, answers the obvious objection and asks clearly for the vote. React honestly: vague slogans lose the hall, concrete benefits and honesty win it. At the final turn set "won" only if most of the hall was genuinely convinced (interest 68 or more and comfort 62 or more); otherwise "declined". Set "left" only if the player abandons the speech.',
+  wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. Plan the speech in parts: the cause, why it matters, the objection, the ask. At turn '+T+' you must end it.'},
+  review:'a speech asking a community hall to support a cause',how:{won:'the hall was convinced',declined:'the hall was not convinced',left:'the speech was abandoned',timeout:'the speech ran out of time',player_left:'the player left the stage'},
+  hidden:function(p){return 'Hidden facts about '+p.name+': Councillor Reyes has chaired hundreds of meetings. She is unmoved by slogans and moved by specific local benefits, honest costs and a clear ask. The player needed the hall to back the cause.'}}),
+ persona:{name:'Councillor Reyes',bio:'Relationship status: married with two teenagers. Local councillor for eight years and chair of this ward\'s community meetings. You like short, specific, honest speeches and dislike slogans.',gender:'woman',age:51,job:'local councillor',label:'The seasoned chair',interest:45,comfort:55,patience:70,mood:'attentive and fair',look:{top:'blouse',bottom:'trousers',sh:0x2a5a7a,pn:0x2a2a32,style:'bob',glasses:true}},
+ situation:'Your community is voting tonight on whether to back a cause, and you have asked to speak for it. Twelve voters are in the hall. You choose the cause. Win at least most of their votes.',
+ chat:{name:'Community Hall',sub:'Evening meeting. A full hall.',who:'The chair'},
+ pre:'You walk up to the podium. Twelve voters sit in the hall and Councillor Reyes waits at the side. Say what your cause is and make your case.',
+ hint:'Name the cause early, say what changes for the people in this room, and ask clearly for their vote.',
+ openCue:function(p){return 'Councillor Reyes nods for you to begin.'},timeoutCue:function(p){return 'The chair glances at the clock: the meeting must move on.'},
+ cast:{n:1},go:'Walk to the podium',placeholder:'Make your case',leave:'Step away'}));
 })();

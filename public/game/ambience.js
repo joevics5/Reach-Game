@@ -7,6 +7,8 @@
   var MASTER = 0.5;
 
   /* ---------- scene -> layers (levels 0..1) ---------- */
+  /* crowd events: the room noise plays from the moment the scene opens until the player starts the speech, then only slow music remains */
+  var CROWD = { wedding: 1, gardenwedding: 1, graduation: 1, campaignhall: 1, qa: 1, press: 1, debate: 1, tvstudio: 1, rallyhall: 1, stadium: 1 };
   var MAP = {
     bar: { music: 'jazz', mv: .8, voices: .6, clatter: .3 },
     restaurant: { music: 'piano', mv: .7, voices: .4, clatter: .35 },
@@ -24,10 +26,12 @@
     apartment: { room: .5, street: .15 },
     lakeside: { water: .6, wind: .3, birds: .3 },
     doorstep: { street: .4, birds: .5 },
-    stadium: { crowd: 1 },
+    stadium: { crowd: 1, music: 'gentle', mv: .3 },
     park: { birds: .7, voices: .2, wind: .2 },
     cafeteria: { voices: 1, clatter: .8 },
     club: { voices: .3, room: .3 },
+    rallyhall: { voices: .8, room: .2, music: 'gentle', mv: .3 },
+    clubhall: { voices: .9, room: .2, clatter: .15 },
     salon: { hum: .4, voices: .4, music: 'gentle', mv: .4 },
     petpark: { birds: .6, voices: .15, wind: .3 },
     bookshop: { music: 'gentle', mv: .35, voices: .15, room: .3 },
@@ -44,12 +48,12 @@
     coworking: { voices: .4, office: .3, music: 'lounge', mv: .25, clatter: .3 },
     networkhall: { voices: .9, music: 'lounge', mv: .3, clatter: .3 },
     wedding: { voices: .6, music: 'party', mv: .3, clatter: .3 },
-    graduation: { voices: .7 },
-    debate: { voices: .4, room: .2 },
-    qa: { voices: .6 },
-    press: { voices: .5, hum: .2 },
-    campaignhall: { voices: .7 },
-    tvstudio: { hum: .35, voices: .25 },
+    graduation: { voices: .7, music: 'gentle', mv: .3 },
+    debate: { voices: .4, room: .2, music: 'gentle', mv: .3 },
+    qa: { voices: .6, music: 'gentle', mv: .3 },
+    press: { voices: .5, hum: .2, music: 'gentle', mv: .3 },
+    campaignhall: { voices: .7, music: 'gentle', mv: .3 },
+    tvstudio: { hum: .35, voices: .25, music: 'gentle', mv: .3 },
     storycircle: { fire: .7, crickets: .6, wind: .1 },
     interview: { office: .35 },
     electronics: { music: 'gentle', mv: .3, voices: .3, hum: .2 },
@@ -214,10 +218,14 @@
       var L = layer(gain(0, A.master)), s = ctx().createBufferSource(); s.buffer = b; s.loop = true; s.connect(L.out); s.start(0);
       L.out.gain.setTargetAtTime(e.vol != null ? e.vol : .35, ctx().currentTime, 1.2); L.stops.push(function () { try { s.stop(); } catch (x) {} });
       if (e.stopOnTalk) (A.talkL = A.talkL || []).push({ L: L, s: s });
+      if (e.music && CROWD[scene]) (A.musL = A.musL || []).push({ L: L, v: e.vol != null ? e.vol : .35 });
     });
   }
   /* recordings marked stopOnTalk (the office hum in the interview lobby) fade out when the conversation begins */
-  function talkStarts() { var c = A.ctx; if (!c) return; (A.talkL || []).forEach(function (x) { try { x.L.out.gain.cancelScheduledValues(c.currentTime); x.L.out.gain.setTargetAtTime(0, c.currentTime, .8); setTimeout(function () { try { x.s.stop(); } catch (e) {} }, 4000); } catch (e) {} }); A.talkL = []; }
+  function talkStarts() { var c = A.ctx; if (!c) return; (A.talkL || []).forEach(function (x) { try { x.L.out.gain.cancelScheduledValues(c.currentTime); x.L.out.gain.setTargetAtTime(0, c.currentTime, .8); setTimeout(function () { try { x.s.stop(); } catch (e) {} }, 4000); } catch (e) {} }); A.talkL = [];
+    /* crowd scenes: the noise fades out above, the music stays but drops to a slow, quiet bed */
+    (A.musL || []).forEach(function (x) { try { x.L.out.gain.cancelScheduledValues(c.currentTime); x.L.out.gain.setTargetAtTime(x.v * .45, c.currentTime, 1.5); } catch (e) {} }); A.musL = [];
+  }
   /* warm the cache so the files are ready when a scene opens */
   function preloadTracks(scene, key) { trackCfg().then(function (c) { var m = MAP[scene] || {}, seen = {}, add = function (e) { [].concat(e || []).forEach(function (x) { var f = typeof x === 'string' ? x : x && x.file; if (f && !seen[f]) { seen[f] = 1; fetch('/music/' + encodeURI(f)).catch(function () {}); } }); };
     add((key && c.challenges && c.challenges[key]) || (c.scenes && c.scenes[scene])); Object.keys(c.sounds || {}).forEach(function (k) { if (m[k]) add(c.sounds[k]); }); var ss = c.sceneSounds && c.sceneSounds[scene]; Object.keys(ss || {}).forEach(function (k) { add(ss[k]); }); }); }
@@ -267,14 +275,14 @@
   function level(v, t) { if (A.master) A.master.gain.setTargetAtTime(v, A.ctx.currentTime, t || .6); }
   var R = {
     play: function (scene, key) {
-      R.stop(true); A.talkL = []; A.scene = scene; var m = MAP[scene];
+      R.stop(true); A.talkL = []; A.musL = []; A.scene = scene; var m = MAP[scene];
       if (!m || !A.on || !ctx()) return;
       A.paused = false; A.master.gain.cancelScheduledValues(A.ctx.currentTime); A.master.gain.value = 0;
       var LK = ['hum', 'room', 'street', 'birds', 'wind', 'water', 'voices', 'crowd', 'clatter', 'office', 'fire', 'crickets', 'rain'];
       /* tracks.json "sounds": {layer: file | {file,vol}} swaps a generated noise layer for a recording (files in /music/ambience/) */
-      trackCfg().then(function (c) { if (A.scene !== scene) return; LK.forEach(function (k) { if (!m[k]) return; var ss = c.sceneSounds && c.sceneSounds[scene], e = ss && k in ss ? ss[k] : c.sounds && c.sounds[k]; if (e === '') return; if (typeof e === 'string') e = { file: e }; if (e && e.file) startTrack({ file: e.file, vol: (e.vol != null ? e.vol : .5) * m[k], stopOnTalk: e.stopOnTalk }, scene); else if (B[k]) B[k](m[k]); }); });
+      trackCfg().then(function (c) { if (A.scene !== scene) return; LK.forEach(function (k) { if (!m[k]) return; var ss = c.sceneSounds && c.sceneSounds[scene], e = ss && k in ss ? ss[k] : c.sounds && c.sounds[k]; if (e === '') return; if (typeof e === 'string') e = { file: e }; if (e && e.file) startTrack({ file: e.file, vol: (e.vol != null ? e.vol : .5) * m[k], stopOnTalk: e.stopOnTalk || !!CROWD[scene] }, scene); else if (B[k]) { var n0 = A.layers.length; B[k](m[k]); if (CROWD[scene]) A.layers.slice(n0).forEach(function (L) { (A.talkL = A.talkL || []).push({ L: L, s: { stop: function () {} } }); }); } }); });
       /* your own file (tracks.json) replaces the generated music for that scene; no entry keeps the generated music */
-      trackCfg().then(function (c) { if (A.scene !== scene) return; var e = pickTrack(c, scene, key); if (e) startTrack(e, scene); else if (m.music) B.music(m.music, m.mv || .5); });
+      trackCfg().then(function (c) { if (A.scene !== scene) return; var e = pickTrack(c, scene, key); if (e) startTrack(Object.assign({ music: true }, e), scene); else if (m.music) { var n1 = A.layers.length; B.music(m.music, m.mv || .5); if (CROWD[scene]) A.layers.slice(n1).forEach(function (L) { (A.musL = A.musL || []).push({ L: L, v: m.mv || .5 }); }); } });
       level(MASTER, 1.5);
     },
     stop: function (quick) { level(0, quick ? .05 : .3); var old = A.layers; A.layers = []; setTimeout(function () { old.forEach(function (L) { L.dead = true; L.stops.forEach(function (f) { try { f(); } catch (e) {} }); try { L.out.disconnect(); } catch (e) {} }); }, quick ? 60 : 500); A.scene = quick ? A.scene : null; },

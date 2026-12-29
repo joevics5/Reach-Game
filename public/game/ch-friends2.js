@@ -6,7 +6,7 @@ var NO=' If the player is turned down, they must take the no gracefully: pushing
 function wrapT(extra){return function(T){return 'Each player message is marked with its turn number out of '+T+'. '+extra+' At turn '+T+' you must end it.'}}
 
 /* 1. Saloon */
-R.add('friends',C('Saloon','Hair saloon',2,'Get friendly enough that they accept your invitation to your birthday party next week.',{scene:'salon',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
+R.add('friends',C('Saloon','Hair saloon',2,'Get friendly enough that they accept your invitation to your birthday party next week.',{hide:true,scene:'salon',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
  who:'Darius, a man waiting for a haircut in the chair next to the player',
  scene:'SCENE: A hair saloon on a weekday afternoon. You and the player are both waiting for your turn, sitting side by side. You are relaxed and happy to chat, but you do not say yes to a stranger\'s party until you actually like them.',
  feel:'interest is how much you like the player (0-100). comfort is how relaxed you feel. patience is how long before your stylist calls you.',
@@ -23,7 +23,7 @@ R.add('friends',C('Saloon','Hair saloon',2,'Get friendly enough that they accept
  cast:{n:1},go:'Walk in',placeholder:'Say something to Darius',leave:'Leave the saloon'}));
 
 /* 2. Pet Lover */
-R.add('friends',C('Pet Lover','Walking path',2,'Compliment their pet, start a conversation and get them to agree to meet at least twice when you bring your own pet.',{scene:'petpark',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
+R.add('friends',C('Pet Lover','Walking path',2,'Compliment their pet, start a conversation and get them to agree to meet at least twice when you bring your own pet.',{hide:true,scene:'petpark',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
  who:'Ingrid, a dog owner out for a walk with her golden retriever Biscuit',
  scene:'SCENE: A path beside the lake on a bright morning. You are out with your golden retriever, Biscuit, who sits at your feet. A stranger comes over. You are proud of Biscuit and love talking about dogs, but you only plan to meet someone again if you feel they are kind and reliable with animals.',
  feel:'interest is how much you like the player (0-100). comfort is how relaxed you feel. patience is how long before Biscuit wants to move on.',
@@ -40,7 +40,7 @@ R.add('friends',C('Pet Lover','Walking path',2,'Compliment their pet, start a co
  cast:{n:1},go:'Go for a walk',placeholder:'Say something to Ingrid',leave:'Walk on'}));
 
 /* 3. Shopping */
-R.add('friends',C('Shopping','Bookshop',2,'Meet someone looking at something you are interested in, strike up a conversation, and get them to willingly exchange contact details so you can stay in touch.',{scene:'bookshop',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
+R.add('friends',C('Shopping','Bookshop',2,'Meet someone looking at something you are interested in, strike up a conversation, and get them to willingly exchange contact details so you can stay in touch.',{hide:true,scene:'bookshop',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
  who:'Naledi, a shopper looking through the table of books in a bookshop',
  scene:'SCENE: A busy independent bookshop on a Saturday. You are browsing a display table of books about something you love, standing next to the player, who has picked up a similar book. You are friendly but you will not hand your number to a stranger unless it is clearly mutual and comfortable. Before you leave you may or may not exchange contact details.',
  feel:'interest is how much you like the player (0-100). comfort is how relaxed you feel. patience is how long before you have to go.',

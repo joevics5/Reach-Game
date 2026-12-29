@@ -781,6 +781,8 @@ async function timeUp(){
   return groupRoundEnd({round:r,endRound:true,finish:r>=R.n-1,speakers:[]});
  }
  cueLine('Time is up.');
+ if(ch.parting&&W.her&&W.her.g){var h=W.her,pp=G.p;h.seat=false;h.g.position.y=0;h.g.position.z+=ch.parting.dz||.7;h.g.position.x+=ch.parting.dx||.2;h.g.rotation.y=ch.parting.h!=null?ch.parting.h:h.g.rotation.y;
+  cueLine(ch.parting.cue(pp));G.pendingEvent=ch.parting.event(pp)}
  return send(true);
 }
 function setErr(t){var e=$('err');if(t){e.hidden=false;e.textContent=t}else e.hidden=true}

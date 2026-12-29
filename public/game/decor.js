@@ -50,6 +50,8 @@
     citystreet: [{ k: 'banner', t: 'MARKET DAY', s: 'Fresh. Local. Today', w: 3.6, h: 1, p: 'sale', wall: 'back', pole: true, x: -3 }],
     influencerhub: [{ k: 'banner', t: 'LAUNCH DAY!', s: 'New collection live now', w: 3.8, h: 1, p: 'birthday', wall: 'back' }],
     coworking: [{ k: 'banner', t: 'COWORK HUB', s: 'Coffee. Wi-Fi. Ideas', w: 3, h: .9, p: 'teal', wall: 'back', x: 2.6 }],
+    rallyhall: [{ k: 'banner', t: 'COMMUNITY VOTE', s: 'Tonight, your voice counts', w: 5.5, h: 1.3, p: 'school', wall: 'back' }],
+    clubhall: [{ k: 'banner', t: 'CLUB FAIR', s: 'Find your people. Sign up today', w: 6, h: 1.3, p: 'school', wall: 'back' }],
     networkhall: [{ k: 'banner', t: 'BUSINESS NETWORKING NIGHT', s: 'Meet. Connect. Grow.', w: 6, h: 1.2, p: 'corp', wall: 'back' }],
     wedding: [{ k: 'banner', t: 'DANIEL WEDS PRIYA', s: 'Together forever', w: 5, h: 1.2, p: 'wedding', wall: 'back' }, { k: 'bunting', w: 9, c: WEDF, wall: 'back', y: 3.2 }],
     graduation: [{ k: 'banner', t: 'CLASS OF 2026', s: 'Congratulations, graduates!', w: 6, h: 1.4, p: 'school', wall: 'back' }, { k: 'bunting', w: 11, c: SCHOOLF, wall: 'back', y: 3.4 }],

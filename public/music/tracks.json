@@ -247,6 +247,13 @@
     "vol": 0.7,
     "stopOnTalk": true
    }
+  },
+  "clubhall": {
+   "voices": {
+    "file": "freesound_community-casual-cafe-restaurant-noise-73945.mp3",
+    "vol": 1.0
+   },
+   "clatter": ""
   }
  }
 }

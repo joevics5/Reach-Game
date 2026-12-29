@@ -323,7 +323,7 @@ function setOutfitF(c,o){
     const parts=[{g:loft(taperPel(pel.slice(1)),36,4,false,false),leg:0}],hemP=[];
     [-1,1].forEach(sd=>{
       if(shorts){parts.push(legTube(c,sd,.22,[[0,.078],[.2,.093],[.6,.091],[1,.086]],K));hemP.push(legTube(c,sd,.022,[[0,.087],[1,.087]],K,-.2))}
-      else if(wide){parts.push(legTube(c,sd,.43,[[0,.076],[.14,.09],[.6,.092],[1,.098]],K));parts.push(kneeP(c,sd,.098*K));parts.push(legTube(c,sd,.4,[[0,.098],[.5,.102],[1,.108]],K,-.43));hemP.push(legTube(c,sd,.025,[[0,.108],[1,.108]],K,-.805))}
+      else if(wide){parts.push(legTube(c,sd,.49,[[0,.082],[.12,.092],[.245,.094],[.7,.082],[1,.074]],K,.06));parts.push(kneeP(c,sd,.074*K));parts.push(legTube(c,sd,.4,[[0,.074],[.25,.075],[.7,.079],[1,.083]],K,-.43));hemP.push(legTube(c,sd,.025,[[0,.083],[1,.083]],K,-.805))}
       else{parts.push(legTube(c,sd,.49,[[0,.082],[.12,.09],[.245,.092],[.7,.071],[1,.056]],K,.06));parts.push(kneeP(c,sd,.058*K));parts.push(legTube(c,sd,.4,[[0,.056],[.25,.056],[.7,.047],[1,.05]],K,-.43));hemP.push(legTube(c,sd,.025,[[0,.05],[1,.05]],K,-.805))}});
     skinBottom(c,[{parts,mat:bm,ol:OL},{parts:hemP,mat:MAT.hem,ol:OL*.6}]);
     if(!shorts)setLegSkin(c,false);
