@@ -73,22 +73,24 @@ R.add('friends',C('Rich Bay Club','Members\' lounge',3,'You want to be a member 
  openCue:function(p){return 'Rusty looks up and studies you for a moment.'},timeoutCue:function(p){return 'Rusty glances across the room as friends wave her over.'},
  cast:{n:1},go:'Enter the lounge',placeholder:'Say something to Rusty',leave:'Leave the club'}));
 
-/* 5. Gym Lift */
-R.add('friends',C('Gym Lift','Gym',2,'Approach and talk to someone in the gym so that when they leave, they agree to give you a lift home when you ask.',{scene:'gym',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
- who:'Jin, a regular at the gym, catching his breath on the bench after a workout',
- scene:'SCENE: A neighbourhood gym in the early evening. You have just finished your workout and are resting on the bench before packing up. A stranger sits next to you. You have a car and live a few streets from the gym. You are friendly, but you do not offer strangers a lift unless you feel safe and comfortable.',
- feel:'interest is how much you like the player (0-100). comfort is how relaxed you feel. patience is how long before you head home.',
- win:'Around turn 8 you start packing your bag to leave. Set "won" only when the player asks you for a lift home and you agree, because you genuinely feel comfortable with them (interest at least 62 and comfort at least 60). If they ask too early or you feel unsafe, say no politely. Set "declined" if you leave without agreeing. Set "left" only if the player is pushy or makes you uncomfortable.'+NO,
- wrap:wrapT('You start packing your bag around turn 8 of 10.'),
- review:'a conversation between two gym-goers',how:HOW,
- hidden:function(p){return 'Hidden facts about '+p.name+': Jin is a software developer who trains in the evenings to clear his head. He likes people who talk about training honestly and who ask before assuming. He needs to feel at ease before offering a lift, and shuts down if asked too early or too insistently. The player needed him to agree to a lift when asked.'}}),
- persona:{name:'Jin',bio:'Relationship status: single. You are a software developer who works from home and uses the gym to get out of the house. You have driven the same grey hatchback for years. You are quiet at first, funny once you relax, and careful about who you share your time with.',gender:'man',age:28,job:'software developer',label:'The quiet gym regular',interest:40,comfort:45,patience:60,mood:'tired but friendly',look:{top:'tank',bottom:'shorts',sh:0x2a2a30,pn:0x1B1B1B,style:'buzz',glasses:false}},
- situation:'You are at the gym and see someone resting on the bench after a workout. Strike up a conversation so that when they leave, they agree to give you a lift home when you ask.',
- chat:{name:'The Gym',sub:'Evening. Weights clanking, music on.',who:'Gym-goer'},
- pre:'You sit down on the bench to rest. The person next to you is towelling off. Say something.',
- hint:'Ask about their training, share your own, and keep it relaxed. Ask for the lift only when you are both comfortable, and take any no calmly.',
- openCue:function(p){return 'Jin wipes his forehead and glances over.'},timeoutCue:function(p){return 'Jin shoulders his bag and heads for the door.'},
- cast:{n:1},go:'Walk in',placeholder:'Say something to Jin',leave:'Leave the gym'}));
+/* 5. Asking for a Lift (was Gym Lift): the gym car park at dusk, three people walking to their cars; any one who agrees wins. 5 minutes each. */
+var LIFT_AI={
+ intro:'A human player has walked up to you in the gym car park and is talking to you.',
+ scene:function(p,approach){return 'SCENE: The car park outside a neighbourhood gym, early evening, light fading. You have just finished a workout and are '+p.circ+'. '+approach+' Your mood: '+p.mood+'. The player is a stranger, though you may have seen them in the gym. They will ask you for a lift home: their ride fell through and their phone is nearly dead. You decide honestly whether you would give a stranger a lift. Before agreeing you want answers, so ask natural, curious questions: where they live and whether it is on your way, what happened to their ride, how long they have been training here, what they do. You get a feel for whether they are safe, honest and easy to be around. A stranger asking for a lift is a real ask: you can say no without feeling bad, and a clear no stays a no.'},
+ style:'Talk like a real person in a car park after a workout',
+ win:'"end" must be null while the conversation continues. Set "won" only when your interest is at least 64 and comfort is at least 62, the player has actually asked you for a lift home, you have asked your questions and been satisfied by the answers (where they live, why they need it), and you would honestly say yes. Say yes in your own words and settle what you can (which way, when you leave) in "cue". Do not agree in the first 3 exchanges. If the player asks in the very first message with no conversation, hesitate and ask questions rather than agreeing. If you are in a relationship, not looking, or simply uneasy, you may stay friendly but you decline the lift, and never change a clear no. Set "declined" when you kindly say no or the chat winds down. Set "left" when you get in the car and go because of discomfort or pushiness. Pushing after a no is never rewarded. Never write digits that look like a phone number or an address.',
+ wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. You have about five minutes before you want to drive off: around turn '+(T-1)+' you say you really must get going. At turn '+T+' you must end it.'},
+ review:'asking someone in a gym car park for a lift home',
+ how:{won:'the person agreed to give a lift',declined:'the person kindly said no',left:'the person drove off',timeout:'the time ran out',player_left:'the player walked away'}
+};
+R.add('friends',C('Asking for a Lift','Gym',2,'Approach someone heading to their car outside the gym and talk to them so that, when you ask, they agree to give you a lift home.',{scene:'gymlot',mode:'approach',picker:{me:true,target:true},custom:true,maxT:12,mins:5,numbered:true,multi:{need:1,label:'Lift agreed'},skills:FRIEND_SK,ai:LIFT_AI,
+ situation:'You have just finished at the gym and your ride has fallen through; your phone is almost out of battery and home is about twenty minutes away. Three people are heading to their cars. Walk up to them one at a time and talk with them. If one agrees to give you a lift, you win. You get five minutes with each.',
+ chat:{name:'Gym car park',sub:'Early evening. Cars starting up.',who:'Gym-goer'},
+ pre:'You step out of the gym into the car park at dusk. Three people are walking to their cars. Follow the arrows, walk up to the first and tap Talk.',
+ circs:['putting a gym bag in the boot','finishing a protein shake by the car','checking messages with keys in hand','stretching after a long session','scraping the last of a snack from a bag'],
+ hint:'Start with small talk about the gym, answer their questions honestly (where you live, what happened to your ride), and only then ask for the lift. If you get a no, thank them and move on.',
+ openCue:function(p){return p.name+' glances over, keys in hand.'},timeoutCue:function(p){return p.name+' looks at the time and says it is time to head off.'},
+ cast:{n:3},go:'Step outside',placeholder:'Say something to {her}',leave:'Let {her} go'}));
 
 /* 6. Conference Invite */
 R.add('friends',C('Conference Invite','Conference',2,'Strike up a conversation with someone at a conference so that, after about five minutes, they ask where you are sitting and, when you say you do not know, invite you to their table.',{scene:'conference',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({

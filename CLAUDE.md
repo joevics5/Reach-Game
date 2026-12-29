@@ -192,3 +192,8 @@ Copied in spirit from Courtroom Quest (`src/lib/ai/trialAI.ts`): every agent is 
 - **Club President** is now a club fair (`scenes/clubhall.js`, 9 people, `multi:{need:3}`, 2 min each). The old vote-on-a-speech setup became **Rally the Vote** (speaking, `scenes/rallyhall.js`, 12 voters).
 - **Crowd ambience** (`CROWD` in ambience.js): in wedding/graduation/campaign/qa/press/debate/tvstudio/rallyhall/stadium the noise layers fade out when Talk starts and the music drops to 45% (slow bed). The user wants to keep refining this.
 - Browser-checked only with `tools/smoke.js` (New Neighbour, Park Bench, Club President). Rally the Vote, the parting flow and the ambience change are syntax-checked only. Nothing run with a live Gemini key. sw.js cache is reach-v42.
+
+## Dec 29 2026 (midday): Asking for a Lift
+- **Gym Lift is now "Asking for a Lift"** (friends id 9, replaced in place in `ch-friends2.js`): new scene `gymlot` (gym front, car park at dusk, two rows of cars), `mode:'approach'`, `numbered`, `multi:{need:1}`, `mins:5`, `cast:{n:3}`, `LIFT_AI` (the person asks where you live, what happened to your ride, etc. before agreeing). Old `gym.js` scene is kept but unused. Goal wording was adjusted from the user's for the new setting.
+- **Conference Invite:** the user said "skip for now": untouched, still visible.
+- Only smoke-tested on the demo path (loads, 3 people, arrows). Camera near the building is tight. sw.js cache is reach-v43.

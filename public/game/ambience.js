@@ -64,6 +64,7 @@
     teamdesk: { office: .8, voices: .4 },
     rooftop: { music: 'lounge', mv: .5, voices: .6, wind: .15, street: .15 },
     carlot: { street: .5, wind: .2, birds: .1 },
+    gymlot: { street: .6, wind: .15, voices: .1, music: 'gentle', mv: .25 },
     designstudio: { music: 'lounge', mv: .3, office: .2 }
   };
 
