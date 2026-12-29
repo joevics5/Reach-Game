@@ -68,6 +68,12 @@
   ],
   "gym": [
    "The-Edge-of-Something_chosic.com_(chosic.com).mp3"
+  ],
+  "interview": [
+   {
+    "file": "leberch-peaceful-piano-626035.mp3",
+    "vol": 0.18
+   }
   ]
  },
  "challenges": {},
@@ -132,7 +138,7 @@
   },
   "busstop": {
    "street": {
-    "file": "jadeallencook-night-city-side-street-with-passing-cars-and-distant-urban-ambience-339223.mp3",
+    "file": "aman4u-street-sound-456586.mp3",
     "vol": 0.8
    }
   },
@@ -220,6 +226,26 @@
    "birds": {
     "file": "freesound_community-ambience_griffith-park-49747.mp3",
     "vol": 0.5
+   }
+  },
+  "storycircle": {
+   "fire": {
+    "file": "soundreality-a-campfire-in-a-windy-forest-356880.mp3",
+    "vol": 1.3
+   },
+   "wind": ""
+  },
+  "stadium": {
+   "crowd": {
+    "file": "arunangshubanerjee-live-football-match-stadium-crowd-cheering-563439.mp3",
+    "vol": 1.0
+   }
+  },
+  "interview": {
+   "office": {
+    "file": "freesound_community-office-ambience-24734.mp3",
+    "vol": 0.7,
+    "stopOnTalk": true
    }
   }
  }

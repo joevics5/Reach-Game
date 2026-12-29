@@ -471,7 +471,7 @@ function addMsg(cls,t){if(cls==='her'&&G.p){speakHer(t,G.p.name,G.p.gender);guid
 function scrollLog(){var l=$('log');l.scrollTop=l.scrollHeight}
 function beginTalk(){
  if(G.status!=='explore')return;
- G.status='approaching';$('talk').classList.remove('on');
+ G.status='approaching';$('talk').classList.remove('on');if(window.ReachAmbience&&ReachAmbience.talk)ReachAmbience.talk();
  if(W.girls[W.sel]&&W.girls[W.sel].alt)$('msg').placeholder='Say something to '+G.p.name;
  G.engaged=false;G.camSide=null;G.hist=[];if(!G.multi)G.notes=[];G.turn=0;G.cur={interest:G.p.interest,comfort:G.p.comfort,patience:G.p.patience};
  W.herSt=W.girls[W.sel].st;W.herMode=W.herSt;
