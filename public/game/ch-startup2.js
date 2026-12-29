@@ -1,11 +1,12 @@
 /* More Startup challenges: The Street Pitch, The Influencer Pitch, The Co-founder, The Business Networking Event. Scenes: citystreet, influencerhub, coworking, networkhall. */
 (function(){
-var R=window.ReachChallenges,H=R.h,C=H.C,biz=H.biz,work=H.work,BIZ_SK=H.BIZ_SK;
+var R=window.ReachChallenges,H=R.h,C=H.C,biz=H.biz,work=H.work,BIZ_SK=H.BIZ_SK,CI=H.CI;
+var CASES_NET={"A freelance graphic design studio": {"show": "You run a freelance graphic design studio and want clients and partners.", "ai": "THE PLAYER'S BUSINESS: a small freelance graphic design studio (logos, packaging, websites) that wants new clients and referral partners. Link your own work to it only if there is a natural fit."}, "An organic skincare brand": {"show": "You run an organic skincare brand and want stockists and investors.", "ai": "THE PLAYER'S BUSINESS: a small organic skincare brand selling online that wants retail stockists, marketing help and maybe investors. Link your own work to it only if there is a natural fit."}, "A tutoring app for students": {"show": "You are building a tutoring app and want advisers and early customers.", "ai": "THE PLAYER'S BUSINESS: an early-stage app that matches students with tutors, looking for advisers, schools as customers and seed funding. Link your own work to it only if there is a natural fit."}, "A local catering company": {"show": "You run a catering company and want corporate clients.", "ai": "THE PLAYER'S BUSINESS: a local catering company that wants corporate clients and event planners as customers. Link your own work to it only if there is a natural fit."}, "A solar-panel installation startup": {"show": "You run a solar installation startup and want partners and funding.", "ai": "THE PLAYER'S BUSINESS: a solar-panel installation startup that wants property developers as partners and funding to hire crews. Link your own work to it only if there is a natural fit."}, "A mobile car-wash service": {"show": "You run a mobile car-wash service and want office and fleet clients.", "ai": "THE PLAYER'S BUSINESS: a mobile car-wash service that wants office-park and fleet clients. Link your own work to it only if there is a natural fit."}};
 var HOW={won:'the player won the decision',declined:'the player did not win the decision',left:'the other side ended the meeting',timeout:'the meeting ran out of time',player_left:'the player walked away'};
 function T(n){return function(T0){return 'Each player message is marked with its turn number out of '+T0+'. '+n+' At turn '+T0+' you must end it.'}}
 
 /* 1. The Street Pitch */
-R.add('startup',C('The Street Pitch','City street',3,'Approach an influential person to pitch your idea (on the street).',{scene:'citystreet',mode:'seated',picker:{me:true,target:false},maxT:8,skills:BIZ_SK,
+R.add('startup',C('The Street Pitch','City street',3,'Approach an influential person to pitch your idea (on the street).',{hide:true,scene:'citystreet',mode:'seated',picker:{me:true,target:false},maxT:8,skills:BIZ_SK,
  ai:biz({
   who:'Naledi Khumalo, a famous business leader walking between meetings on a city street',
   scene:'SCENE: A busy city street, late morning. You are walking to a car in about three minutes and are on your phone. You are recognised everywhere and get pitched constantly, so you are polite but guarded. A stranger stops you to pitch an idea.',
@@ -27,7 +28,7 @@ R.add('startup',C('The Street Pitch','City street',3,'Approach an influential pe
  cast:{n:1},go:'Cross the street',placeholder:'Pitch her in a few words',leave:'Step aside'}));
 
 /* 2. The Influencer Pitch */
-R.add('startup',C('The Influencer Pitch','Creator studio',2,'Approach an influential person and convince them to support or promote your business idea.',{scene:'influencerhub',mode:'seated',picker:{me:true,target:false},maxT:10,skills:BIZ_SK,
+R.add('startup',C('The Influencer Pitch','Creator studio',2,'Approach an influential person and convince them to support or promote your business idea.',{hide:true,scene:'influencerhub',mode:'seated',picker:{me:true,target:false},maxT:10,skills:BIZ_SK,
  ai:biz({
   who:'Amara Quinn, a popular content creator and small-business advocate',
   scene:'SCENE: A creator studio on launch day for a new product line, mid-afternoon. You are between filming slots, checking comments on your phone. You promote only things you believe in, because your audience trusts you. A founder has come to ask you to support or promote their business idea.',
@@ -49,7 +50,7 @@ R.add('startup',C('The Influencer Pitch','Creator studio',2,'Approach an influen
  cast:{n:1},go:'Enter the studio',placeholder:'Pitch her your idea',leave:'Leave the studio'}));
 
 /* 3. The Co-founder */
-R.add('startup',C('The Co-founder','Co-working cafe',3,'Convince a potential co-founder to join your startup.',{scene:'coworking',mode:'seated',picker:{me:true,target:false},maxT:12,skills:BIZ_SK,
+R.add('startup',C('The Co-founder','Co-working cafe',3,'Convince a potential co-founder to join your startup.',{hide:true,scene:'coworking',mode:'seated',picker:{me:true,target:false},maxT:12,skills:BIZ_SK,
  ai:biz({
   who:'Idris Okonkwo, a senior engineer and former start-up CTO who is considering an offer to join your start-up as co-founder',
   scene:'SCENE: A co-working cafe, mid-morning. You agreed to meet a founder for a coffee about joining their start-up as technical co-founder. You have eight months of savings and a stable job offer in your pocket. You are interested but careful: a co-founder is like a marriage.',
@@ -77,14 +78,14 @@ var NET={
  scene:function(p,approach){return 'SCENE: A business networking mixer in a hotel conference hall, early evening. You are '+p.circ+'. '+approach+' You are here to find useful contacts and you meet many people, so you only offer a real follow-up (contact details, an intro, a coffee) to someone you would genuinely want to know.'},
  style:'Talk like a busy professional at a mixer',
  who:function(p,me){return 'WHO YOU ARE: '+p.job+'. '+p.arch.d+' Stay in this role. The player is a '+me+'. You judge this connection on your own, independently of how anyone else at the event would.'},
- win:'Set "won" only when you willingly offer or accept a real follow-up (you exchange contact details, offer an introduction or suggest a coffee), because there is mutual value and a genuine rapport. Never in the first 3 exchanges. Set "declined" if the chat ends politely with nothing. Set "left" only if the player is pushy, self-centred or hands out their card like a flyer, and you excuse yourself.',
+ win:'Set "won" only when ALL of this has happened: the player asked what you do and listened, they linked it to their own business in a way that makes sense to you, and you willingly exchange contact details (you say you will share your card, email or handle, or accept theirs; never write digits that look like a phone number). Never in the first 3 exchanges. Set "declined" if the chat ends politely without a real follow-up. Set "left" only if the player is pushy, self-centred or hands out their card like a flyer, and you excuse yourself.',
  wrap:T('Each conversation is short, about eight exchanges.'),
  feel:'interest is how much you want to know this person professionally (0-100). comfort is how relaxed you are. patience is how long before you want to circulate.',
  review:'a conversation at a business networking event',how:HOW,
  hidden:function(p){return 'Hidden facts about '+p.name+': a '+p.job+'. '+(p.bio||'')+' The player needed a genuine follow-up.'},
  extra:'This is a business networking conversation. Speak like this professional would at a mixer: friendly, plain, no flirting. Never give a follow-up for politeness alone.'};
-R.add('startup',C('The Business Networking Event','Networking event',3,'Attend a business networking event and establish meaningful connections with at least three people.',{scene:'networkhall',mode:'approach',picker:{me:true,target:true},cast:{n:8},maxT:8,multi:{need:3,label:'Connections'},skills:NET_SK,ai:NET,
- situation:'You are at a business networking event with eight professionals, each standing near a high table. Talk to them one at a time. You need at least three meaningful connections: people who genuinely want to stay in touch.',
+R.add('startup',C('The Business Networking Event','Networking event',3,'Meet at least three people at the event: find out what each one does, show how it links to your business, and exchange contact details with all three.',{scene:'networkhall',mode:'approach',picker:{me:true,target:false},mixed:true,cases:CASES_NET,inputs:[CI('Your business','Pick the business you will talk about, or write your own. It is what you link to what each person does.',CASES_NET)],caseLead:'Your business:',cast:{n:8},maxT:8,multi:{need:3,label:'Connections'},skills:NET_SK,ai:NET,
+ situation:'You are at an evening business mixer with eight professionals, men and women, each standing near a high table. Talk to them one at a time. A connection counts when you have learned what the person does, linked it to your business and exchanged contact details. You need three.',
  chat:{name:'Networking event',sub:'Early evening. Name badges and canapes.',who:'Fellow guest'},
  pre:'Look around the hall. Eight professionals are circulating. Choose who to meet, walk over, then tap Talk. After each chat you can pick someone else.',
  circs:['looking over the programme','refilling a drink','checking messages between talks','waiting for a colleague','nibbling a canape'],

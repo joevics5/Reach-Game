@@ -42,7 +42,7 @@
     richbay: [{ k: 'banner', t: 'RICH BAY CLUB', s: 'Members only', w: 3.2, h: .9, p: 'black', wall: 'back' }],
     gym: [{ k: 'banner', t: 'NO EXCUSES', s: 'Iron Works Gym', w: 3.8, h: 1, p: 'black', wall: 'back' }],
     conference: [{ k: 'banner', t: 'TECHSUMMIT 2026', s: 'Build. Connect. Launch.', w: 5, h: 1.2, p: 'corp', wall: 'back' }],
-    boardroom: [{ k: 'banner', t: 'NORTHWIND GROUP', s: 'Quarterly board review', w: 3.6, h: .9, p: 'corp', wall: 'back' }],
+    boardroom: [{ k: 'banner', t: 'NORTHWIND GROUP', s: 'Quarterly board review', w: 2.2, h: .7, p: 'corp', wall: 'back', x: -5 }],
     sharktank: [{ k: 'banner', t: 'THE TANK', s: 'Pitch night. Five investors', w: 4, h: 1, p: 'tvdark', wall: 'back' }],
     shop: [{ k: 'banner', t: 'GRAND OPENING', s: 'Welcome to our first day', w: 4, h: 1, p: 'sale', wall: 'back' }, { k: 'bunting', w: 7, c: FLAGS, wall: 'back', y: 3.1 }],
     clientoffice: [{ k: 'banner', t: 'VANCE & CO.', s: 'Brand and marketing', w: 2.8, h: .8, p: 'corp', wall: 'back', x: -2.2 }],

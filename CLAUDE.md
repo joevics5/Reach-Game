@@ -197,3 +197,13 @@ Copied in spirit from Courtroom Quest (`src/lib/ai/trialAI.ts`): every agent is 
 - **Gym Lift is now "Asking for a Lift"** (friends id 9, replaced in place in `ch-friends2.js`): new scene `gymlot` (gym front, car park at dusk, two rows of cars), `mode:'approach'`, `numbered`, `multi:{need:1}`, `mins:5`, `cast:{n:3}`, `LIFT_AI` (the person asks where you live, what happened to your ride, etc. before agreeing). Old `gym.js` scene is kept but unused. Goal wording was adjusted from the user's for the new setting.
 - **Conference Invite:** the user said "skip for now": untouched, still visible.
 - Only smoke-tested on the demo path (loads, 3 people, arrows). Camera near the building is tight. sw.js cache is reach-v43.
+
+## Dec 29 2026 (evening): Startup batch
+- **Visible Startup = 5:** Board Pitch, Shark Tank, The First Client, The Business Loan, Business Networking Event. **Hidden:** Difficult Client (needs: sit down before talking, brighter office), Street Pitch, Influencer Pitch, Co-founder.
+- **Cases** (new engine bit): `cases:{name:{show,ai}}` + `inputs:[CI(label,note,cases)]` (`CI` helper in challenges.js, exported in `ReachChallenges.h`). The brief shows a select (6 options + "Other: I will type my own") with the description under it. `G.caseText` goes into the AI scene (`rules0`, group `gctx`, both review prompts); `G.caseShow` is appended to the start message (`caseLead`). Used by Board Pitch (6 proposals), Shark Tank (6 businesses), First Client (6 products), Loan (6 business profiles with figures), Networking (6 businesses).
+- **Board Pitch:** scene rebuilt (bright room, glass wall, walnut table, laptops, big screen with a slide drawn from the chosen proposal). The presenter stands in front of the screen (`start` at the door beside it); six directors sit (lead + 5 agents, Amara added); everyone votes Approve/Reject, majority wins.
+- **Shark Tank:** one question per investor (`followUp:false`), then each investor decides on their own.
+- **Panel name tags and verdicts:** `group.names:true` shows a small name tag over every panelist; after the vote `revealVerdicts` turns each tag into a green/red "Name: Invest ✓ / Out ✗" (3.5 s pause, applause or murmur). Test: `tools/panel-test.js "Shark Tank"|"Board Pitch"`.
+- **Networking:** `mixed:true` deals men and women (half each) instead of one sex; the target toggle is hidden. Win needs: asked what they do, linked to your business, contact details exchanged.
+- Sound: boardroom and sharktank are in the CROWD list (room noise stops at Talk), quiet piano under boardroom and loan.
+- Descriptions (goals) of the five were rewritten at the user's request. Not yet done: Difficult Client office redesign. Nothing run with a live Gemini key. sw.js cache is reach-v44.

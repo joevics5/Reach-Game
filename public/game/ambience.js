@@ -8,7 +8,7 @@
 
   /* ---------- scene -> layers (levels 0..1) ---------- */
   /* crowd events: the room noise plays from the moment the scene opens until the player starts the speech, then only slow music remains */
-  var CROWD = { wedding: 1, gardenwedding: 1, graduation: 1, campaignhall: 1, qa: 1, press: 1, debate: 1, tvstudio: 1, rallyhall: 1, stadium: 1 };
+  var CROWD = { wedding: 1, gardenwedding: 1, graduation: 1, campaignhall: 1, qa: 1, press: 1, debate: 1, tvstudio: 1, rallyhall: 1, stadium: 1, boardroom: 1, sharktank: 1 };
   var MAP = {
     bar: { music: 'jazz', mv: .8, voices: .6, clatter: .3 },
     restaurant: { music: 'piano', mv: .7, voices: .4, clatter: .35 },
@@ -38,8 +38,8 @@
     richbay: { music: 'piano', mv: .35, voices: .3 },
     gym: { music: 'gym', mv: .8, clatter: .3 },
     conference: { voices: .8, clatter: .2 },
-    boardroom: { hum: .4, room: .3 },
-    sharktank: { hum: .3, voices: .2 },
+    boardroom: { hum: .25, room: .3, music: 'gentle', mv: .12 },
+    sharktank: { hum: .3, voices: .25, music: 'gentle', mv: .2 },
     shop: { music: 'gentle', mv: .4, voices: .1 },
     clientoffice: { office: .5 },
     loan: { office: .5, voices: .2 },
