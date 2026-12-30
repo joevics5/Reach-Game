@@ -3,6 +3,10 @@
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pk(a){return a[Math.floor(Math.random()*a.length)]}
+/* difficulty: the pass mark for scored challenges (Settings) */
+var DIFFS={easy:50,medium:65,hard:80};
+window.ReachDiff={get:function(){var v='medium';try{v=localStorage.getItem('reach-diff')||'medium'}catch(e){}return DIFFS[v]?v:'medium'},set:function(v){try{localStorage.setItem('reach-diff',v)}catch(e){}},pct:function(){return DIFFS[this.get()]},table:DIFFS};
+function passMark(ch){var r=ch&&ch.group&&ch.group.rule;if(ch&&ch.winScore)return window.ReachDiff.pct();if(r&&(r.type==='avg'||r.type==='share'))return window.ReachDiff.pct();return 0}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function wrapA(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a}
 
@@ -221,7 +225,7 @@ G.me=lsGet('reach-me','man')==='woman'?'woman':'man';applyJoy();
 function renderSettings(){
  var st=window.ReachAI.load(),opts=window.ReachAI.MODELS.map(function(m){return '<option value="'+m+'">'}).join('');
  $('settings').innerHTML='<div><div class="eyebrow">Settings</div><h1>Game settings</h1></div>'+
- '<div class="box"><h3>You are</h3><div class="seg" id="gs-me"><button data-v="man">A man</button><button data-v="woman">A woman</button></div><p class="note">Used in every challenge. A saved Avatar overrides it.</p><h3 style="margin-top:12px">Sound</h3><div class="seg" id="gs-snd"><button data-v="on">On</button><button data-v="off">Off</button></div><h3 style="margin-top:12px">Joystick</h3><div class="seg" id="gs-joy"><button data-v="left">Left</button><button data-v="right">Right</button></div></div>'+
+ '<div class="box"><h3>You are</h3><div class="seg" id="gs-me"><button data-v="man">A man</button><button data-v="woman">A woman</button></div><p class="note">Used in every challenge. A saved Avatar overrides it.</p><h3 style="margin-top:12px">Sound</h3><div class="seg" id="gs-snd"><button data-v="on">On</button><button data-v="off">Off</button></div><h3 style="margin-top:12px">Difficulty</h3><div class="seg" id="gs-diff"><button data-v="easy">Easy 50%</button><button data-v="medium">Medium 65%</button><button data-v="hard">Hard 80%</button></div><p class="note">The score you need to win challenges that are marked out of 100 (speeches, interviews, panels).</p><h3 style="margin-top:12px">Joystick</h3><div class="seg" id="gs-joy"><button data-v="left">Left</button><button data-v="right">Right</button></div></div>'+
  '<div><h1 style="margin-top:8px">AI connection</h1><p class="lede">Conversations and reviews are written by Gemini using your own API key. The key is saved only in this browser and is sent only to Google.</p></div>'+
  '<div class="box"><h3>Gemini API key</h3><input class="fld" id="st-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key (starts with AIza...)" value="'+esc(st.key)+'"><label class="chk"><input type="checkbox" id="st-show"> Show key</label>'+
  '<p class="note">Get a free key at aistudio.google.com/apikey. Without a key the game uses demo replies.</p></div>'+
@@ -231,6 +235,7 @@ function renderSettings(){
  function gseg(id,cur,fn){var el=$(id);function mark(v){el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))})}mark(cur);el.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){mark(b.dataset.v);fn(b.dataset.v)})})}
  gseg('gs-me',G.me,function(v){G.me=v;lsSet('reach-me',v)});
  gseg('gs-snd',(window.ReachAmbience&&ReachAmbience.enabled())?'on':'off',function(v){if(window.ReachAmbience&&ReachAmbience.enabled()!==(v==='on'))ReachAmbience.toggle()});
+ gseg('gs-diff',window.ReachDiff.get(),function(v){window.ReachDiff.set(v)});
  gseg('gs-joy',lsGet('reach-joy','right'),function(v){lsSet('reach-joy',v);applyJoy()});
  function msg(t,ok){var m=$('st-msg');m.textContent=t;m.style.color=ok===true?'var(--good)':ok===false?'var(--bad)':''}
  function read(){return {key:$('st-key').value.trim(),quick:$('st-q').value.trim()||'gemini-3.5-flash-lite',review:$('st-r').value.trim()||'gemini-3.8-flash'}}
@@ -458,7 +463,7 @@ function beginSeated(){
  if(G.guide){var h=$('hint');h.hidden=false;h.innerHTML='<b>Coach</b>'+esc(ch.hint||'Listen to the answers and build on them.');guideSoon()}
  setTimeout(function(){try{$('msg').focus({preventScroll:true})}catch(e){}},50);
 }
-function multiGoal(){var ch=G.ch;$('goal').innerHTML='<b>Goal:</b> '+esc(ch.goal)+(G.multi?' <b style="color:var(--amber)">'+esc(ch.multi.label||'Done')+': '+G.multi.wins+' of '+G.multi.need+'</b>':'')}
+function multiGoal(){var ch=G.ch,pm=passMark(ch);$('goal').innerHTML='<b>Goal:</b> '+esc(ch.goal)+(pm?' <b style="color:var(--amber)">Pass mark: '+pm+'% ('+window.ReachDiff.get()+')</b>':'')+(G.multi?' <b style="color:var(--amber)">'+esc(ch.multi.label||'Done')+': '+G.multi.wins+' of '+G.multi.need+'</b>':'')}
 function multiAfter(a,end){
  var M0=G.multi;M0.results.push({name:G.p.name,end:end});if(end==='won')M0.wins++;multiGoal();
  var left=W.girls.filter(function(g){return !g.done}).length-1,fin=M0.wins>=M0.need||left<=0;
@@ -863,7 +868,7 @@ async function send(auto){
   updateTime();
  var end=r.end,ch=G.ch;
  if(end==='won'&&ch.minWinTurn&&G.turn<ch.minWinTurn)end=null;
- if(G.turn>=G.maxT&&end!=='left'){if(ch.winScore){end=((G.cur.interest+G.cur.comfort)/2>=ch.winScore)?'won':'declined'}else if(!end)end='timeout'}
+ if(G.turn>=G.maxT&&end!=='left'){if(ch.winScore){end=((G.cur.interest+G.cur.comfort)/2>=window.ReachDiff.pct())?'won':'declined'}else if(!end)end='timeout'}
  if(r.cry)startCry();
  if(ch.cryBelow){var rate=(G.cur.interest+G.cur.comfort)/2;if(end==='won'&&rate<ch.cryBelow)end='declined';if(end&&rate<ch.cryBelow)startCry()}
  G.busy=false;

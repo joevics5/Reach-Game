@@ -219,3 +219,8 @@ Copied in spirit from Courtroom Quest (`src/lib/ai/trialAI.ts`): every agent is 
 - **Skip to next person** (`multi` challenges): the walk-away button is labelled "Skip to next person"; the time left on the abandoned chat is added to `G.multi.carry` and credited to the next conversation's clock in `multiNext` (clock banks up: 5 + 4:56 ...). Networking got `mins:3` per person. Test: `tools/plusone-test.js`.
 - **Action titles** (the user asked for short titles that tell the story), e.g. "Find a Plus One for a Wedding", "Get a Business Loan Approved", "Network at a Business Event", "Win {Hers} Father's Approval". Only visible challenges were renamed; ids are unchanged. Tests that take title words need the new words (rizz-test already updated).
 - sw.js cache is reach-v46.
+
+## Dec 30 2026 (midday): merge, hide, difficulty
+- **Hidden:** Graduation Speech and the old Rally the Vote (renamed "Rally the Vote (old)", scene `rallyhall` unused). **Merged:** the campaign entry (scene `campaignhall`, speech + five questions + 10 voters) is now "Rally Voters to Your Cause" (speaking id 6), goal = rally wording, voters labelled Agree/Disagree.
+- **Difficulty** (Settings, `reach-diff`): `window.ReachDiff` in game.js, Easy 50 / Medium 65 (default) / Hard 80. It sets the pass mark for `winScore` 1:1 challenges (Blind Date, Interview, TV Interview...) and group rules of type `avg` / `share` (`decide()` in group.js); `majority` and `rounds` rules are not affected. The goal bar shows "Pass mark: N% (level)" (`passMark()` in `multiGoal`). Goal/situation texts must not hard-code a percentage. Test: set it in Settings and open a scored challenge.
+- sw.js cache is reach-v47.

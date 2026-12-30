@@ -215,8 +215,9 @@
     rule = rule || { type: 'majority' };
     var total = res.yes + res.no;
     if (rule.type === 'any') return res.yes >= 1;
-    if (rule.type === 'avg') return total > 0 && res.avg >= rule.min;
-    if (rule.type === 'share') return total > 0 && res.yes / total >= rule.min;
+    var dp = window.ReachDiff ? window.ReachDiff.pct() : 0;
+    if (rule.type === 'avg') return total > 0 && res.avg >= (dp || rule.min);
+    if (rule.type === 'share') return total > 0 && res.yes / total >= (dp ? dp / 100 : rule.min);
     if (rule.type === 'rounds') return res.roundsWon >= rule.min;
     return res.yes > res.no;
   }
