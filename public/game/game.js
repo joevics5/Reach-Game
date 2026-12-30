@@ -434,18 +434,28 @@ function showPart(i){
  $('log').appendChild(d);scrollLog();
 }
 /* the room reacts to each line as it is said: a quick separate call that only decides laughter, applause, murmurs... */
+/* The room does NOT react to every line: a reaction needs at least 3 new lines and 25 s since the last one, at most 6 per speech, and the AI is told most stretches get nothing. */
+function srReset(){G.sr={since:0,last:0,n:0,buf:[]}}
+function inSpeech(){var g=G.grp&&G.grp.cfg,F=g&&g.flow;return !!(F&&(F.ask===false||F.thenAsk)&&G.grp.ph&&G.grp.ph.phase==='intro')}
 async function speechReact(txt){
- var gp=G.grp;if(!gp)return;
- var recent=gp.gh.filter(function(m){return m.who==='player'}).slice(-5,-1).map(function(m){return m.text}).join(' ');
- var kinds=/^(applause|cheer|laugh|boo|murmur|silence)$/;
+ var gp=G.grp;if(!gp)return;if(!G.sr)srReset();var S=G.sr;
+ S.buf.push(txt);if(S.buf.length>8)S.buf.shift();S.since++;
+ var now=Date.now();
+ if(S.since<3||now-S.last<25000||S.n>=6)return;
+ var kinds=/^(applause|cheer|laugh|boo|murmur|silence)$/,recent=S.buf.slice(-4).join(' ');
+ S.since=0;S.buf=S.buf.slice(-4);
+ var pick=null,cue='';
  if(!window.ReachAI||!ReachAI.active()){
-  var k=/cheers|raise your glass|thank you/i.test(txt)?'applause':/mostly|sandwich|on time|material/i.test(txt)?'laugh':null;
-  if(k&&window.ReachAmbience)ReachAmbience.react(k);return}
- var prompt='You are the live audience at this event: '+gp.cfg.scene+'\nThe speaker has just said this line: "'+txt.slice(0,600)+'"\nEarlier lines (for context): "'+recent.slice(0,800)+'"\n\nReact like a real room. Most lines get NO reaction (crowd null). Laughter only for a genuinely funny line, applause or cheers only for a warm or powerful moment or the toast itself, a murmur for something awkward or surprising, boos only for something offensive. Never react to every line. Reply with ONLY JSON: {"crowd": "laugh"|"applause"|"cheer"|"murmur"|"boo"|"silence"|null, "cue": one short third-person sentence of how the room or one guest reacts, or "" for no reaction}.';
- try{var r=await SAMPLE.json([{role:'user',content:prompt}],{modelTier:'quick',cache:false});
-  if(!r||G.status!=='talk')return;var cr=kinds.test(r.crowd)?r.crowd:null,cue=typeof r.cue==='string'?r.cue.trim().slice(0,160):'';
-  if(cue)cueLine(cue);if(cr&&window.ReachAmbience)ReachAmbience.react(cr);
- }catch(e){}
+  pick=/cheers|raise your glass|thank you/i.test(recent)?'applause':/mostly|sandwich|on time|material/i.test(recent)?'laugh':null;
+ }else{
+  var prompt='You are the live audience at this event: '+gp.cfg.scene+'\nThe speaker has just said these last lines: "'+recent.slice(0,900)+'"\n\nReact like a real room, which stays quiet most of the time. Give NO reaction (crowd null, cue "") unless something stands out: laughter only for a genuinely funny line, applause or a cheer only for a warm or powerful moment, a murmur for something awkward or surprising, boos only for something offensive. When in doubt, null. Reply with ONLY JSON: {"crowd": "laugh"|"applause"|"cheer"|"murmur"|"boo"|"silence"|null, "cue": one short third-person sentence of how the room or one guest reacts, or ""}.';
+  try{var r=await SAMPLE.json([{role:'user',content:prompt}],{modelTier:'quick',cache:false});
+   if(!r||G.status!=='talk')return;pick=kinds.test(r.crowd)?r.crowd:null;cue=typeof r.cue==='string'?r.cue.trim().slice(0,160):'';
+  }catch(e){return}
+ }
+ if(!pick&&!cue)return;
+ S.last=Date.now();S.n++;S.buf=[];
+ if(cue)cueLine(cue);if(pick&&window.ReachAmbience)ReachAmbience.react(pick);
 }
 function showContacts(){
  var ch=G.ch,L=$('log');$('comp').hidden=true;$('acts').hidden=true;$('timebox').hidden=true;
@@ -548,7 +558,7 @@ function openHint(dir){
 function buildGroup(){
  var g=G.ch&&G.ch.group;G.grp=null;G.panel=null;if(!g)return;
  var lead={id:'lead',name:G.p.name,gender:G.p.gender,age:G.p.age,job:G.p.job,role:g.leadRole||'',who:g.leadWho||'',bio:G.p.bio||'',talks:true,rates:g.leadRates!==false,lead:true};
- G.grp={cfg:g,lead:lead,agents:[lead],gh:[],roundsWon:0,roundLog:[],ph:{phase:'intro',queue:[],stage:'q',cur:null}};
+ srReset();G.grp={cfg:g,lead:lead,agents:[lead],gh:[],roundsWon:0,roundLog:[],ph:{phase:'intro',queue:[],stage:'q',cur:null}};
  if(g.flow){var nt=(g.agents||[]).filter(function(a){return a.talks!==false}).length+1;G.maxT=g.flow.total||g.flow.parts||(2+nt*2);if(g.flow.thenAsk)G.maxT=(g.flow.parts||3)+nt}
 }
 function sexOf(n){return n.c.spec&&n.c.spec.sex==='f'?'woman':'man'}
@@ -657,7 +667,7 @@ async function groupStart(){
  var gp=G.grp,g=gp.cfg;
  if(g.open||g.flow)G.engaged=true;
  if(g.flow&&g.flow.skipIntro){gp.ph.queue=[];var cyc=gp.agents.filter(function(a){return a.talks}),tot=g.flow.total||cyc.length;for(var qi=0;qi<tot;qi++)gp.ph.queue.push(cyc[qi%cyc.length]);gp.ph.phase='ask';gp.ph.stage='q';cueLine(g.flow.introCue||'The interview begins.');inputOn(false);return flowNext(null)}
- if(g.flow&&(g.flow.ask===false||g.flow.thenAsk)&&G.speechParts){G.maxT=g.flow.thenAsk?(g.flow.parts||G.speechParts.length)+((g.agents||[]).length+1):G.speechParts.length;cueLine(g.flow.introCue.replace('up to three parts','parts'));showPart(0);$('msg').placeholder='Say your next line';return}
+ if(g.flow&&(g.flow.ask===false||g.flow.thenAsk)&&G.speechParts){G.maxT=(g.flow.parts||G.speechParts.length)+(g.flow.thenAsk?((g.agents||[]).length+1):0);cueLine(g.flow.introCue.replace('up to three parts','parts'));showPart(0);$('msg').placeholder='Say your next line';return}
  if(g.flow){cueLine(g.flow.introCue||'Round 1: introduce yourself. Take your time.');$('msg').placeholder=g.flow.introPlaceholder||'Introduce yourself...';return}
  if(!g.open)return;
  inputOn(false);var tp=typingOn();
@@ -699,7 +709,7 @@ async function flowTurn(txt,tp){
  G.notes.push({u:txt,say:'',cue:'',tag:'other',quality:'ok',note:ph.phase});
  if(ph.phase==='intro'&&(F.ask===false||F.thenAsk)){ /* a speech: up to F.parts messages, then the room rates it */
   ph.parts=(ph.parts||0)+1;tp.remove();var pb=$('part'+(ph.parts-1));if(pb){var bt=pb.querySelector('button');if(bt)bt.remove()}
-  if(ph.parts>=(G.speechParts?G.speechParts.length:F.parts))return F.thenAsk?flowToAsk():groupFinish();
+  if(ph.parts>=F.parts)return F.thenAsk?flowToAsk():groupFinish();
   if(G.speechParts)showPart(ph.parts);
   speechReact(txt);
   if(!$('finsp')){var fb=document.createElement('button');fb.id='finsp';fb.className='cta';fb.textContent='Finish speech';fb.style.flex='1';$('acts').hidden=false;$('acts').insertBefore(fb,$('acts').firstChild);fb.addEventListener('click',function(){if(G.busy)return;fb.remove();G.busy=true;F.thenAsk?flowToAsk():groupFinish()})}
@@ -980,7 +990,7 @@ $('send').addEventListener('click',send);
 
 /* ---------- voice input ---------- */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,recOn=false;
-function cancelMic(){if(rec&&recOn){try{rec.abort()}catch(e){}}recOn=false;if(window.ReachLive&&window.ReachLive.active())return;$('mic').classList.remove('rec');$('micnote').textContent=''}
+function cancelMic(){G.srKeep=false;if(rec&&recOn){try{rec.abort()}catch(e){}}recOn=false;if(window.ReachLive&&window.ReachLive.active())return;$('mic').classList.remove('rec');$('micnote').textContent=''}
 $('mic').addEventListener('click',function(){
  var AA=window.ReachAccount,mode=(!window.__forceSR&&AA&&AA.needed())?AA.voiceMode():'';
  if(mode==='live'&&AA.liveOff)mode='stt';
@@ -989,8 +999,14 @@ $('mic').addEventListener('click',function(){
  if(!SR){$('micnote').textContent='Voice input is not supported in this browser. Use your keyboard’s dictation key.';return}
  if(recOn){cancelMic();return}
  try{
-  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;
+  var sp=inSpeech();rec.continuous=sp;G.srKeep=sp;
   var base=ta.value?ta.value.trim()+' ':'';
+  if(sp){ /* speech: keep listening; every finished sentence is sent as a line, so the room can react as you speak */
+   rec.onresult=function(ev){var interim='';for(var i=ev.resultIndex;i<ev.results.length;i++){var tx=ev.results[i][0].transcript.trim();if(ev.results[i].isFinal){if(tx&&!G.busy&&inSpeech()){ta.value=tx.slice(0,280);autoGrow();$('send').click()}}else interim+=tx+' '}if(interim)ta.value=interim.slice(0,280)};
+   rec.onerror=function(ev){if(ev.error==='no-speech'||ev.error==='aborted')return;G.srKeep=false;recOn=false;$('mic').classList.remove('rec');$('micnote').textContent='Voice input stopped ('+ev.error+'). You can type instead.'};
+   rec.onend=function(){if(G.srKeep&&inSpeech()){try{rec.start();return}catch(e){}}recOn=false;G.srKeep=false;$('mic').classList.remove('rec');$('micnote').textContent=''};
+   rec.start();recOn=true;$('mic').classList.add('rec');$('micnote').textContent='Listening. Keep talking: each sentence is sent as you finish it.';return}
   rec.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=(base+t).slice(0,280);autoGrow()};
   rec.onerror=function(ev){recOn=false;$('mic').classList.remove('rec');var c=ev.error;$('micnote').textContent=(c==='not-allowed'||c==='service-not-allowed')?'The microphone is blocked in this view. Type, or use your keyboard’s dictation key.':'Voice input stopped ('+c+'). You can type instead.'};
   rec.onend=function(){recOn=false;$('mic').classList.remove('rec');if(!$('micnote').textContent)$('micnote').textContent=''};
