@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async()=>{
- const scene=process.argv[2]||'Blind Date';
+ const scene=process.argv[2]||'Second Date';
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:900,height:700}});
  const errs=[];pg.on('pageerror',e=>errs.push('pageerror: '+e.message));
  await pg.goto('http://localhost:3111/?all=1',{waitUntil:'load'});await pg.waitForTimeout(4000);

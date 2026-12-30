@@ -28,23 +28,23 @@ const { chromium } = require('playwright');
   ok(rows.length === 9, 'Rizz shows 9 challenges (got ' + rows.length + ')');
   ok(/^01/.test(rows[0]) && /^09/.test(rows[8]), 'numbers run 01..09');
   await pg.evaluate(() => { __FW.G.target = 'man'; }); await pg.evaluate(() => Array.from(document.querySelectorAll('.row')).find(x => x.textContent.includes('Father')).click()); await pg.waitForTimeout(300);
-  ok(/Ask His Father/.test(await pg.textContent('#b-t')), 'Ask His Father title for a man');
+  ok(/His Father's Approval/.test(await pg.textContent('#b-t')), 'Ask His Father title for a man');
   await pg.evaluate(() => { document.querySelectorAll('#sg-t button')[0].click() }); await pg.waitForTimeout(300);
   console.log('toggle ->', await pg.textContent('#b-t'), '|', await pg.textContent('#b-g'));
   // 2. timed ending: Last Bus clock runs out -> closing reply -> ended
-  await open('toasting', 'Last Bus', 'man'); await walkTalk();
+  await open('toasting', 'Bus Stop', 'man'); await walkTalk();
   ok((await pg.textContent('#tmlab')) === '5:00', 'Last Bus clock starts at 5:00');
   await pg.fill('#msg', 'Hi, is this the last bus?'); await pg.click('#send'); await pg.waitForTimeout(4500);
   await pg.evaluate(() => { __FW.G.clk.left = 0.4; }); await pg.waitForTimeout(6000);
   const st = await pg.evaluate(() => ({ s: __FW.G.status, e: __FW.G.end, t: document.getElementById('tmlab').textContent }));
   console.log(JSON.stringify(st)); ok(st.s === 'ended', 'time up ends the chat with a closing reply (' + st.e + ')');
   // 3. cry
-  await open('toasting', 'Breakup', 'woman'); await walkTalk();
+  await open('toasting', 'Break Up', 'woman'); await walkTalk();
   await pg.evaluate(() => { __FW.W.her.setCry(true); __FW.W.her.moodT = -1; });
   await pg.waitForTimeout(1200); await pg.screenshot({ path: '/tmp/cry.png' });
   ok(await pg.evaluate(() => __FW.W.her.crying === true && __FW.W.her.tears.length === 2), 'tears attached');
   // 4. coffee by text
-  await open('toasting', 'Coffee by Text', 'woman');
+  await open('toasting', 'Coffee Date', 'woman');
   const n = await pg.evaluate(() => document.querySelectorAll('#contacts .contact, #contacts button, #contacts > *').length);
   console.log('contacts', n); ok(n >= 12, 'at least 12 contacts');
   await pg.screenshot({ path: '/tmp/coffee1.png' });

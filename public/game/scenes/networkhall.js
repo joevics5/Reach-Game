@@ -31,8 +31,8 @@ function build(){var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(
  bx(sc,3,.95,.8,0x2a2a34,-8,.48,RZ-1.2);bx(sc,3.2,.06,1,0xdddddd,-8,.98,RZ-1.2);obst.push({t:'b',x1:-9.6,x2:-6.4,z1:RZ-1.7,z2:RZ-.7});
  bx(sc,5,.95,.9,0xf2ede0,8.5,.48,-.4);for(var k=0;k<6;k++)cy(sc,.12,.3,[0xd8362a,0x3a8ad8,0xe8c040][k%3],6.6+k*.7,1.15,-.4);obst.push({t:'b',x1:6,x2:11,z1:-.9,z2:.1});
  // high cocktail tables beside each person, plus a few empty ones
- SLOTS.forEach(function(s){cy(sc,.5,.08,0x222,s[0]+.9,1.08,s[1]);cy(sc,.05,1.05,0x333,s[0]+.9,.53,s[1]);cy(sc,.32,.04,0x333,s[0]+.9,.02,s[1]);obst.push({t:'c',x:s[0]+.9,z:s[1],r:.55})});
- [[0,5],[-5,4.6],[5,4.8]].forEach(function(p){cy(sc,.5,.08,0x222,p[0],1.08,p[1]);cy(sc,.05,1.05,0x333,p[0],.53,p[1]);obst.push({t:'c',x:p[0],z:p[1],r:.55})});
+ SLOTS.forEach(function(s){var tx=s[0],tz=s[1]-.95;cy(sc,.5,.08,0x222,tx,1.08,tz);cy(sc,.05,1.05,0x333,tx,.53,tz);cy(sc,.32,.04,0x333,tx,.02,tz);obst.push({t:'c',x:tx,z:tz,r:.65})});
+ [[0,5],[-5,4.6],[5,4.8]].forEach(function(p){cy(sc,.5,.08,0x222,p[0],1.08,p[1]);cy(sc,.05,1.05,0x333,p[0],.53,p[1]);obst.push({t:'c',x:p[0],z:p[1],r:.65})});
  [[-10,-7],[10,-7],[-10,7],[10,7]].forEach(function(p){cy(sc,.3,.5,0x8a4a2a,p[0],.25,p[1]);sp(sc,.5,0x3a9a5a,p[0],.95,p[1]);obst.push({t:'c',x:p[0],z:p[1],r:.45})});
  return {scene:sc,obst:obst}}
 function setup(){

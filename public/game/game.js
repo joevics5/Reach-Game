@@ -469,12 +469,13 @@ function multiAfter(a,end){
 /* The actions bar is rewritten by the end-of-chat and review flows ("See how it went"...), so every new start rebuilds the walk-away button
    (a missing #walkaway used to throw in startChallenge0 and block every later challenge until a reload). */
 function resetActs(){
- $('acts').innerHTML='<button class="ghost" id="walkaway">'+esc((G.ch&&G.ch.leave)||'Walk away')+'</button><span class="note" id="micnote"></span>';
+ $('acts').innerHTML='<button class="ghost" id="walkaway">'+esc(G.multi?'Skip to next person':((G.ch&&G.ch.leave)||'Walk away'))+'</button><span class="note" id="micnote"></span>';
  $('walkaway').addEventListener('click',walkAway);
 }
 function multiNext(){
  var old=W.girls[W.sel];if(old){old.done=true;if(W.exit){old.c.g.visible=false;W.exit=null}}
  G.status='explore';G.end=null;G.busy=false;G.turn=0;G.hist=[];clockReset();W.face=false;W.speak=0;W.auto=null;W.herMode='idle';W.dance=0;G.engaged=false;
+ if(G.clk&&G.multi&&G.multi.carry){G.clk.left+=G.multi.carry;G.clk.total+=G.multi.carry;G.multi.carry=0;clockShow()}
  resetActs();
  ['comp','acts','timebox','hint'].forEach(function(i){$(i).hidden=true});$('timebar').style.width='100%';$('talk').classList.remove('on');
  $('log').innerHTML='<div class="pre"><b>Pick someone else.</b> Walk over to another person and tap Talk when you are close.</div>';
@@ -884,6 +885,7 @@ function finishChat(end){
 var walkAway=function(){
  if(G.status!=='talk'||G.busy)return;
  cancelMic();clockStop();
+ if(G.multi&&G.clk&&G.clk.left>0){G.multi.carry=(G.multi.carry||0)+G.clk.left;cueLine('You move on. The '+clockFmt(G.clk.left)+' left goes to your next conversation.')}
  if(G.turn===0){cueLine(G.ch.mode==='chat'?'You put the phone down.':G.ch.mode==='seated'?'You excuse yourself and step away.':'You nod, smile and head back into the room.');G.end='player_left';G.status='ended';herEnds('declined');}
  else{cueLine(G.ch.mode==='chat'?'You say goodnight and put the phone down.':G.ch.mode==='seated'?'You thank '+G.p.name+' and say goodbye.':'You thank '+G.p.name+' for the chat and step away.');G.end='player_left';G.status='ended';herEnds('declined')}
  $('comp').hidden=true;$('hint').hidden=true;

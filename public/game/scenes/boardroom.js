@@ -6,7 +6,7 @@ function chair(sc,x,z,ry){var g=new THREE.Group();g.position.set(x,0,z);g.rotati
  cy(g,.035,.4,0x8a8d95,0,.22,0);for(var k=0;k<5;k++){var a=k*1.2566;bx(g,.3,.03,.05,0x555961,Math.cos(a)*.15,.03,Math.sin(a)*.15).rotation.y=-a}return g}
 function guests(list){list.forEach(function(p,i){var c=makeChar(Object.assign(randLook((i+(p[4]||0))%2===0),{lod:"lo"}));c.seat=!!p[3];c.g.position.set(p[0],p[3]?-.45:0,p[1]);c.g.rotation.y=p[2];W.dyn.add(c.g);W.npcs.push({c:c,st:p[3]?pk(["idle","talk"]):"idle",t0:i*1.3})})}
 function cam(cx,cz,r,py,ty,a0){return function(){var a=(a0||0)+W.orb*.5;return {px:cx+Math.cos(a)*r,py:py,pz:cz+Math.sin(a)*r*.9,tx:cx,ty:ty||1.25,tz:cz}}}
-var RX=7,RZ=6,SP={x:1.7,z:-4.7};
+var RX=7,RZ=6,SP={x:0,z:-4.9};
 var SEATS_L=[-2.2,0,2.2],SEATS_R=[-2.2,2.2];
 function plant(sc,x,z){cy(sc,.28,.45,0xc9c2b4,x,.22,z);sp(sc,.45,0x3a7a48,x,.95,z);sp(sc,.32,0x4a8a54,x+.2,1.35,z+.1)}
 function build(){var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(0xbcd8ee);

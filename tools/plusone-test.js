@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
       console.log(i, JSON.stringify(lab)); 
       const else_ = await pg.$('#acts button:not(#see)'); const more = await pg.evaluate(() => { const b = Array.from(document.querySelectorAll('#acts button')).find(x => /someone else/i.test(x.textContent)); if (b) { b.click(); return true } return false });
       ok(more, 'offered someone else after person ' + i); await pg.waitForTimeout(1500);
-      ok(await pg.evaluate(() => document.getElementById('tmlab').textContent) === '5:00', 'clock reset to 5:00');
+      { const t = await pg.evaluate(() => document.getElementById('tmlab').textContent); const sec = (+t.split(':')[0]) * 60 + (+t.split(':')[1]); ok(sec > 300, 'skipped time carried over (clock ' + t + ')'); }
     }
   }
   console.log(errs.length ? errs.join('\n') : 'no page errors');

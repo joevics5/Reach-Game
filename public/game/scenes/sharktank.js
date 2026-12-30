@@ -10,15 +10,17 @@ function tree(sc,x,z,s,c){cy(sc,.12*s,1.6*s,0x6a4a2a,x,.8*s,z);sp(sc,.8*s,c||0x3
 
 var RX=7,RZ=6;
 var RX=7,RZ=6;
-function build(){var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(0x07080d);
- sc.add(new THREE.HemisphereLight(0x7a88c0,0x1a1a28,.55));
- [[-3,3,-3,0xff6a5a],[3,3,-3,0x5a9aff],[0,3.4,2,0xffffff]].forEach(function(p){var l=new THREE.PointLight(p[3],.9,12);l.position.set(p[0],p[1],p[2]);sc.add(l)});
- room(sc,RX,RZ,0x161a2a,0x1a1c26,0x0a0a10);
+function build(){var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(0x2a3358);
+ sc.add(new THREE.HemisphereLight(0xdfe6ff,0x6a6e8c,1.15));var dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(0,6,6);sc.add(dl);
+ [[-3,3,-3,0xff6a5a],[3,3,-3,0x5a9aff],[0,3.4,2,0xffffff]].forEach(function(p){var l=new THREE.PointLight(p[3],1.2,16);l.position.set(p[0],p[1],p[2]);sc.add(l)});
+ room(sc,RX,RZ,0x3a4a7a,0x3a3f58,0x2a2e48);
  // glossy floor ring and a gold star mark under the pitcher
  cy(sc,1.1,.03,0x2a2e44,0,.02,2.6);cy(sc,.5,.04,0xe8b830,0,.04,2.6);
  // investors' dais with five armchairs, backlit panels
- bx(sc,11,.3,2.4,0x20243a,0,.15,-RZ+1.7);for(var i=-2;i<=2;i++){bx(sc,1.3,.8,.7,0x6a1a1a+0x00020200*(i+2),i*2.1,.7,-RZ+1.9);bx(sc,.9,.3,.05,0xffd860,i*2.1,1.1,-RZ+1.52)}
- bx(sc,12,2.6,.1,0x23304a,0,1.7,-RZ+.1);for(var j=0;j<12;j++)bx(sc,.8,2.4,.05,j%2?0x2e3d5e:0x1f2a42,-5.5+j,1.7,-RZ+.2);
+ bx(sc,11,.3,2.4,0x4a5070,0,.15,-RZ+1.7);for(var i=-2;i<=2;i++){bx(sc,1.3,.8,.7,0x6a1a1a+0x00020200*(i+2),i*2.1,.7,-RZ+1.9);bx(sc,.9,.3,.05,0xffd860,i*2.1,1.1,-RZ+1.52)}
+ bx(sc,12,2.6,.1,0x3a4c78,0,1.7,-RZ+.1);for(var j=0;j<12;j++)bx(sc,.8,2.4,.05,j%2?0x4a5f94:0x37497a,-5.5+j,1.7,-RZ+.2);
+ var bn=tex(512,128,function(x,w,h){var g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#7a1020');g.addColorStop(.5,'#c8202e');g.addColorStop(1,'#7a1020');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='#ffd860';x.lineWidth=6;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#ffd860';x.textAlign='center';x.font='800 58px Arial Black,Arial';x.fillText("THE LIONS' DEN",w/2,66);x.font='600 22px Arial';x.fillStyle='#fff';x.fillText('PITCH NIGHT  *  FIVE INVESTORS  *  ONE DEAL',w/2,104)},1,1);
+ mesh(sc,new THREE.PlaneGeometry(7,1.75),new THREE.MeshBasicMaterial({map:bn}),0,2.75,-RZ+.3);
  // cameras
  [[-5,-0.5],[5,0.5]].forEach(function(p){bx(sc,.6,.5,.9,0x111,p[0],1.3,p[1]);cy(sc,.04,1.1,0x222,p[0],.55,p[1]);sp(sc,.06,0xff2020,p[0],1.6,p[1]+.45)});
  obst.push({t:"b",x1:-5.5,x2:5.5,z1:-RZ,z2:-RZ+2.9});

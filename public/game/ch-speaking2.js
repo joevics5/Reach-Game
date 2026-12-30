@@ -10,7 +10,7 @@ var CASES_TV={
  'Nina Cho, teen inventor':{show:'Nina Cho, young inventor',ai:'THE GUEST TONIGHT: the player appears as Nina Cho, 22, who invented a low-cost water filter now used in 14 countries. Hook: she built the first one in a garage at 17. Interesting detail: she still repairs bikes for fun.'}
 };
 
-R.add('speaking',C('Campaign Speech','Town hall',2,'Defend your project in a campaign speech and win the hall over.',{scene:'campaignhall',
+R.add('speaking',C('Win Votes With a Campaign Speech','Town hall',2,'Defend your project in a campaign speech and win the hall over.',{scene:'campaignhall',
  speech:{parts:["Good evening, neighbours. I'm here to ask for your support for one idea: turning the empty lot on Elm Street into a community garden and play space. I know the questions. Who will pay for it, who will look after it, and why this, why now? I'll answer every one of them tonight.",
   "The lot has sat empty for nine years. Last summer, forty of us cleared it in a single Saturday, and by evening there were children playing where there had been broken glass. The cost is $60,000, and a third of that is already pledged by local businesses. Volunteers will run it, and the council will only pay for the water and the insurance.",
   "Some of you worry about noise and parking. So the garden closes at dusk, and we've asked the council to add four spaces on the side street. This is our chance to build something that belongs to all of us. I'm asking for your vote, and for your hands on a spade. Thank you."]},
@@ -35,7 +35,7 @@ R.add('speaking',C('Campaign Speech','Town hall',2,'Defend your project in a cam
  openCue:function(p){return 'Mr Alvarez folds his arms and gives you a small nod.'},timeoutCue:function(p){return 'The chair taps his watch: the meeting must move on.'},
  cast:{n:1},go:'Walk to the podium',placeholder:'Give your speech',leave:'Step away'}));
 
-R.add('speaking',C('The TV Interview','TV studio',2,'Get interviewed on TV by an interviewer and win over the studio audience.',{scene:'tvstudio',cases:CASES_TV,inputs:[CI('Who you are tonight','Pick the guest you will be interviewed as, or write your own: name, job and what you are there to talk about.',CASES_TV)],caseLead:'Tonight you are',
+R.add('speaking',C('Impress on Live TV','TV studio',2,'Get interviewed on TV by an interviewer and win over the studio audience.',{scene:'tvstudio',cases:CASES_TV,inputs:[CI('Who you are tonight','Pick the guest you will be interviewed as, or write your own: name, job and what you are there to talk about.',CASES_TV)],caseLead:'Tonight you are',
  walkTitle:'Take your seat',talkLabel:'Sit and begin',walk:'Walk to the armchair opposite the presenter and tap Talk when you are ready for the cameras.',
  group:{lead:true,speak:'flow',open:false,flow:{skipIntro:true,total:8,followUp:false,closing:false,introCue:'You are live. The presenter will ask you eight questions, one at a time. Answer each in turn.'},
   leadRole:'presenter',leadWho:'The presenter: warm but probing, wants a good story and a straight answer.',leadRates:true,labels:{yes:'Impressed',no:'Not convinced'},scoreHelp:'how impressed you are with this guest, 0 to 100',
@@ -81,7 +81,7 @@ R.add('speaking',C('The Storyteller','Campfire',2,'Tell an interesting story to 
  openCue:function(p){return 'Tomas leans forward with his elbows on his knees.'},timeoutCue:function(p){return 'The fire is burning low and people start to yawn.'},
  cast:{n:1},go:'Walk to the fire',placeholder:'Tell your story',leave:'Sit down'}));
 /* Rally the Vote: moved here from Friendship (the old Club President voting structure). A speech to a hall of 12 voters who each vote on how convincing it was. */
-R.add('speaking',C('Rally the Vote','Community hall',2,'Give a speech urging people to support your cause. Twelve voters in the hall each vote on how convincing you were.',{scene:'rallyhall',
+R.add('speaking',C('Rally Voters to Your Cause','Community hall',2,'Give a speech urging people to support your cause. Twelve voters in the hall each vote on how convincing you were.',{scene:'rallyhall',
  walkTitle:'Take the podium',talkLabel:'Begin',walk:'Walk up to the podium and tap Talk when you are ready to speak.',
  group:{lead:true,speak:'flow',open:false,flow:{ask:false,parts:3,closing:false,introCue:'Make your case. You can send it in up to three parts; tap Finish speech when you are done.',introPlaceholder:'Your speech...',reactCue:'The hall listens.'},
   scene:'A community meeting where local people vote on whether to back a cause. The player names the cause and asks for support; if they do not say what it is, the hall wonders.',
