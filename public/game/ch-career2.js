@@ -6,7 +6,7 @@ var how1={won:'the goal was reached',declined:'it ended without the goal being r
 /* ---------- 1. The Workplace Disagreement ---------- */
 var SK_MEDIATE=[['listening','Listening to both sides'],['neutrality','Staying neutral'],['clarity','Clarity'],['problem','Problem solving'],['composure','Composure'],['agreement','Reaching agreement']];
 R.add('career',C('The Workplace Disagreement','Meeting room',3,'Listen to both sides, settle the disagreement amicably and get them to agree on a practical way forward.',{
- scene:'meetingroom',mode:'seated',picker:{me:true,target:false},maxT:12,skills:SK_MEDIATE,
+ hide:true,scene:'meetingroom',mode:'seated',picker:{me:true,target:false},maxT:12,skills:SK_MEDIATE,
  group:{lead:true,speak:'rotate',open:true,openTask:'state your case in one or two sentences, as the person who wants the project launched next week',
   scene:'A meeting room at work. Two members of the player\'s team, Daniel and Michael, are arguing about a project. Daniel wants to launch the product next week. Michael believes it needs another month of testing. Both insist they are right and the disagreement is affecting the team. The player has called them in to settle it. Each of them speaks in turn and answers the other as well as the player.',
   rubric:'do you genuinely agree to the way forward the player proposed (yes) or not (no)',rateIntro:'You are one of the two people in the disagreement and you heard the whole meeting.',
@@ -32,7 +32,7 @@ R.add('career',C('The Workplace Disagreement','Meeting room',3,'Listen to both s
 
 /* ---------- 2. The Delegation Challenge ---------- */
 R.add('career',C('The Delegation Challenge','Open-plan office',3,'Persuade Jessica to take ownership of the report without creating resentment.',{
- scene:'teamdesk',mode:'seated',picker:{me:true,target:false},maxT:12,skills:[['opening','Opening'],['listening','Listening'],['framing','Framing the ask'],['respect','Respect'],['persuasion','Persuasion'],['ownership','Getting ownership'],['composure','Composure']],
+ hide:true,scene:'teamdesk',mode:'seated',picker:{me:true,target:false},maxT:12,skills:[['opening','Opening'],['listening','Listening'],['framing','Framing the ask'],['respect','Respect'],['persuasion','Persuasion'],['ownership','Getting ownership'],['composure','Composure']],
  ai:work({
   who:'Jessica, an experienced employee at Crestview Solutions who refuses to prepare the weekly client report because she believes it is not part of her duties. The player is your team supervisor',
   scene:'SCENE: The open-plan office at Crestview Solutions, mid-afternoon on Thursday. You are at your desk. Your supervisor (the player) has come over to talk about the weekly client report, which you have said is not your job. You are skilled, you have done more than your share for years and you are wary of being handed extra work without recognition.',
@@ -63,7 +63,7 @@ NW.win='Set "won" only when you give the player your phone number willingly, bec
 NW.extra='This is a professional networking conversation: warm but businesslike, no flirting. You like people who are curious about what you do, offer something useful, and listen. You dislike a hard sell, name-dropping and being treated as a stepping stone.';
 NW.hidden=function(p){return 'Hidden facts about '+p.name+': '+p.circ+'. They give a number only when the conversation feels mutual and useful. Likes: '+p.likes.join('; ')+'. Dislikes: '+p.offs.join('; ')+'. The player needed phone numbers from three different people.'};
 R.add('career',C('Networking Event','Business mixer',3,'Approach, initiate contact and get the phone number of 3 persons.',{
- scene:'rooftop',mode:'approach',picker:{me:true,target:true},custom:true,maxT:8,cast:{n:8},multi:{need:3,label:'Numbers'},skills:[['openers','Openers'],['curiosity','Curiosity'],['value','Offering value'],['listening','Listening'],['followup','Asking for contact'],['respect','Respecting a no'],['composure','Composure']],ai:NW,
+ hide:true,scene:'rooftop',mode:'approach',picker:{me:true,target:true},custom:true,maxT:8,cast:{n:8},multi:{need:3,label:'Numbers'},skills:[['openers','Openers'],['curiosity','Curiosity'],['value','Offering value'],['listening','Listening'],['followup','Asking for contact'],['respect','Respecting a no'],['composure','Composure']],ai:NW,
  situation:'You are at a networking event on a hotel rooftop. About eight people are mingling with drinks, each on their own or waiting for someone. You need to approach people, start a conversation and leave with the phone numbers of three of them.',
  chat:{name:'Skyline Mixer',sub:'Thursday evening. Rooftop reception.',who:'At the event'},
  pre:'You step out onto the rooftop. Eight people are around the deck, some alone and some looking for someone to talk to. Walk up to whoever you like, tap Talk, and when a conversation ends choose someone else.',

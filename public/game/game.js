@@ -188,7 +188,7 @@ function show(name){
  ['dash','list','brief','play','review','settings'].forEach(function(s){$('s-'+s).hidden=(s!==name)});
  var b=$('back');b.hidden=(name==='dash'||name==='review'||(name==='play'&&!(G.ch&&G.ch.mode==='chat')));
  $('gear').hidden=(name==='play'||name==='settings');$('avbtn').hidden=(name==='play'||name==='settings');$('pause').hidden=(name!=='play');
- if(window.ReachAmbience){var am=$('amb');am.hidden=(name!=='play'||!(G.ch&&G.ch.scene));am.textContent='Sound: '+(ReachAmbience.enabled()?'on':'off');if(name==='play'&&G.ch&&G.ch.scene)ReachAmbience.play(G.ch.scene,G.ch.cat+':'+G.ch.id);else ReachAmbience.stop()}
+ if(window.ReachAmbience){var am=$('amb');am.hidden=true;am.textContent='Sound: '+(ReachAmbience.enabled()?'on':'off');if(name==='play'&&G.ch&&G.ch.scene)ReachAmbience.play(G.ch.scene,G.ch.cat+':'+G.ch.id);else ReachAmbience.stop()}
  if(name==='play'&&!(G.ch&&G.ch.mode==='chat')){startRender();resize()}else stopRender();
  window.scrollTo(0,0);
 }
@@ -214,14 +214,24 @@ async function leavePlay(){
 }
 $('sback').addEventListener('click',leavePlay);
 /* ---------- settings ---------- */
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function applyJoy(){document.body.classList.toggle('joyleft',lsGet('reach-joy','right')==='left')}
+G.me=lsGet('reach-me','man')==='woman'?'woman':'man';applyJoy();
 function renderSettings(){
  var st=window.ReachAI.load(),opts=window.ReachAI.MODELS.map(function(m){return '<option value="'+m+'">'}).join('');
- $('settings').innerHTML='<div><div class="eyebrow">Settings</div><h1>AI connection</h1><p class="lede">Conversations and reviews are written by Gemini using your own API key. The key is saved only in this browser and is sent only to Google.</p></div>'+
+ $('settings').innerHTML='<div><div class="eyebrow">Settings</div><h1>Game settings</h1></div>'+
+ '<div class="box"><h3>You are</h3><div class="seg" id="gs-me"><button data-v="man">A man</button><button data-v="woman">A woman</button></div><p class="note">Used in every challenge. A saved Avatar overrides it.</p><h3 style="margin-top:12px">Sound</h3><div class="seg" id="gs-snd"><button data-v="on">On</button><button data-v="off">Off</button></div><h3 style="margin-top:12px">Joystick</h3><div class="seg" id="gs-joy"><button data-v="left">Left</button><button data-v="right">Right</button></div></div>'+
+ '<div><h1 style="margin-top:8px">AI connection</h1><p class="lede">Conversations and reviews are written by Gemini using your own API key. The key is saved only in this browser and is sent only to Google.</p></div>'+
  '<div class="box"><h3>Gemini API key</h3><input class="fld" id="st-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key (starts with AIza...)" value="'+esc(st.key)+'"><label class="chk"><input type="checkbox" id="st-show"> Show key</label>'+
  '<p class="note">Get a free key at aistudio.google.com/apikey. Without a key the game uses demo replies.</p></div>'+
  '<div class="box"><h3>Models</h3><label class="lbl" for="st-q">Character replies (fast)</label><input class="fld" id="st-q" list="st-models" value="'+esc(st.quick)+'"><label class="lbl" for="st-r">End-of-challenge review (smarter)</label><input class="fld" id="st-r" list="st-models" value="'+esc(st.review)+'"><datalist id="st-models">'+opts+'</datalist>'+
  '<p class="note">Pick from the list or type any model ID.</p></div>'+
  '<div class="btns"><button class="cta" id="st-save">Save</button><button class="ghost" id="st-test">Test connection</button><button class="ghost" id="st-clear">Remove key</button></div><div class="note" id="st-msg" aria-live="polite"></div>';
+ function gseg(id,cur,fn){var el=$(id);function mark(v){el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))})}mark(cur);el.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){mark(b.dataset.v);fn(b.dataset.v)})})}
+ gseg('gs-me',G.me,function(v){G.me=v;lsSet('reach-me',v)});
+ gseg('gs-snd',(window.ReachAmbience&&ReachAmbience.enabled())?'on':'off',function(v){if(window.ReachAmbience&&ReachAmbience.enabled()!==(v==='on'))ReachAmbience.toggle()});
+ gseg('gs-joy',lsGet('reach-joy','right'),function(v){lsSet('reach-joy',v);applyJoy()});
  function msg(t,ok){var m=$('st-msg');m.textContent=t;m.style.color=ok===true?'var(--good)':ok===false?'var(--bad)':''}
  function read(){return {key:$('st-key').value.trim(),quick:$('st-q').value.trim()||'gemini-3.5-flash-lite',review:$('st-r').value.trim()||'gemini-3.8-flash'}}
  $('st-show').addEventListener('change',function(){$('st-key').type=this.checked?'text':'password'});
@@ -267,7 +277,7 @@ function openBrief(id){
  $('brief').innerHTML='<button class="ghost" id="bk" style="align-self:flex-start">\u2039 Back to '+esc(CATS[G.cat].name)+'</button>'+'<div><div class="eyebrow">'+CATS[G.cat].name+' / '+('0'+(vis(G.cat).indexOf(x0)+1)).slice(-2)+'</div><h1 id="b-t">'+esc(x.t)+'</h1></div>'+
  '<div class="box"><h3>The situation</h3><p id="b-s">'+esc(x.situation||x.goal)+'</p></div>'+
  '<div class="box"><h3>Your goal</h3><p><span id="b-g">'+esc(x.goal)+'</span> You get there by talking. Nobody will tell you what to say.</p></div>'+
- '<div class="box"><h3>You are</h3><div class="seg" id="sg-me"><button data-v="man">A man</button><button data-v="woman">A woman</button></div>'+((x0.persona&&!x0.by)?'</div>':'<h3 style="margin-top:12px">'+(x.mode==='seated'?'You are meeting':'You are approaching')+'</h3><div class="seg" id="sg-t"><button data-v="woman">A woman</button><button data-v="man">A man</button></div><p class="note" style="margin-top:8px">Their personality, reactions and way of talking change with who you pick. Each attempt is a different person in a different mood.</p></div>')+
+ '<div class="box"><h3>You are</h3><p class="note" id="me-note">Playing as '+(G.me==='woman'?'a woman':'a man')+'. Change this in Settings; it applies to every challenge.</p>'+((x0.persona&&!x0.by)?'</div>':'<h3 style="margin-top:12px">'+(x.mode==='seated'?'You are meeting':'You are approaching')+'</h3><div class="seg" id="sg-t"><button data-v="woman">A woman</button><button data-v="man">A man</button></div><p class="note" style="margin-top:8px">Their personality, reactions and way of talking change with who you pick. Each attempt is a different person in a different mood.</p></div>')+
  '<div class="box"><div class="tog"><button class="sw" id="sw" role="switch" aria-checked="false" aria-labelledby="swl"></button><div><b id="swl">Guide Mode</b><p class="note">A coach gives hints about timing and tone, and a mood ring shows how they feel. It does not write your lines.<br><b class="warn">Locked once you start. You cannot switch it mid-conversation.</b></p></div></div></div>'+
  (x.custom?'<div class="box"><h3>A name for tonight <span class="note">(optional)</span></h3><p class="note">Give '+(x.cast&&x.cast.n>1?'one of the people here':'the person you meet')+' a name of your choice. It is only a name: the person is fictional'+(x.cast&&x.cast.n>1?', and the game picks who gets it':'')+'. It is not saved.</p><input class="fld" id="nm" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Leave blank to be surprised"></div>':'')+
  (x.inputs?x.inputs.map(function(f){
@@ -282,10 +292,10 @@ function openBrief(id){
  '<button class="cta" id="go"'+(hasAI?'':' disabled')+'>Take the challenge</button>';
  function seg(id,key){var el=$(id);if(!el)return;el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(G[key]===b.dataset.v));b.addEventListener('click',function(){G[key]=b.dataset.v;el.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-pressed',String(G[key]===q.dataset.v))})})})}
  var sv=window.ReachCreator&&ReachCreator.saved();if(sv)G.me=sv.woman?'woman':'man';
- seg('sg-me','me');seg('sg-t','target');
+ seg('sg-t','target');
  (function(){var cs=$('in_case_sel'),cd=$('casedesc');if(!cs||!cd)return;function up(){var c=x.cases[cs.value];cd.textContent=c?c.show:(cs.value==='__other'?'Describe your own in the box below. The more specific you are (numbers, goal, who it is for), the more realistic the questions.':'')}cs.addEventListener('change',up);up()})();
  if($('sg-t'))$('sg-t').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){if(x0.inputs){var g0=G.guide;openBrief(G.id);if(g0){G.guide=true;$('sw').setAttribute('aria-checked','true')}return}var y=resolveCh(x0,G.target);$('b-t').textContent=y.t;$('b-s').textContent=y.situation||y.goal;$('b-g').textContent=y.goal})});
- if(sv){$('sg-me').querySelectorAll('button').forEach(function(b){b.disabled=true});$('sg-me').insertAdjacentHTML('afterend','<p class="note" style="margin-top:6px">You are playing as your saved avatar. Change it with Avatar at the top.</p>')}
+ if(sv)$('me-note').textContent='Playing as your saved avatar. Change it with Avatar at the top.';
  if($('sg-sp')){G.spMode='given';seg('sg-sp','spMode');$('sg-sp').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){$('spgiven').hidden=G.spMode!=='given';$('spown').hidden=G.spMode!=='own'})})}
  (x.inputs||[]).forEach(function(f){var rs=$('in_'+f.id+'_sel');if(rs&&f.other)rs.addEventListener('change',function(){$('in_'+f.id).hidden=rs.value!=='__other'})});
  G.guide=false;$('sw').addEventListener('click',function(){G.guide=!G.guide;this.setAttribute('aria-checked',String(G.guide))});
@@ -514,7 +524,7 @@ function buildGroup(){
  var g=G.ch&&G.ch.group;G.grp=null;G.panel=null;if(!g)return;
  var lead={id:'lead',name:G.p.name,gender:G.p.gender,age:G.p.age,job:G.p.job,role:g.leadRole||'',who:g.leadWho||'',bio:G.p.bio||'',talks:true,rates:g.leadRates!==false,lead:true};
  G.grp={cfg:g,lead:lead,agents:[lead],gh:[],roundsWon:0,roundLog:[],ph:{phase:'intro',queue:[],stage:'q',cur:null}};
- if(g.flow){var nt=(g.agents||[]).filter(function(a){return a.talks!==false}).length+1;G.maxT=g.flow.total||g.flow.parts||(2+nt*2)}
+ if(g.flow){var nt=(g.agents||[]).filter(function(a){return a.talks!==false}).length+1;G.maxT=g.flow.total||g.flow.parts||(2+nt*2);if(g.flow.thenAsk)G.maxT=(g.flow.parts||3)+nt}
 }
 function sexOf(n){return n.c.spec&&n.c.spec.sex==='f'?'woman':'man'}
 /* Gives the named agents and the audience a body: they take over people the scene already placed. */
@@ -662,12 +672,12 @@ async function flowTurn(txt,tp){
  var gp=G.grp,g=gp.cfg,F=g.flow,ph=gp.ph;
  gp.gh.push({who:'player',text:txt});updateTime();
  G.notes.push({u:txt,say:'',cue:'',tag:'other',quality:'ok',note:ph.phase});
- if(ph.phase==='intro'&&F.ask===false){ /* a speech: up to F.parts messages, then the room rates it */
+ if(ph.phase==='intro'&&(F.ask===false||F.thenAsk)){ /* a speech: up to F.parts messages, then the room rates it */
   ph.parts=(ph.parts||0)+1;tp.remove();var pb=$('part'+(ph.parts-1));if(pb){var bt=pb.querySelector('button');if(bt)bt.remove()}
-  if(ph.parts>=(G.speechParts?G.speechParts.length:F.parts))return groupFinish();
+  if(ph.parts>=(G.speechParts?G.speechParts.length:F.parts))return F.thenAsk?flowToAsk():groupFinish();
   if(G.speechParts)showPart(ph.parts);
   cueLine(F.reactCue||'The room listens.');
-  if(!$('finsp')){var fb=document.createElement('button');fb.id='finsp';fb.className='cta';fb.textContent='Finish speech';fb.style.flex='1';$('acts').hidden=false;$('acts').insertBefore(fb,$('acts').firstChild);fb.addEventListener('click',function(){if(G.busy)return;fb.remove();G.busy=true;groupFinish()})}
+  if(!$('finsp')){var fb=document.createElement('button');fb.id='finsp';fb.className='cta';fb.textContent='Finish speech';fb.style.flex='1';$('acts').hidden=false;$('acts').insertBefore(fb,$('acts').firstChild);fb.addEventListener('click',function(){if(G.busy)return;fb.remove();G.busy=true;F.thenAsk?flowToAsk():groupFinish()})}
   inputOn(true);return;
  }
  if(ph.phase==='intro'){
@@ -681,6 +691,10 @@ async function flowTurn(txt,tp){
  }
  if(ph.phase==='close'){tp.remove();$('skipcl')&&$('skipcl').remove();return groupFinish()}
 }
+/* a speech first, then questions one by one (Campaign Speech): flow.thenAsk */
+function flowToAsk(){var gp=G.grp,F=gp.cfg.flow,ph=gp.ph;var fb=$('finsp');if(fb)fb.remove();var pb=$('acts');
+ ph.queue=shuf(gp.agents.filter(function(a){return a.talks}));ph.phase='ask';ph.stage='q';
+ cueLine(F.askCue||'Questions: each person may ask one question.');return flowNext(null)}
 async function flowNext(tp){
  var gp=G.grp,F=gp.cfg.flow,ph=gp.ph;
  if(!ph.queue.length){
@@ -756,6 +770,7 @@ async function groupFinish(){
  tp.remove();
  var won=ReachGroup.decide(g.rule,res);
  G.panel={kind:'room',res:res,rule:g.rule,rubric:g.rubric,total:raters.length,labels:g.labels};
+ if(g.showTotal&&res.avg!=null)cueLine('Total score from the '+res.ratings.length+' raters: '+res.avg+'%');
  if(g.names){var vv=revealVerdicts(res,g.labels);vv.forEach(function(t){cueLine(t)});await new Promise(function(r){setTimeout(r,3500)})}
  if(g.names&&window.ReachAmbience&&ReachAmbience.react)try{ReachAmbience.react(won?'applause':'murmur')}catch(e){}
  cueLine(res.yes+' of '+(res.yes+res.no)+' said '+(g.labels&&g.labels.yes?g.labels.yes.toLowerCase():'yes')+(res.absent?' ('+res.absent+' could not be reached)':'')+'.');

@@ -23,16 +23,16 @@ function build(){var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(
  [-4,0,4].forEach(function(z,i){bx(sc,.04,1.1,.8,[0xcfe8d0,0xf2d6c0,0xd0dcf2][i],-RX+.03,1.9,z)});
  [-5.8,5.8].forEach(function(x){cy(sc,.03,3,0x777777,x,1.5,-RZ+3.2);bx(sc,.8,.5,.02,x<0?0xd94a3a:0x1d4e89,x+.4,2.7,-RZ+3.2)});
  // the lead's chair, beside the stage
- chair(sc,-3.9,-5.6,Math.PI/2,0x5a4a3a);
+ chair(sc,-3.9,-5.6,.3,0x5a4a3a);
  // folding chairs in rows
  for(var r=0;r<5;r++)for(var c=-4;c<=4;c++)chair(sc,c*1.05,1+r*1.3,Math.PI,0x40485a);
  obst.push({t:"b",x1:-5,x2:5,z1:.4,z2:6.6});
  return {scene:sc,obst:obst}}
 function setup(){
  K.player(0,-5.3,0,0);
- K.person(G.cast[0],{x:-3.9,y:-.45,z:-5.6,h:Math.PI/2,seat:1,st:"idle"});
+ K.person(G.cast[0],{x:-3.9,y:-.45,z:-5.6,h:.3,seat:1,st:"idle"});
  var g=[];for(var r=0;r<4;r++)for(var c=-4;c<=4;c++)if(Math.random()<.72)g.push([c*1.05,1+r*1.3,Math.PI,1,r]);
  guests(g);
 }
-K.scenes.reg("campaignhall",{start:{x:6.8,z:7,h:Math.PI},rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-2.2,4.6,2.4,1.3,-1.3),talkLimitZ:-2.5});
+K.scenes.reg("campaignhall",{side:true,start:{x:6.8,z:7,h:Math.PI},rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-2.2,4.6,2.4,1.3,-1.3),talkLimitZ:-2.5});
 })();

@@ -3,11 +3,11 @@
 var K=window.ReachKit,W=K.W,G=K.G,bx=K.bx,cy=K.cy,sp=K.sp,mesh=K.mesh,M=K.M,MB=K.MB,tex=K.tex,V=K.V,makeChar=K.makeChar,randLook=K.randLook,pk=K.pk;
 var RX=6,RZ=5.2,C={x:1.2,z:0};
 function build(){
- var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(0xffe9a8);
- sc.add(new THREE.HemisphereLight(0xfff6d8,0xc9a35a,1.05));var d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(-3,6,5);sc.add(d);
+ var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(0xdff3f2);
+ sc.add(new THREE.HemisphereLight(0xffffff,0xb89a72,1.05));var d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(-3,6,5);sc.add(d);
  var floor=tex(64,64,function(x,w,h){x.fillStyle='#e9c488';x.fillRect(0,0,w,h);for(var i=0;i<8;i++){x.fillStyle=i%2?'rgba(0,0,0,.06)':'rgba(255,255,255,.1)';x.fillRect(0,i*8,w,8);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,i*8,w,1)}},6,5);
  var fl=new THREE.Mesh(new THREE.PlaneGeometry(RX*2,RZ*2),new THREE.MeshLambertMaterial({map:floor}));fl.rotation.x=-Math.PI/2;sc.add(fl);
- var lime=M(0x8fd13a),yel=M(0xffd23f);bx(sc,RX*2,4,.3,0,0,2,-RZ-.15,lime);bx(sc,.3,4,RZ*2,0,-RX-.15,2,0,yel);bx(sc,.3,4,RZ*2,0,RX+.15,2,0,yel);bx(sc,RX*2,.2,RZ*2,0,0,4.05,0,M(0xfff3cf));
+ var lime=M(0x2fa89b),yel=M(0xfaf1e0);bx(sc,RX*2,4,.3,0,0,2,-RZ-.15,lime);bx(sc,.3,4,RZ*2,0,-RX-.15,2,0,yel);bx(sc,.3,4,RZ*2,0,RX+.15,2,0,yel);bx(sc,RX*2,.2,RZ*2,0,0,4.05,0,M(0xffffff)),bx(sc,RX*2,.12,.12,0xe8743a,0,3.6,-RZ+.1),bx(sc,.12,.12,RZ*2,0xe8743a,-RX+.1,3.6,0),bx(sc,.12,.12,RZ*2,0xe8743a,RX-.1,3.6,0);
  // front wall is a big window with daylight and a street
  var street=tex(256,128,function(x,w,h){var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#7fc4ff');g.addColorStop(1,'#fff3c8');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#d4a373';x.fillRect(0,h-26,w,26);for(var i=0;i<6;i++){x.fillStyle='hsl('+(i*50)+',45%,62%)';x.fillRect(i*44,h-70-((i*17)%24),38,50)}},1,1);
  bx(sc,RX*2,4,.3,0,0,2,RZ+.15,M(0xfff3cf));mesh(sc,new THREE.PlaneGeometry(RX*2-1,2.6),new THREE.MeshBasicMaterial({map:street}),0,2.1,RZ-.02).rotation.y=Math.PI;
@@ -23,7 +23,7 @@ function build(){
  mesh(sc,new THREE.PlaneGeometry(3,1.5),new THREE.MeshBasicMaterial({map:ban}),-3,2.2,-RZ+.1);
  obst.push({t:'c',x:-3.0,z:1.2,r:.9});
  // counter with till and a bottle rack
- bx(sc,2.6,1.05,.8,0xfff3cf,C.x,.52,C.z);bx(sc,2.7,.07,.9,0x8fd13a,C.x,1.07,C.z);bx(sc,.4,.3,.3,0x222,C.x+.8,1.28,C.z);
+ bx(sc,2.6,1.05,.8,0xfff3cf,C.x,.52,C.z);bx(sc,2.7,.07,.9,0xe8743a,C.x,1.07,C.z);bx(sc,.4,.3,.3,0x222,C.x+.8,1.28,C.z);
  for(var i=0;i<4;i++)cy(sc,.07,.3,0x8fd13a,C.x-.9+i*.2,1.26,C.z-.1);
  obst.push({t:'b',x1:C.x-1.4,x2:C.x+1.4,z1:C.z-.45,z2:C.z+.45});
  // a stool and plants

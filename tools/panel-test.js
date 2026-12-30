@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 900, height: 700 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://localhost:3111/?all=1', { waitUntil: 'load' }); await pg.waitForTimeout(3500);
-  await pg.evaluate(() => document.querySelector('.card[data-cat="startup"]').click()); await pg.waitForTimeout(300);
+  const cat = process.argv[3] || 'startup'; await pg.evaluate(c => document.querySelector('.card[data-cat="' + c + '"]').click(), cat); await pg.waitForTimeout(300);
   await pg.evaluate(t => Array.from(document.querySelectorAll('.row')).find(x => x.textContent.includes(t)).click(), title);
   await pg.evaluate(() => { document.getElementById('adult').checked = true; document.getElementById('go').click() }); await pg.waitForTimeout(5000);
   for (let k = 0; k < 30 && (await pg.evaluate(() => __FW.G.status)) === 'explore'; k++) {
@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     if (near) { await pg.evaluate(() => document.getElementById('talk').click()); break } await pg.waitForTimeout(500);
   }
   await pg.waitForTimeout(3000);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 30; i++) {
     const st = await pg.evaluate(() => __FW.G.status); if (st !== 'talk') break;
     const dis = await pg.evaluate(() => document.getElementById('send').disabled || document.getElementById('msg').disabled);
     if (!dis) { await pg.fill('#msg', 'We make a solid product, sales are growing 20% a month, and I am asking for a fair deal.'); await pg.click('#send') }
