@@ -291,7 +291,7 @@ function openBrief(id){
   else if(f.area)h+='<textarea class="fld" id="in_'+f.id+'" rows="5" maxlength="'+(f.max||4000)+'" placeholder="'+esc(f.ph||'')+'" style="width:100%;resize:vertical"></textarea>';
   else h+='<input class="fld" id="in_'+f.id+'" maxlength="'+(f.max||80)+'" autocomplete="off" placeholder="'+esc(f.ph||'')+'" value="'+esc(f.def||'')+'">';
   return h+'</div>'}).join(''):'')+
- (x.speech?'<div class="box"><h3>Your speech</h3><p class="note">Use the speech provided (it appears on screen while you speak, a part at a time), or use your own. You can always type something different as you go.</p><div class="seg" id="sg-sp"><button data-v="given">Use the speech provided</button><button data-v="own">Use my own</button></div><p id="spgiven" class="note" style="white-space:pre-wrap;margin-top:10px">'+esc(x.speech.parts.join('\n\n'))+'</p><div id="spown" hidden style="margin-top:10px"><textarea class="fld" id="sptxt" rows="8" maxlength="6000" placeholder="Paste or write your speech here. Leave it blank to speak off the cuff." style="width:100%;resize:vertical"></textarea></div></div>':'')+
+ (x.speech?'<div class="box"><h3>Your speech</h3><p class="note">You say it yourself, by voice or by typing, a sentence or two at a time. The room reacts as you go: laughter, applause, murmurs. A suggested speech is shown below and appears on screen one sentence at a time while you speak, if you want to follow it. You can always say your own words instead.</p><p id="spgiven" class="note" style="white-space:pre-wrap;margin-top:10px">'+esc(x.speech.parts.join('\n\n'))+'</p></div>':'')+
  '<label class="chk"><input type="checkbox" id="adult"> <span>I am 18 or older. Conversations are PG-13 and the characters are adults.</span></label>'+
  (hasAI?'<p class="note">Conversations are written by '+esc(window.ReachAI.label())+'. '+(window.ReachAI.active()?'':'Add a Gemini key in Settings for real conversations. ')+'</p>':'<p class="note warn">The AI conversation is not available, so this challenge cannot start.</p>')+
  '<button class="cta" id="go"'+(hasAI?'':' disabled')+'>Take the challenge</button>';
@@ -378,9 +378,8 @@ async function startChallenge0(tok){
  if(ch.cases){var cv=G.inputs['case'],cs=ch.cases[cv];if(cs){G.caseText=cs.ai;G.caseShow=cs.show||cv}else if(cv){G.caseText=(ch.caseOwn||'The player brings their own case, described by the player as: {x}. Treat it as their real situation, ask for any details you need, and judge it on its merits.').replace('{x}',cv);G.caseShow=cv}}
  if(G.inputs.role===''&&!G.inputs.cv&&ch.inputs){var rf=ch.inputs.filter(function(f){return f.id==='role'})[0];if(rf)G.inputs.role=rf.def||''}
  G.speechParts=null;
- if(ch.speech){var own=(($('sptxt')||{}).value||'').trim();
-  if(G.spMode==='given')G.speechParts=ch.speech.parts.slice();
-  else if(own)G.speechParts=splitSpeech(own,3)}
+ if(ch.speech){
+  G.speechParts=sentencesOf(ch.speech.parts)}
  var nmEl=$('nm'),custom=ch.custom?cleanName(nmEl&&nmEl.value):'';if(nmEl)nmEl.value='';
  if(custom){
   var pick=G.cast[Math.floor(Math.random()*G.cast.length)],old=pick.name;
@@ -421,12 +420,32 @@ function splitSpeech(t,max){
  while(parts.length>max){var l=parts.pop();parts[parts.length-1]+='\n\n'+l}
  return parts.map(function(p){return p.slice(0,2500)});
 }
+function sentencesOf(parts){
+ var all=parts.join(' ').replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["']?\s*/g)||[parts.join(' ')],out=[];
+ all.forEach(function(x){x=x.trim();if(out.length&&out[out.length-1].length<28)out[out.length-1]+=' '+x;else out.push(x)});
+ return out;
+}
+/* the next sentence of the suggested speech, shown as a prompt only: the player has to say or type it (or say their own words) */
 function showPart(i){
- var gp=G.grp,sp=G.speechParts;if(!sp||i>=sp.length)return;
+ var sp=G.speechParts;if(!sp||i>=sp.length)return;
+ var old=$('part'+(i-1));if(old)old.remove();
  var d=document.createElement('div');d.className='pre';d.id='part'+i;
- d.innerHTML='<b>Your speech, part '+(i+1)+' of '+sp.length+'</b><div style="white-space:pre-wrap;margin:6px 0 10px;font-style:normal">'+esc(sp[i])+'</div><button class="cta" style="width:100%">Say this part</button>';
- d.querySelector('button').addEventListener('click',function(){if(G.busy)return;$('msg').value=sp[i];autoGrow();$('send').click()});
+ d.innerHTML='<b>Your next line ('+(i+1)+' of '+sp.length+')</b><div style="white-space:pre-wrap;margin:6px 0 2px;font-style:normal">'+esc(sp[i])+'</div>';
  $('log').appendChild(d);scrollLog();
+}
+/* the room reacts to each line as it is said: a quick separate call that only decides laughter, applause, murmurs... */
+async function speechReact(txt){
+ var gp=G.grp;if(!gp)return;
+ var recent=gp.gh.filter(function(m){return m.who==='player'}).slice(-5,-1).map(function(m){return m.text}).join(' ');
+ var kinds=/^(applause|cheer|laugh|boo|murmur|silence)$/;
+ if(!window.ReachAI||!ReachAI.active()){
+  var k=/cheers|raise your glass|thank you/i.test(txt)?'applause':/mostly|sandwich|on time|material/i.test(txt)?'laugh':null;
+  if(k&&window.ReachAmbience)ReachAmbience.react(k);return}
+ var prompt='You are the live audience at this event: '+gp.cfg.scene+'\nThe speaker has just said this line: "'+txt.slice(0,600)+'"\nEarlier lines (for context): "'+recent.slice(0,800)+'"\n\nReact like a real room. Most lines get NO reaction (crowd null). Laughter only for a genuinely funny line, applause or cheers only for a warm or powerful moment or the toast itself, a murmur for something awkward or surprising, boos only for something offensive. Never react to every line. Reply with ONLY JSON: {"crowd": "laugh"|"applause"|"cheer"|"murmur"|"boo"|"silence"|null, "cue": one short third-person sentence of how the room or one guest reacts, or "" for no reaction}.';
+ try{var r=await SAMPLE.json([{role:'user',content:prompt}],{modelTier:'quick',cache:false});
+  if(!r||G.status!=='talk')return;var cr=kinds.test(r.crowd)?r.crowd:null,cue=typeof r.cue==='string'?r.cue.trim().slice(0,160):'';
+  if(cue)cueLine(cue);if(cr&&window.ReachAmbience)ReachAmbience.react(cr);
+ }catch(e){}
 }
 function showContacts(){
  var ch=G.ch,L=$('log');$('comp').hidden=true;$('acts').hidden=true;$('timebox').hidden=true;
@@ -638,7 +657,7 @@ async function groupStart(){
  var gp=G.grp,g=gp.cfg;
  if(g.open||g.flow)G.engaged=true;
  if(g.flow&&g.flow.skipIntro){gp.ph.queue=[];var cyc=gp.agents.filter(function(a){return a.talks}),tot=g.flow.total||cyc.length;for(var qi=0;qi<tot;qi++)gp.ph.queue.push(cyc[qi%cyc.length]);gp.ph.phase='ask';gp.ph.stage='q';cueLine(g.flow.introCue||'The interview begins.');inputOn(false);return flowNext(null)}
- if(g.flow&&g.flow.ask===false&&G.speechParts){G.maxT=G.speechParts.length;cueLine(g.flow.introCue.replace('up to three parts','parts'));showPart(0);$('msg').placeholder='Say your own words, or use the speech above';return}
+ if(g.flow&&(g.flow.ask===false||g.flow.thenAsk)&&G.speechParts){G.maxT=g.flow.thenAsk?(g.flow.parts||G.speechParts.length)+((g.agents||[]).length+1):G.speechParts.length;cueLine(g.flow.introCue.replace('up to three parts','parts'));showPart(0);$('msg').placeholder='Say your next line';return}
  if(g.flow){cueLine(g.flow.introCue||'Round 1: introduce yourself. Take your time.');$('msg').placeholder=g.flow.introPlaceholder||'Introduce yourself...';return}
  if(!g.open)return;
  inputOn(false);var tp=typingOn();
@@ -682,7 +701,7 @@ async function flowTurn(txt,tp){
   ph.parts=(ph.parts||0)+1;tp.remove();var pb=$('part'+(ph.parts-1));if(pb){var bt=pb.querySelector('button');if(bt)bt.remove()}
   if(ph.parts>=(G.speechParts?G.speechParts.length:F.parts))return F.thenAsk?flowToAsk():groupFinish();
   if(G.speechParts)showPart(ph.parts);
-  cueLine(F.reactCue||'The room listens.');
+  speechReact(txt);
   if(!$('finsp')){var fb=document.createElement('button');fb.id='finsp';fb.className='cta';fb.textContent='Finish speech';fb.style.flex='1';$('acts').hidden=false;$('acts').insertBefore(fb,$('acts').firstChild);fb.addEventListener('click',function(){if(G.busy)return;fb.remove();G.busy=true;F.thenAsk?flowToAsk():groupFinish()})}
   inputOn(true);return;
  }
