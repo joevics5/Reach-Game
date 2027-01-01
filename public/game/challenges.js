@@ -14,10 +14,10 @@ var CATS={
 
 var BAR_AI={
  intro:'A human player is trying to start a conversation with you at a bar.',
- scene:function(p,approach){return 'SCENE: The Copper Lantern, a cosy neighbourhood bar, about 9pm on a Friday. You are '+p.circ+'. '+approach+' Your mood: '+p.mood+'.'},
+ scene:function(p,approach){return 'SCENE: The Copper Lantern, a cosy neighbourhood bar, about 9pm on a Friday. You are '+p.circ+'. You are waiting for your ride, which is about ten minutes away, so you are in no hurry and will chat happily if the player is decent company; when the ride arrives (the end of the scene) you say it is here and you have to go. '+approach+' Your mood: '+p.mood+'.'},
  style:'Talk like a real person in a bar',
  win:'"end" must be null while the conversation continues. Set it to "won" only when your interest is at least 70 and comfort at least 60, the player has naturally proposed a next step (your number, or a plan to meet again), and you would honestly say yes. Say yes in your own way and describe the exchange in "cue" (swap numbers, put the number in their phone). Never write any digits or a real phone number. Do not agree to a next step in the first 3 exchanges unless it is truly earned. Set "declined" when you kindly turn down a proposed next step or make clear you are not interested and the chat winds down calmly. Set "left" when you walk away because of discomfort, boredom or pushiness.',
- wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. From about turn 11 your friends are arriving or you need to go, so wrap up naturally. At turn '+T+' you must end it.'},
+ wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. From about turn 11 your ride is nearly here, so wrap up naturally. At turn '+T+' your ride has arrived: say you have to go and end it. Do not give your number just because time is up; only if the player asked and you truly want to.'},
  review:'a conversation at a bar',
  how:{won:'she or he agreed to a next step',declined:'the character declined or the chat wound down calmly',left:'the character disengaged and left',timeout:'the conversation ran out of time',player_left:'the player walked away'}
 };
@@ -37,7 +37,7 @@ var TEXT_AI={
  scene:function(p){return 'SCENE: Friday evening. You are in a group chat with a friend group. The player messaged you privately: you have seen them in the group chat but you have never spoken. Your first reaction is natural curiosity: before you warm up you ask who they are and how they got your number or found your chat (a mutual friend added you both to the group, and the player can answer honestly). People always want to know who they are texting and how they got it, and you only relax once you get a plain, honest answer; a vague, evasive or creepy answer cools you right away. You are '+p.circ+'. You only text: no actions, no body language. Reply like a real person on a phone: short messages, casual, sometimes lowercase, an occasional emoji (not every message). You decide honestly. Your mood: '+p.mood+'.'},
  style:'Text like a real person on a phone',
  win:'"end" must be null while the conversation continues. Set "won" only when your interest is at least 70 and comfort at least 60, and the player has proposed a coffee with a day, a time and a place (or you filled in the gaps together and clearly agreed), and you would honestly say yes. Confirm it in your own words, in "cue" write one line like "you agree on Saturday at 3, at the corner cafe". Do not say yes in the first 3 exchanges unless truly earned. Do not agree to a vague "we should meet up": reply warmly and ask when and where. Never write digits that look like a phone number. Set "declined" when you kindly say no or the chat fizzles out politely. Set "left" when you stop replying because they were pushy, creepy or rude.',
- wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. You are about to head out for the evening around turn '+(T-1)+'. At turn '+T+' you say goodnight and must end the chat.'},
+ wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. You are getting sleepy: around turn '+(T-1)+' you say you are heading to bed. At turn '+T+' you say goodnight and must end the chat.'},
  review:'a text conversation that tried to set up a coffee',
  how:{won:'she or he agreed to coffee with a day, a time and a place',declined:'the character politely did not agree to coffee',left:'the character stopped replying',timeout:'the chat ran out of time',player_left:'the player stopped texting'}
 };
@@ -86,13 +86,13 @@ var BIZ_X='This is a business conversation where the player is pitching or persu
 function biz(o){var a=work(o);a.intro='The player is making a business pitch to you.';a.extra=BIZ_X;return a}
 var D={
  toasting:[
-  C('Get {Hers} Contact','Neighbourhood bar',1,'Start a conversation and leave with their phone number.',{scene:'bar',mode:'approach',picker:{me:true,target:true},custom:true,maxT:14,ai:BAR_AI,
+  C('Get {Hers} Contact','Neighbourhood bar',1,'Start a conversation and leave with their phone number.',{scene:'bar',mode:'approach',picker:{me:true,target:true},custom:true,maxT:14,mins:10,winScore:62,passGate:true,minWinTurn:3,ai:BAR_AI,
     situation:'It is Friday night and you have no plans, so you drop into The Copper Lantern, your local bar. Several people are out on their own. Pick someone who looks open to a chat, start a conversation and see if you earn their number.',
     chat:{name:'The Copper Lantern',sub:'Evening. Soft music. Plenty of people.',who:'At the bar'},
     pre:'Look around. You just walked in. Six {people} are out tonight, each on their own. Choose who you want to talk to, walk over when you are ready, then tap Talk.',
     circs:['waiting for a friend who is running late','having a quiet drink after a long week','celebrating a small win alone before friends turn up','killing time before a train','half-watching the match on the TV','reading on a phone with a drink'],
     cast:{n:6},go:'Walk in',placeholder:'Say something to {her}',leave:'Walk away'}),
-  C('Win a Second Date','Restaurant',2,'Get {her} to agree to a second date.',{scene:'restaurant',mode:'seated',picker:{me:true,target:true},custom:true,maxT:12,mins:10,ai:DATE_AI,winScore:70,minWinTurn:10,
+  C('Win a Second Date','Restaurant',2,'Get {her} to agree to a second date.',{scene:'restaurant',mode:'seated',picker:{me:true,target:true},custom:true,maxT:12,mins:10,ai:DATE_AI,winScore:70,minWinTurn:10,passGate:true,lastCall:'The evening is over. If the player has not raised seeing each other again, you bring it up yourself at the end (for example asking whether they would want to do this again), and your answer reflects how the evening really went.',
     walkTitle:'Find your table',walk:'Tell the host you are meeting someone, then walk straight in towards the back of the room. Your table is the candlelit table for two by the back window, on the left. {Name} is already there. Follow the arrow on the floor.',talkLabel:'Begin your date',
     greet:function(p){return 'Hi! You must be my roommate\'s coworker. I\'m '+p.name+'. Please, sit down.'},
     situation:'Your coworker set you up with their roommate. You have never met, and tonight is the first time. {She} is waiting at a candlelit table at Rosa\'s. Make it count and get {her} to agree to a second date.',
@@ -121,7 +121,7 @@ var D={
     hint:'Talk to all three, be playful, and respect that it is their time. Let them offer the chair.',
     openCue:function(p){return 'The three friends look up from their coffees.'},timeoutCue:function(p){return 'The waiter arrives with their food and the group turns back to each other.'},
     cast:{n:1},go:'Walk over',placeholder:'Say something to the table',leave:'Walk away'}),
-  C('Get a Coffee Date','Group chat',2,'Pick someone from the group chat, build rapport by message and get {her} to agree to coffee.',{mode:'chat',picker:{me:true,target:true},custom:true,maxT:12,ai:TEXT_AI,
+  C('Get a Coffee Date','Group chat',2,'Pick someone from the group chat, build rapport by message and get {her} to agree to coffee.',{mode:'chat',picker:{me:true,target:true},custom:true,maxT:12,mins:10,winScore:65,passGate:true,lastCall:'You are getting sleepy and must go to bed now. If the player has not suggested meeting for coffee, you mention it yourself in a light way at the end; say yes or no by how the chat really went.',ai:TEXT_AI,
     situation:'A mutual friend added you to a Friday night group chat of friends-of-friends. One person in it stood out, so you message {her} privately. Build rapport by text and get {her} to agree to coffee: a day, a time and a place.',
     chat:{name:'Messages',sub:'Friday evening. Typing...',who:'Private chat'},
     pre:'You open a private chat with {Name} from the group. Send the first message.',

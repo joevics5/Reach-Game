@@ -506,6 +506,7 @@ function multiAfter(a,end){
 function resetActs(){
  $('acts').innerHTML='<button class="ghost" id="walkaway">'+esc(G.multi?'Skip to next person':((G.ch&&G.ch.leave)||'Walk away'))+'</button><span class="note" id="micnote"></span>';
  $('walkaway').addEventListener('click',walkAway);
+$('msg').addEventListener('input',function(){G.lastAct=Date.now()});
 }
 function multiNext(){
  var old=W.girls[W.sel];if(old){old.done=true;if(W.exit){old.c.g.visible=false;W.exit=null}}
@@ -525,7 +526,7 @@ function beginTalk(){
  if(G.status!=='explore')return;
  G.status='approaching';$('talk').classList.remove('on');if(window.ReachAmbience&&ReachAmbience.talk)ReachAmbience.talk();
  if(W.girls[W.sel]&&W.girls[W.sel].alt)$('msg').placeholder='Say something to '+G.p.name;
- G.engaged=false;G.camSide=null;G.hist=[];if(!G.multi)G.notes=[];G.turn=0;G.cur={interest:G.p.interest,comfort:G.p.comfort,patience:G.p.patience};
+ G.engaged=false;G.idleN=0;G.lastAct=0;G.camSide=null;G.hist=[];if(!G.multi)G.notes=[];G.turn=0;G.cur={interest:G.p.interest,comfort:G.p.comfort,patience:G.p.patience};
  W.herSt=W.girls[W.sel].st;W.herMode=W.herSt;
  var dir=approachDir(),seatedCh=G.ch.mode==='seated';G.approach=seatedCh?'':dir==='front'?'from the front':dir==='behind'?'from behind her or his back':'from the side';
  G.rules=rules(G.p,G.me,G.guide,seatedCh?'':approachLine(G.p,dir));
@@ -843,6 +844,11 @@ function clockTick(){
  if(G.status!=='talk'){return}
  if(G.paused||G.busy)return;
  c.left-=dt;clockShow();
+ /* the player has gone quiet: the person reacts, and after three nudges leaves */
+ if(G.engaged&&!G.ch.group&&!G.turnLock&&G.lastAct&&c.left>8&&Date.now()-G.lastAct>45000&&!($('msg').value||'').trim()&&!(window.ReachLive&&window.ReachLive.active&&window.ReachLive.active())){
+  G.lastAct=Date.now();G.idleN=(G.idleN||0)+1;
+  if(G.idleN>3){c.left=0}else{send('idle');return}
+ }
  if(c.left<=0){c.left=0;clockStop();clockShow();timeUp()}
 }
 async function timeUp(){
@@ -862,17 +868,17 @@ async function timeUp(){
 function setErr(t){var e=$('err');if(t){e.hidden=false;e.textContent=t}else e.hidden=true}
 function micHide(){}
 async function send(auto){
- auto=auto===true;
+ var idle=auto==='idle';auto=auto===true;
  if(G.status!=='talk'||G.busy)return;
- var ta=$('msg'),txt=auto?'(time ran out)':ta.value.trim();if(!txt)return;
+ var ta=$('msg'),txt=idle?'(says nothing)':auto?'(time ran out)':ta.value.trim();if(!txt)return;
  cancelMic();setErr('');
  if(!(await ensurePlay()))return;
  G.engaged=true;clockStart();
- var tPrev=G.turn;G.turn=auto?G.maxT:G.turn+1;
- var u=auto?'[Turn '+G.turn+' of '+G.maxT+'] Time is up: the scene ends now and the player says nothing more. Give your closing reply and decide the ending.':'[Turn '+G.turn+' of '+G.maxT+'] The player says: "'+txt.replace(/"/g,'”')+'"';
+ var tPrev=G.turn;G.turn=auto?G.maxT:idle?G.turn:G.turn+1;if(!idle&&!auto)G.idleN=0;
+ var u=idle?'[Turn '+G.turn+' of '+G.maxT+'] The player has gone quiet and has said nothing for a while. React the way this person really would (a short natural remark, a look at the time, a gentle prompt, or getting a little impatient). Do not end the conversation yet unless your patience is gone.':auto?'[Turn '+G.turn+' of '+G.maxT+'] Time is up: the scene ends now and the player says nothing more. '+(G.ch.lastCall?G.ch.lastCall+' ':'')+'Give your closing reply and decide the ending.':'[Turn '+G.turn+' of '+G.maxT+'] The player says: "'+txt.replace(/"/g,'”')+'"';
  if(G.pendingEvent){u+=' (Something happened in the room just before this: '+G.pendingEvent+' React to it naturally only if it fits, with body language and at most a short remark.)';G.pendingEvent=''}
  var entry={u:u,a:null,raw:txt};G.hist.push(entry);
- if(!auto){addMsg('me',txt);ta.value='';autoGrow()}
+ if(!auto&&!idle){addMsg('me',txt);ta.value='';autoGrow()}
  if(G.cueLater&&!auto){G.cueLater=false;cueLine(sceneCue())}
  G.busy=true;$('send').disabled=true;$('msg').disabled=true;
  var tp=document.createElement('div');tp.className='typing';tp.innerHTML='<i></i><i></i><i></i>';$('log').appendChild(tp);scrollLog();
@@ -898,9 +904,12 @@ async function send(auto){
   updateTime();
  var end=r.end,ch=G.ch;
  if(end==='won'&&ch.minWinTurn&&G.turn<ch.minWinTurn)end=null;
- if(G.turn>=G.maxT&&end!=='left'){if(ch.winScore){end=((G.cur.interest+G.cur.comfort)/2>=window.ReachDiff.pct())?'won':'declined'}else if(!end)end='timeout'}
+ if(G.turn>=G.maxT&&end!=='left'&&!idle){if(ch.winScore){end=((G.cur.interest+G.cur.comfort)/2>=window.ReachDiff.pct())?'won':'declined'}else if(!end)end='timeout'}
  if(r.cry)startCry();
  if(ch.cryBelow){var rate=(G.cur.interest+G.cur.comfort)/2;if(end==='won'&&rate<ch.cryBelow)end='declined';if(end&&rate<ch.cryBelow)startCry()}
+ if(ch.passGate&&end==='won'&&(G.cur.interest+G.cur.comfort)/2<window.ReachDiff.pct())end='declined';   /* a yes has to be earned: the rating must reach the pass mark */
+ if(ch.cryOnFail&&end&&end!=='won')startCry();
+ G.lastAct=Date.now();
  G.busy=false;
  if(end){finishChat(end)}else{$('send').disabled=false;$('msg').disabled=false;$('msg').focus({preventScroll:true})}
 }
@@ -1370,7 +1379,7 @@ function setHer(r){
 }
 function herEnds(end){
  W.speak=0;
- if(end==='left'||end==='timeout'){W.exit={t:0}}
+ if(end==='left'||end==='timeout'||(end==='won'&&G.ch.exitOnWin)||(end==='declined'&&G.ch.exitOnFail)){W.exit={t:0}}
  else if(end==='won'){W.herMode='talk';if(G.ch.danceOnWin){W.dance=+G.ch.danceOnWin||2;cueLine('The music lifts and the two of you head for the dance floor.')}}
 }
 
