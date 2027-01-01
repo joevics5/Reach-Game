@@ -86,7 +86,7 @@ var BIZ_X='This is a business conversation where the player is pitching or persu
 function biz(o){var a=work(o);a.intro='The player is making a business pitch to you.';a.extra=BIZ_X;return a}
 var D={
  toasting:[
-  C('Get a Number at the Bar','Neighbourhood bar',1,'Start a conversation and leave with their phone number.',{scene:'bar',mode:'approach',picker:{me:true,target:true},custom:true,maxT:14,ai:BAR_AI,
+  C('Get {Hers} Contact','Neighbourhood bar',1,'Start a conversation and leave with their phone number.',{scene:'bar',mode:'approach',picker:{me:true,target:true},custom:true,maxT:14,ai:BAR_AI,
     situation:'It is Friday night and you have no plans, so you drop into The Copper Lantern, your local bar. Several people are out on their own. Pick someone who looks open to a chat, start a conversation and see if you earn their number.',
     chat:{name:'The Copper Lantern',sub:'Evening. Soft music. Plenty of people.',who:'At the bar'},
     pre:'Look around. You just walked in. Six {people} are out tonight, each on their own. Choose who you want to talk to, walk over when you are ready, then tap Talk.',
@@ -103,7 +103,7 @@ var D={
   C('Set a Date at the Bus Stop','Bus stop',2,'Have an enjoyable chat and agree a date and a time before {hers} bus arrives in 5 minutes.',{scene:'busstop',mode:'seated',picker:{me:true,target:true},custom:true,maxT:12,mins:5,talkBtn:'Say hello',ai:BUS_AI,
     situation:'It is 10:40pm and the street is almost empty. A {lovely} is standing at the bus stop, and {hers} last bus arrives in 5 minutes. Walk over, have an enjoyable chat and agree a date and a time before it comes.',
     chat:{name:'Bus stop',sub:'Late. A quiet street.',who:'At the bus stop'},
-    pre:'You are on the pavement. {Name} is waiting at the stop and the last bus is due in about 5 minutes. Walk over and say something.',
+    pre:'{Name} is waiting at the bus stop across the road and the last bus is due in about 5 minutes. Walk over and say something.',
     circs:['checking the bus times on a phone','tired after a long shift and glad the day is over','heading home after a night out with friends','waiting with headphones around the neck'],
     hint:'You only have a few minutes: be warm, be curious, and when it is going well, suggest a specific day and time.',openCue:function(p){return p.name+' glances up the road, then at you.'},timeoutCue:function(p){return 'The headlights of the last bus sweep round the corner.'},cast:{n:1},go:'Walk to the stop',placeholder:'Say something to {her}',leave:'Walk away'}),
   C('Table for More','Restaurant',3,'Approach a group of three women and get them to welcome you to their table.',{hide:true,scene:'cafe',walkTitle:'Find the table',talkLabel:'Join the table',walk:'Walk over to the table of three and tap Talk when you are close.',group:{lead:true,speak:'lead',chime:.8,open:true,scene:'A restaurant table of three friends. The player approaches and wants them to welcome them to the table.',rubric:'would you welcome this person to sit with you',rateIntro:'You are one of three friends at the table.',agents:[{name:'Nadia',bio:'Relationship status: dating someone new, early days. You are a freelance designer who works odd hours, and you tease people to see how they react. You grew up with two brothers.',gender:'woman',age:27,job:'designer',role:'friend',who:'Friendly and teasing.',where:function(x,z){return x>-.3&&x<1.6&&z>-.5&&z<1.6}},{name:'Lucy',bio:'Relationship status: single and a little shy about it. You are a night-shift nurse who loves brunch because it is your first proper meal of the day. You volunteer at an animal shelter.',gender:'woman',age:26,job:'nurse',role:'friend',who:'Warm, a bit shy.',where:function(x,z){return x>-.3&&x<1.6&&z>-.5&&z<1.6}}],rule:{type:'majority'}},mode:'seated',picker:{me:true,target:false},maxT:10,skills:[['opening','Opening'],['confidence','Confidence'],['humor','Humour'],['respect','Reading the group'],['listening','Listening'],['charm','Charm'],['invitation','Getting the invite']],ai:work({
@@ -121,7 +121,7 @@ var D={
     hint:'Talk to all three, be playful, and respect that it is their time. Let them offer the chair.',
     openCue:function(p){return 'The three friends look up from their coffees.'},timeoutCue:function(p){return 'The waiter arrives with their food and the group turns back to each other.'},
     cast:{n:1},go:'Walk over',placeholder:'Say something to the table',leave:'Walk away'}),
-  C('Get a Coffee Date by Text','Group chat',2,'Pick someone from the group chat, build rapport by message and get {her} to agree to coffee.',{mode:'chat',picker:{me:true,target:true},custom:true,maxT:12,ai:TEXT_AI,
+  C('Get a Coffee Date','Group chat',2,'Pick someone from the group chat, build rapport by message and get {her} to agree to coffee.',{mode:'chat',picker:{me:true,target:true},custom:true,maxT:12,ai:TEXT_AI,
     situation:'A mutual friend added you to a Friday night group chat of friends-of-friends. One person in it stood out, so you message {her} privately. Build rapport by text and get {her} to agree to coffee: a day, a time and a place.',
     chat:{name:'Messages',sub:'Friday evening. Typing...',who:'Private chat'},
     pre:'You open a private chat with {Name} from the group. Send the first message.',
@@ -129,20 +129,20 @@ var D={
     hint:'Reply to what they actually said, keep messages short and playful, and when it is going well, suggest a specific coffee: day, time, place.',openCue:function(p){return p.name+' is online. Typing...'},timeoutCue:function(p){return p.name+' says goodnight: the phone goes quiet.'},cast:{n:14},go:'Open the chat',placeholder:'Message {her}',leave:'Put the phone down'})
  ],
  friends:[
-  C("Befriend the New Neighbour","Doorstep",1,"Knock with a basket of cookies and get them to tell you what they do for a living.",{scene:"doorstep",mode:'seated',picker:{me:true,target:false},maxT:8,skills:FRIEND_SK,ai:fr({
+  C("Befriend the New Neighbour","Doorstep",1,"Knock on the door and get them to tell you what they do for a living.",{scene:"doorstep",mode:'seated',picker:{me:true,target:false},maxT:8,skills:FRIEND_SK,ai:fr({
     who:"Mr Weber, a man who has lived on this street for years, who answers the door with his wife Clara standing quietly beside him (she lets him do the talking)",
-    scene:"SCENE: A quiet suburban street, Saturday morning. The player has just moved in next door (a removals van is outside) and knocked on your door with a basket of cookies. You are polite but a little surprised and slightly guarded. You are happy to chat if they are friendly, but you do not volunteer personal details to a stranger straight away.",
+    scene:"SCENE: A quiet suburban street, Saturday morning. The player has just moved in next door (a removals van is outside) and knocked on your door. You are polite but a little surprised and slightly guarded. You are happy to chat if they are friendly, but you do not volunteer personal details to a stranger straight away.",
     feel:"interest is how much you like having this neighbour (0-100). comfort is how relaxed you feel. patience is how long you are willing to stand at the door.",
     win:"Set \"won\" only when you have freely told the player what you do for a living, because the conversation became warm and they showed genuine interest (not because they interrogated you), and your interest is at least 60. Do not reveal your job in the first 3 exchanges unless asked in a way that feels natural and friendly. Set \"declined\" if you politely close the door without telling them, or if they pushed. Set \"left\" only if they are rude or invasive and you end it.",
     wrap:function(T){return 'Each player message is marked with its turn number out of '+T+'. You have a kettle on inside and about eight exchanges before you politely need to go in. At turn '+T+' you must end it.'},
     review:"a first meeting between neighbours",how:{won:'the goal was reached naturally',declined:'it stayed polite but the goal was not reached',left:'the other person ended the chat and left',timeout:'the time ran out',player_left:'the player walked away'},
     hidden:function(p){return "Hidden facts about "+p.name+": Mr Weber is a retired-looking but still working engineer who runs a small repair business from home. He warms to people who ask about the street and the neighbourhood before asking about him, and he dislikes direct interrogation. The player needed him to tell them what he does for a living."}}),
     persona:{name:'Mr Weber',bio:'Relationship status: married; your wife Clara is beside you at the door, and your grown daughter visits on Sundays. You repair appliances and bikes from a garage workshop and have lived on this street for 22 years. You like a quiet street and are wary of salespeople, but you soften for neighbours who are genuine.',gender:'man',age:54,job:'runs a small repair business from home',label:'The polite, guarded neighbour',interest:40,comfort:45,patience:60,mood:'polite and a bit surprised',look:{top:'polo',bottom:'trousers',sh:0x6a8a5a,pn:0x3a3a40,style:'short',glasses:false,beard:true}},
-    situation:"You have just moved into the house next door; the removals van is still outside. With a basket of home-baked cookies, you knock to introduce yourself to Mr Weber, who lives here with his wife.",
+    situation:"You have just moved into the house next door; the removals van is still outside. You knock to introduce yourself to Mr Weber, who lives here with his wife.",
     chat:{name:"Next Door",sub:"Saturday morning. A quiet street.",who:"Neighbour"},
-    pre:"You knock. After a moment the door opens and Mr Weber looks at you, then at the basket, while his wife waits behind him. Say hello.",
+    pre:"You knock. After a moment the door opens and Mr Weber looks at you while his wife waits behind him. Say hello.",
     hint:"Be warm, ask about the street first, and let them share about themselves in their own time.",
-    openCue:function(p){return "Mr Weber opens the door halfway and looks at the basket."},timeoutCue:function(p){return "Mr Weber glances back inside: the kettle is calling."},
+    openCue:function(p){return "Mr Weber opens the door halfway and looks you over."},timeoutCue:function(p){return "Mr Weber glances back inside: the kettle is calling."},
     cast:{n:1},go:"Knock on the door",placeholder:"Say something to Mr Weber",leave:"Walk back home"}),
   C("Stadium","Stadium seats",2,"Get friendly enough that when you go for a drink in five minutes, they ask you to get one for them too.",{hide:true,scene:"stadium",mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
     who:"Marco, a fan sitting next to the player at a football match",
@@ -189,7 +189,7 @@ var D={
     hint:"Ask if you can sit, share something about yourself first, then ask him something easy.",
     openCue:function(p){return "Ben looks up from his tray, a little surprised."},timeoutCue:function(p){return "Ben glances at the clock: lecture soon."},
     cast:{n:1},go:"Walk over",placeholder:"Say something to him",leave:"Walk away"}),
-  C("Recruit Members for Your Club","Debate club",3,"Meet the students at the club fair and convince at least three to join your debate club.",{scene:"clubhall",mode:'approach',picker:{me:true,target:true},custom:true,maxT:8,mins:2,numbered:true,multi:{need:3,label:'Members joined'},skills:FRIEND_SK,ai:CLUB_AI,
+  C("Grow Your Club","Debate club",3,"Meet the students at the club fair and convince at least three to join your debate club.",{scene:"clubhall",mode:'approach',picker:{me:true,target:true},custom:true,maxT:8,mins:2,numbered:true,multi:{need:3,label:'Members joined'},skills:FRIEND_SK,ai:CLUB_AI,
     situation:"You are the president of the debate club and the club needs new members before term ends. At the club fair in the main hall, nine students are standing on their own, looking at the stalls. Walk up to them one at a time. Each has a different reason to hesitate. Convince at least three to join. You get 2 minutes with each.",
     chat:{name:"Club fair",sub:"Main hall. Stalls, banners and a lot of flyers.",who:"Student"},
     pre:"Nine students are browsing the fair on their own. Follow the arrows, walk up to someone and tap Talk. After each chat you can pick someone else.",

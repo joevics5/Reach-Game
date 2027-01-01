@@ -22,7 +22,7 @@
     restaurant: [{ k: 'banner', t: "ROSA'S", s: 'Table for two since 1998', w: 2.8, h: .9, p: 'cream', wall: 'back', x: -3.2 }],
     busstop: [{ k: 'banner', t: 'NIGHT BUS 14', s: 'Last bus 23:40', w: 2.6, h: .8, p: 'corp', wall: 'back', x: 3, pole: true }],
     cafe: [{ k: 'banner', t: 'THE GARDEN TABLE', s: 'Family restaurant', w: 3.2, h: .9, p: 'green', wall: 'back', x: 3.2 }],
-    street: [{ k: 'banner', t: 'BRIDAL & SUITS', s: 'Wedding season sale', w: 3.2, h: .9, p: 'sale', wall: 'back', x: -2.6, pole: true }],
+    street: [],
     doubledate: [{ k: 'banner', t: 'LA LUNA', s: 'Date night menu', w: 2.8, h: .9, p: 'night', wall: 'back', x: -3.4 }],
     gardenwedding: [{ k: 'banner', t: 'AMARA WEDS DANIEL', s: 'Forever starts today', w: 5, h: 1.3, p: 'wedding', wall: 'back', pole: true, y: 2.5 },
       { k: 'bunting', w: 9, c: WEDF, wall: 'back', y: 3.4, pole: true }, { k: 'balloons', x: -3.4, z: -6.9, c: [0xffffff, 0xf3e3c3, 0xf7c6d0] }, { k: 'balloons', x: 3.4, z: -6.9, c: [0xffffff, 0xf3e3c3, 0xf7c6d0] }],

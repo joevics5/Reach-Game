@@ -26,6 +26,7 @@ function build(){var obst=[],sc=new THREE.Scene();sc.background=new THREE.Color(
  return {scene:sc,obst:obst}}
 function setup(){
  K.player(0,1.45,Math.PI,-.45);
+ W.spot.via=[{x:1.6,z:2.5},{x:1.6,z:.9},{x:.5,z:.95}];   /* walk round the sofa and sit down from the front */
  K.person(G.cast[0],{x:0,y:-.45,z:-1.05,h:0,seat:1,st:'idle'});
 }
 K.scenes.reg('familyhome',{rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,.2,3.4,1.5,1.15,.45),talkLimitZ:-.4});

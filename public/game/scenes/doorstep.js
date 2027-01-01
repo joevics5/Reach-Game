@@ -8,7 +8,7 @@ function cam(cx,cz,r,py,ty,a0){return function(){var a=(a0||0)+W.orb*.5;return {
 function ground(sc,RX,RZ,col,sky){sc.background=new THREE.Color(sky);sc.add(new THREE.HemisphereLight(0xffffff,0x9a9a8a,.95));var d=new THREE.DirectionalLight(0xfff4d8,.6);d.position.set(4,8,3);sc.add(d);var g=new THREE.Mesh(new THREE.PlaneGeometry(RX*2+20,RZ*2+20),new THREE.MeshLambertMaterial({color:col}));g.rotation.x=-Math.PI/2;sc.add(g)}
 function tree(sc,x,z,s,c){cy(sc,.12*s,1.6*s,0x6a4a2a,x,.8*s,z);sp(sc,.8*s,c||0x3f8a46,x,2.0*s,z);sp(sc,.6*s,c||0x4a9a50,x+.4*s,1.7*s,z+.2)}
 
-var RX=7,RZ=6;
+var RX=7,RZ=6,wife=null;
 function build(){var obst=[],sc=new THREE.Scene();ground(sc,RX,RZ,0xc9c3ae,0xcfe0ec);
  // a softer, less green look: pale pavement, two small lawns, muted hedges
  [[-3.2,-RZ+3.2],[3.2,-RZ+3.2]].forEach(function(l){bx(sc,2.8,.02,4.6,0x9db07a,l[0],.015,l[1])});
@@ -39,10 +39,12 @@ function build(){var obst=[],sc=new THREE.Scene();ground(sc,RX,RZ,0xc9c3ae,0xcfe
  return {scene:sc,obst:obst}}
 function setup(){
  K.player(0,-RZ+3,0,0);
+ if(G.cast[0].look){G.cast[0].look.sh=0x8f3f3a;G.cast[0].look.top=G.cast[0].look.top||"long"}   /* no green shirt */
  K.person(G.cast[0],{x:-.35,y:.12,z:-RZ+1.6,h:Math.PI,seat:0,st:"idle"});
  // his wife stands in the doorway beside him; she lets him do the talking
- var w=makeChar(Object.assign(randLook(true),{lod:"hi",top:"blouse",bottom:"jeans",style:"bob"}));w.g.position.set(.75,.12,-RZ+1.5);w.g.rotation.y=Math.PI+.15;W.dyn.add(w.g);W.npcs.push({c:w,st:"idle",t0:.6});
- guests([[5.5,3,-2.5,0]]);
+ var w=makeChar(Object.assign(randLook(true),{lod:"hi",top:"blouse",bottom:"jeans",style:"bob",sh:0xd9a441,pn:0x3a4660}));w.g.position.set(.75,.12,-RZ+1.5);w.g.rotation.y=Math.PI+.15;W.dyn.add(w.g);W.npcs.push({c:w,st:"idle",t0:.6});wife=w;
 }
-K.scenes.reg("doorstep",{open:true,fill:{n:2,pairs:1,wander:1},rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-RZ+2.3,3.4,1.5,1.3,.35),talkLimitZ:-RZ+2.4});
+function tick(dt){   /* she turns to you as soon as you step up, but stays out of the conversation */
+ if(wife&&G.status!=='explore'){var g=wife.g,a=Math.atan2(W.mePos.x-g.position.x,W.mePos.z-g.position.z);g.rotation.y+=K.wrapA(a-g.rotation.y)*Math.min(1,dt*3);wife.look=K.V(W.mePos.x,1.6,W.mePos.z)}}
+K.scenes.reg("doorstep",{open:true,tick:tick,rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-RZ+2.3,3.4,1.5,1.3,.35),talkLimitZ:-RZ+2.4});
 })();

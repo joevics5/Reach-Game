@@ -23,9 +23,10 @@
     gathering: { music: 'party', mv: .6, voices: .5, wind: .1 },
     bookcafe: { music: 'piano', mv: .4, voices: .3, clatter: .3 },
     familyhome: { room: .6, clatter: .1 },
+    phonechat: { music: 'lounge', mv: .5, room: .15 },
     apartment: { room: .5, street: .15 },
     lakeside: { water: .6, wind: .3, birds: .3 },
-    doorstep: { street: .4, birds: .5 },
+    doorstep: { street: .9, birds: .4 },
     stadium: { crowd: 1, music: 'gentle', mv: .3 },
     park: { birds: .7, voices: .2, wind: .2 },
     cafeteria: { voices: 1, clatter: .8 },
@@ -276,17 +277,20 @@
   function level(v, t) { if (A.master) A.master.gain.setTargetAtTime(v, A.ctx.currentTime, t || .6); }
   var R = {
     play: function (scene, key) {
-      R.stop(true); A.talkL = []; A.musL = []; A.scene = scene; var m = MAP[scene];
+      if (A.live === scene + '|' + key && A.on) return;   /* already running (started when the challenge was opened) */
+      R.stop(true); A.live = scene + '|' + key; A.talkL = []; A.musL = []; A.scene = scene; var m = MAP[scene];
       if (!m || !A.on || !ctx()) return;
       A.paused = false; A.master.gain.cancelScheduledValues(A.ctx.currentTime); A.master.gain.value = 0;
       var LK = ['hum', 'room', 'street', 'birds', 'wind', 'water', 'voices', 'crowd', 'clatter', 'office', 'fire', 'crickets', 'rain'];
       /* tracks.json "sounds": {layer: file | {file,vol}} swaps a generated noise layer for a recording (files in /music/ambience/) */
       trackCfg().then(function (c) { if (A.scene !== scene) return; LK.forEach(function (k) { if (!m[k]) return; var ss = c.sceneSounds && c.sceneSounds[scene], e = ss && k in ss ? ss[k] : c.sounds && c.sounds[k]; if (e === '') return; if (typeof e === 'string') e = { file: e }; if (e && e.file) startTrack({ file: e.file, vol: (e.vol != null ? e.vol : .5) * m[k], stopOnTalk: e.stopOnTalk || !!CROWD[scene] }, scene); else if (B[k]) { var n0 = A.layers.length; B[k](m[k]); if (CROWD[scene]) A.layers.slice(n0).forEach(function (L) { (A.talkL = A.talkL || []).push({ L: L, s: { stop: function () {} } }); }); } }); });
       /* your own file (tracks.json) replaces the generated music for that scene; no entry keeps the generated music */
-      trackCfg().then(function (c) { if (A.scene !== scene) return; var e = pickTrack(c, scene, key); if (e) startTrack(Object.assign({ music: true }, e), scene); else if (m.music) { var n1 = A.layers.length; B.music(m.music, m.mv || .5); if (CROWD[scene]) A.layers.slice(n1).forEach(function (L) { (A.musL = A.musL || []).push({ L: L, v: m.mv || .5 }); }); } });
-      level(MASTER, 1.5);
+      var startMusic = function () { trackCfg().then(function (c) { if (A.scene !== scene) return; var e = pickTrack(c, scene, key); if (e) startTrack(Object.assign({ music: true }, e), scene); else if (m.music) { var n1 = A.layers.length; B.music(m.music, m.mv || .5); if (CROWD[scene]) A.layers.slice(n1).forEach(function (L) { (A.musL = A.musL || []).push({ L: L, v: m.mv || .5 }); }); } }); };
+      /* the room noise starts at once; where there are voices the music comes in a little later */
+      if (m.voices && !CROWD[scene]) setTimeout(function () { if (A.scene === scene && !A.paused) startMusic(); }, 9000); else startMusic();
+      level(MASTER, .35);
     },
-    stop: function (quick) { level(0, quick ? .05 : .3); var old = A.layers; A.layers = []; setTimeout(function () { old.forEach(function (L) { L.dead = true; L.stops.forEach(function (f) { try { f(); } catch (e) {} }); try { L.out.disconnect(); } catch (e) {} }); }, quick ? 60 : 500); A.scene = quick ? A.scene : null; },
+    stop: function (quick) { if (!quick) A.live = null; level(0, quick ? .05 : .3); var old = A.layers; A.layers = []; setTimeout(function () { old.forEach(function (L) { L.dead = true; L.stops.forEach(function (f) { try { f(); } catch (e) {} }); try { L.out.disconnect(); } catch (e) {} }); }, quick ? 60 : 500); A.scene = quick ? A.scene : null; },
     pause: function () { A.paused = true; if (A.ctx && A.ctx.state === 'running') { level(0, .1); setTimeout(function () { if (A.paused && A.ctx) try { A.ctx.suspend(); } catch (e) {} }, 400); } },
     resume: function () { A.paused = false; if (A.ctx && A.scene && A.on) { try { A.ctx.resume(); } catch (e) {} level(MASTER, .6); } },
     enabled: function () { return A.on; },

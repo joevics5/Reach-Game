@@ -28,5 +28,5 @@ function setup(){
  K.player(-.7,-1.5,0,0);
  K.person(G.cast[0],{x:.4,y:0,z:-1.5,h:0,seat:0,st:"phone",pos:"standing at the bus stop, checking the bus times and waiting for the last bus"});
 }
-K.scenes.reg("busstop",{open:true,start:{x:-5.6,z:-1.7,h:Math.PI/2},fill:{n:4,pairs:1,wander:2},side:true,rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-1.5,3.2,1.5,1.2,1.3),talkLimitZ:-1});
+K.scenes.reg("busstop",{open:true,fill:{n:4,pairs:1,wander:2},side:true,rx:RX,rz:RZ,exit:{x:0,z:RZ+.8},build:build,setup:setup,talkCam:cam(0,-1.5,3.2,1.5,1.2,1.3),talkLimitZ:-1});
 })();

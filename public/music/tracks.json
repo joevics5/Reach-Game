@@ -49,7 +49,7 @@
       "andriig-calm-calm-music-632887.mp3"
     ],
     "phonechat": [
-      "andriig-relax-relax-music-643472.mp3"
+      "alex-morgan-smooth-jazz-coffee-shop-music-564264.mp3"
     ],
     "gardenwedding": [
       "Alla-Turca(chosic.com).mp3"
@@ -58,10 +58,10 @@
       "Alla-Turca(chosic.com).mp3"
     ],
     "apartment": [
-      "scott-buckley-moonlight(chosic.com).mp3"
-    ],
-    "lakeside": [
-      "scott-buckley-moonlight(chosic.com).mp3"
+      {
+        "file": "scott-buckley-moonlight(chosic.com).mp3",
+        "vol": 0.1
+      }
     ],
     "gathering": [
       "The-Edge-of-Something_chosic.com_(chosic.com).mp3"

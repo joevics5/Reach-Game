@@ -3,7 +3,7 @@
 (function(){
 var CFG={
  restaurant:{t:{x:-2.6,z:-3.4},seats:[[0,.42],[0,-.42]],route:[[6.4,-.4],[6.4,-3.3],[-1.6,-3.3]]},
- doubledate:{t:{x:0,z:-1.2},seats:[[0,.57],[-.57,0],[0,-.57],[.57,0]],route:[[5.8,2.6],[1.6,.4]]}
+ doubledate:{t:{x:0,z:-1.2},seats:[[0,.95],[-.95,0],[0,-.95],[.95,0]],route:[[1.8,5.5],[1.3,.9]]}
 };
 var D=null,K=null;
 function V(x,y,z){return K.V(x,y,z)}

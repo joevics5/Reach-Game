@@ -57,7 +57,7 @@ R.add('friends',C('Shopping','Bookshop',2,'Meet someone looking at something you
  cast:{n:1},go:'Go shopping',placeholder:'Say something to Naledi',leave:'Leave the shop'}));
 
 /* 4. Rich Bay Club */
-R.add('friends',C('Get Into the Rich Bay Club','Members\' lounge',3,'You want to be a member of the Rich Bay club, but it is by referral. Walk up to Rusty, a member, start a conversation and convince her to be your referrer.',{scene:'richbay',mode:'seated',picker:{me:true,target:false},maxT:12,skills:FRIEND_SK,ai:fr({
+R.add('friends',C('Rich Bay Club Referral','Members\' lounge',3,'You want to be a member of the Rich Bay club, but it is by referral. Walk up to Rusty, a member, start a conversation and convince her to be your referrer.',{scene:'richbay',mode:'seated',picker:{me:true,target:false},maxT:12,skills:FRIEND_SK,ai:fr({
  who:'Rusty, a long-standing member of the Rich Bay club, sitting in an armchair in the members\' lounge',
  scene:'SCENE: The members\' lounge of the Rich Bay club, early evening. You are a respected member and sit with a drink. A stranger approaches. Membership is by referral only, and your name goes on whoever you refer, so you are careful: you only refer people you trust and would be happy to introduce to the club.',
  feel:'interest is how much you like and trust the player (0-100). comfort is how relaxed you feel. patience is how long you will keep chatting before you rejoin your friends.',
@@ -93,7 +93,7 @@ R.add('friends',C('Ask a Stranger for a Lift','Gym',2,'Approach someone heading 
  cast:{n:3},go:'Step outside',placeholder:'Say something to {her}',leave:'Let {her} go'}));
 
 /* 6. Conference Invite */
-R.add('friends',C('Get Invited to a Table at a Conference','Conference',2,'Strike up a conversation with someone at a conference so that, after about five minutes, they ask where you are sitting and, when you say you do not know, invite you to their table.',{scene:'conference',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
+R.add('friends',C('Get Invited to a Table at a Conference','Conference',2,'Strike up a conversation with someone at a conference so that, after about five minutes, they ask where you are sitting and, when you say you do not know, invite you to their table.',{hide:true,scene:'conference',mode:'seated',picker:{me:true,target:false},maxT:10,skills:FRIEND_SK,ai:fr({
  who:'Hassan, a delegate at a conference chatting by the coffee station during the break',
  scene:'SCENE: A busy conference hall during the break before the next session. You are standing by a high table with a coffee. Your friends are at a round table nearby with two free seats. You are friendly and enjoy meeting people at events.',
  feel:'interest is how much you like the player (0-100). comfort is how relaxed you feel. patience is how long before the next session starts.',

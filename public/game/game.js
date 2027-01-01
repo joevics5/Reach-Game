@@ -371,6 +371,7 @@ async function startChallenge0(tok){
  if(window.ReachAccount){window.ReachAccount.endPlay('abandoned')}
  if(W.her&&W.her.setCry)W.her.setCry(false);var x00=CH[G.cat][G.id-1],ch=G.ch=resolveCh(x00,G.target);G.tg=(x00.persona&&!x00.by)?x00.persona.gender:(G.target==='man'?'man':'woman');G.maxT=ch.maxT||14;G.greeted='';G.pendingEvent='';
  G.cast=makeCast(G.target,ch);
+ if(window.ReachAmbience&&ch.scene)ReachAmbience.play(ch.scene,ch.cat+':'+ch.id);
  // optional player-chosen name: replaces the name of one randomly picked person for this challenge only
  G.inputs={};(ch.inputs||[]).forEach(function(f){var e=$('in_'+f.id),sel=$('in_'+f.id+'_sel');
   if(sel){G.inputs[f.id]=sel.value==='__other'?((e&&e.value)||'').trim():sel.value}else G.inputs[f.id]=((e&&e.value)||'').trim()||(f.def||'')});
@@ -1202,6 +1203,9 @@ function pose(c,st,dt,dist,t){
  }else if(st==='drink'){
   var u=Math.max(0,Math.sin(t*.5+po));u=u*u*(3-2*Math.min(1,u*1.4));
   ar=-.9-.3*u;er=-1.6-.7*u;arz=.04;al=-.5;el=-.9;alz=-.03;hpS=-.14*u;glass=true;
+ }else if(st==='fold'){   /* arms folded across the chest, closed off */
+  ar=-.45;al=-.45;er=-1.85;el=-1.85;arz=-.7;alz=.7;hpS=.12;lean=-.02;
+  if(c===W.her&&W.speak>0)mo=Math.max(0,Math.abs(Math.sin(t*10+po*3))*(.55+.45*Math.sin(t*3.3+po)))*(Math.sin(t*1.9+po)>-.55?1:0);
  }else if(st==='wave'){arz=2.4+Math.sin(t*7)*.35;er=-.3}
  else if(dsty){var b=t*DT,S=Math.sin(b),S2=Math.sin(b*.5),u=Math.tanh(S2*3),pos=Math.max(0,S),neg=Math.max(0,-S);
   if(dsty===1){arz=1.0+.8*S;alz=-(1.0-.8*S);ar=-.45+.3*S2;al=-.45+.3*Math.sin(b*.5+1.6);er=-.9+.4*S;el=-.9-.4*S;tl=.16*S;tr=-.16*S;kl=.32+.28*pos;kr=.32+.28*neg;cy=.4*S2;lean=.05;hpS=.1*S2;mo=.25}
@@ -1296,7 +1300,7 @@ K.fill=function(o){
   for(var i=0;i<avoid.length;i++)if(Math.hypot(avoid[i].x-x,avoid[i].z-z)<avoid[i].r)return false;
   for(var j=0;j<placed.length;j++)if(Math.hypot(placed[j].x-x,placed[j].z-z)<(r||1.0))return false;return true}
  function spot(r){for(var t=0;t<300;t++){var x=box.x1+Math.random()*(box.x2-box.x1),z=box.z1+Math.random()*(box.z2-box.z1);if(free(x,z,r))return{x:x,z:z}}return null}
- function person(x,z,h,sts){var c=makeChar(Object.assign(randLook(Math.random()<.5),{lod:'lo'}));c.g.position.set(x,0,z);c.g.rotation.y=h;W.dyn.add(c.g);var n={c:c,st:pk(sts||['idle','talk','phone','idle']),t0:Math.random()*10};W.npcs.push(n);return n}
+ function person(x,z,h,sts){var c=makeChar(Object.assign(randLook(Math.random()<.5),o.look||{},{lod:'lo'}));c.g.position.set(x,0,z);c.g.rotation.y=h;W.dyn.add(c.g);var n={c:c,st:pk(sts||['idle','talk','phone','idle']),t0:Math.random()*10};W.npcs.push(n);return n}
  (o.talkers||[]).forEach(function(gp){   /* extra people you may choose to talk to: standing, facing roughly into the room */
   var q=spot(2.2);if(!q)return;placed.push(q);var ch0=Math.atan2(st.x-q.x,st.z-q.z)+(Math.random()-.5)*1.4;
   K.person(gp,{x:q.x,y:0,z:q.z,h:ch0,seat:0,st:pk(['idle','phone','idle','drink'])});W.girls[W.girls.length-1].alt=true});
@@ -1354,7 +1358,7 @@ function approachDir(){
  return d>.35?'front':d<-.35?'behind':'side';
 }
 function walkToTalk(cb){
- if(W.spot){var sp0=W.spot;W.auto={x:sp0.x,z:sp0.z,cb:function(){W.meY=sp0.y;W.me.seat=!!sp0.y;W.mePos.set(sp0.x,0,sp0.z);W.meH=sp0.h;W.face=true;cb()}};W.tgt=null;return}
+ if(W.spot){var sp0=W.spot,pts0=(sp0.via||[]).concat([{x:sp0.x,z:sp0.z}]);W.auto={x:pts0[0].x,z:pts0[0].z,pts:pts0,pi:0,cb:function(){W.meY=sp0.y;W.me.seat=!!sp0.y;W.mePos.set(sp0.x,0,sp0.z);W.meH=sp0.h;W.face=true;cb()}};W.tgt=null;return}
  var v=V(W.mePos.x-W.herBase.x,0,W.mePos.z-W.herBase.z);v.y=0;if(v.length()<.01)v.set(0,0,1);v.normalize();
  var t=V(W.herBase.x+v.x*1.3,0,W.herBase.z+v.z*1.3);var lim=W.S&&W.S.talkLimitZ;if(lim!=null&&t.z<lim)t.z=lim;
  W.auto={x:t.x,z:t.z,cb:function(){W.face=true;cb()}};W.tgt=null;
@@ -1415,7 +1419,7 @@ function frame(now){
  requestAnimationFrame(frame);
  if(!W.on||!W.run||!W.me)return;
  var dt=Math.min(.05,((now-W.last)/1000)||0);W.last=now;W.time+=dt;var t=W.time;
- updMe(dt,t);updHer(dt,t);updGirls(dt,t);updNpcs(dt,t);if(window.ReachDining)ReachDining.tick(dt,t);updLook(dt);updCam(dt);updGuide(dt,t);
+ updMe(dt,t);updHer(dt,t);updGirls(dt,t);updNpcs(dt,t);if(window.ReachDining)ReachDining.tick(dt,t);updLook(dt);updCam(dt);updGuide(dt,t);if(W.S&&W.S.tick)try{W.S.tick(dt,t)}catch(e){}
  if(W.marker){W.marker.position.x=W.herBase.x;W.marker.position.z=W.herBase.z;W.marker.position.y=2.9+Math.sin(t*3)*.12;W.marker.visible=false}   /* replaced by the arrows (updGuide) */
  W.r.render(W.scene,W.cam);
 }
@@ -1427,7 +1431,7 @@ function updMe(dt,t){
   var m=Math.sqrt(jx*jx+jy*jy);
   if(m>.12){if(m>1){jx/=m;jy/=m;m=1}var h=W.cyaw+W.orb,fx=Math.sin(h),fz=Math.cos(h),rx=-Math.cos(h),rz=Math.sin(h);dir=V(fx*jy+rx*jx,0,fz*jy+rz*jx);speed=3.2*m;W.tgt=null}
   else if(W.tgt){var dx=W.tgt.x-pos.x,dz=W.tgt.z-pos.z,d=Math.sqrt(dx*dx+dz*dz);if(d<.12)W.tgt=null;else dir=V(dx/d,0,dz/d)}
- }else if(W.auto){var ax=W.auto.x-pos.x,az=W.auto.z-pos.z,ad=Math.sqrt(ax*ax+az*az);if(ad<.08){var cb=W.auto.cb;W.auto=null;cb&&cb()}else{dir=V(ax/ad,0,az/ad);speed=2.3}}
+ }else if(W.auto){var ax=W.auto.x-pos.x,az=W.auto.z-pos.z,ad=Math.sqrt(ax*ax+az*az);if(ad<.08){if(W.auto.pts&&W.auto.pi<W.auto.pts.length-1){W.auto.pi++;W.auto.x=W.auto.pts[W.auto.pi].x;W.auto.z=W.auto.pts[W.auto.pi].z}else{var cb=W.auto.cb;W.auto=null;cb&&cb()}}else{dir=V(ax/ad,0,az/ad);speed=2.3}}
  var moved=0;
  if(dir&&dir.lengthSq()>0){
   var step=Math.min(speed*dt,W.auto?Math.sqrt(Math.pow(W.auto.x-pos.x,2)+Math.pow(W.auto.z-pos.z,2)):9);
@@ -1465,11 +1469,20 @@ function updHer(dt,t){
   if(W.ring)W.ring.visible=false;return;
  }
  if(G.status==='explore')return;
- h.look=V(W.mePos.x,1.72,W.mePos.z);
+ // a cold person (Calm the Storm) stands turned away with folded arms until the player's words soften them
+ var cold=false;
+ if(G.ch&&G.ch.cold){
+  if(G.turn===0&&G.status!=='ended')G.coldNow=true;
+  var rt=G.cur?(G.cur.interest+G.cur.comfort)/2:0;
+  if(G.coldNow&&rt>=G.ch.cold){G.coldNow=false;cueLine(G.p.name+' lets '+(G.p.gender==='woman'?'her':'his')+' arms drop and turns to face you.')}
+  else if(!G.coldNow&&rt<G.ch.cold-14){G.coldNow=true;cueLine(G.p.name+' folds '+(G.p.gender==='woman'?'her':'his')+' arms again and turns away.')}
+  cold=!!G.coldNow&&!(G.status==='ended'&&G.end==='won');
+ }
+ h.look=cold?null:V(W.mePos.x,1.72,W.mePos.z);
  // turn to player
- var fh=Math.atan2(W.mePos.x-W.herBase.x,W.mePos.z-W.herBase.z);
- if(!sideNow())h.g.rotation.y+=wrapA(fh-h.g.rotation.y)*Math.min(1,dt*3.5);
- pose(h,W.dance&&G.status==='ended'?'dance'+W.dance:(W.speak>0||W.herMode==='talk'?'talk':'idle'),dt,0,t);
+ var fh=Math.atan2(W.mePos.x-W.herBase.x,W.mePos.z-W.herBase.z)+(cold?Math.PI:0);
+ if(!sideNow())h.g.rotation.y+=wrapA(fh-h.g.rotation.y)*Math.min(1,dt*(cold?2:3.5));
+ pose(h,W.dance&&G.status==='ended'?'dance'+W.dance:(cold?'fold':(W.speak>0||W.herMode==='talk'?'talk':'idle')),dt,0,t);
  if(h.crying&&h.cryT)h.cryT(t);
  if(W.ring){W.ring.visible=!!G.guide&&G.status!=='ended'||(G.guide&&G.status==='ended')}
 }
@@ -1491,8 +1504,8 @@ function updNpcs(dt,t){
    var c=n.c,tgt=n.wp[n.wi%n.wp.length];
    if(n.pause>0){n.pause-=dt;pose(c,'talk',dt,0,t+n.t0);return}
    var dx=tgt.x-c.g.position.x,dz=tgt.z-c.g.position.z,d=Math.sqrt(dx*dx+dz*dz);
-   if(d<.25){n.wi++;n.pause=1.5+Math.random()*3;pose(c,'idle',dt,0,t);return}
-   var s=1.1*dt;c.g.position.x+=dx/d*s;c.g.position.z+=dz/d*s;c.g.rotation.y+=wrapA(Math.atan2(dx,dz)-c.g.rotation.y)*Math.min(1,dt*6);pose(c,'walk',dt,s,t);
+   if(d<.25){n.wi++;n.pause=n.nop?0:1.5+Math.random()*3;if(!n.nop)pose(c,'idle',dt,0,t);return}
+   var s=(n.spd||1.1)*dt;c.g.position.x+=dx/d*s;c.g.position.z+=dz/d*s;c.g.rotation.y+=wrapA(Math.atan2(dx,dz)-c.g.rotation.y)*Math.min(1,dt*6);pose(c,'walk',dt,s,t);
   }else{
    if(n.speak>0){n.speak-=dt;pose(n.c,'talk',dt,0,t+n.t0);n.c.look=V(W.mePos.x,1.7,W.mePos.z)}else{if(n.agent)n.c.look=null;pose(n.c,n.st,dt,0,t+n.t0)}
    if(n.tag)n.tag.visible=n.speak>0||!!n.tagAlways;
@@ -1517,9 +1530,9 @@ function updGuide(dt,t){
  (W.girls||[]).forEach(function(g,i){var a=W.arrows[i];if(!a)return;
   var show=explore&&!g.done&&!spot&&!(g.c&&g.c.g&&g.c.g.visible===false),sel=i===W.sel;
   a.visible=show;if(!show)return;
-  var sc=sel?1.3:.9;a.scale.set(.34*sc,.8*sc,.34*sc);a.position.set(g.base.x,2.65+Math.sin(t*3+i)*.1,g.base.z);a.material.opacity=1;
+  var sc=sel?.6:.45;a.scale.set(.34*sc,.8*sc,.34*sc);a.position.set(g.base.x,2.45+Math.sin(t*3+i)*.1,g.base.z);a.material.opacity=1;
  });
- if(numd&&W.nums)W.nums.forEach(function(ns,i){var g=W.girls[i],a=W.arrows[i];ns.visible=!!(g&&a&&a.visible);if(ns.visible)ns.position.set(g.base.x,3.35+Math.sin(t*3+i)*.1,g.base.z)});
+ if(numd&&W.nums)W.nums.forEach(function(ns,i){var g=W.girls[i],a=W.arrows[i];ns.visible=!!(g&&a&&a.visible);if(ns.visible)ns.position.set(g.base.x,3.05+Math.sin(t*3+i)*.1,g.base.z)});
  if(spot&&!W.spotArrow){var sa=cn(W.dyn,.3,.7,0xffb454,spot.x,1.7,spot.z,MB(0xffb454));sa.rotation.z=Math.PI;W.spotArrow=sa}
  if(W.spotArrow){W.spotArrow.visible=explore&&!!spot;if(spot)W.spotArrow.position.set(spot.x,1.55+Math.sin(t*3)*.12,spot.z)}
  // edge arrow toward the target (the speaking spot, or the nearest person)
@@ -1532,7 +1545,7 @@ function updGuide(dt,t){
  var k2=Math.max(Math.abs(x)/.84,Math.abs(y)/.76)||1,ex=x/k2,ey=y/k2;   /* push the direction out to the edge of the view */
  gd.style.left=((ex+1)/2*W.cw)+'px';gd.style.top=((1-ey)/2*W.ch)+'px';
  gd.firstChild.style.transform='rotate('+Math.atan2(x,y)+'rad)';
- gd.lastChild.textContent=(numd&&!spot?numd+(W.sel+1)+' · ':'')+Math.max(1,Math.round(dist))+' m';gd.hidden=false;
+ gd.lastChild.textContent='';gd.hidden=false;
 }
 function updCam(dt){
  var cam=W.cam,pos=W.mePos,D,H,tx,ty,tz,px,py,pz;
